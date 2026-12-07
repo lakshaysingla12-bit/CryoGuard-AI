@@ -10,11 +10,13 @@ import {
   UserRound,
   Settings,
   Building2,
+  MessageSquare,
 } from "lucide-react";
 
 export default function Sidebar({
   activeView,
   onNavigate,
+  onOpenMessages,
   isCollapsed = false,
   onToggleCollapsed,
   profile: propProfile,
@@ -105,6 +107,18 @@ export default function Sidebar({
             </button>
           );
         })}
+
+        {onOpenMessages && (
+          <button
+            type="button"
+            className="sidebar__nav-item"
+            onClick={onOpenMessages}
+            title={isCollapsed ? "Driver Messages" : undefined}
+          >
+            <span className="sidebar__nav-icon"><MessageSquare size={19} /></span>
+            <span className="sidebar__nav-text">Driver Messages</span>
+          </button>
+        )}
       </nav>
 
       {/* ── BOTTOM: Hospital Firm Card & Account Controls ── */}
