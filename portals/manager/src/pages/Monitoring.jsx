@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "../api/client";
 import { useLive } from "../context/LiveContext.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import FleetMap from "../components/LiveFleetMap.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import StatsRow from "../components/StatsRow.jsx";
+import AiPredictionCard from "../../../../src/components/AiPredictionCard.jsx";
 
 const statusLabel = { normal: "Normal", warning: "Warning", critical: "Critical" };
 
@@ -34,6 +36,28 @@ function Monitoring() {
   const criticalCount = onRoad.filter((v) => getTemperatureStatus(v) === "critical").length;
   // if the selected truck finished its trip, fall back to the first one
   const selected = onRoad.find((v) => v.id === selectedId) || onRoad[0];
+  const [telemetry, setTelemetry] = useState([]);
+
+  useEffect(() => {
+    if (!selected?.id) {
+      setTelemetry([]);
+      return;
+    }
+    let cancelled = false;
+    api(`/vehicles/${encodeURIComponent(selected.id)}/telemetry`)
+      .then((rows) => {
+        if (!cancelled && Array.isArray(rows)) {
+          setTelemetry(rows);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setTelemetry([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selected?.id]);
+
   const formattedSpeed = selected?.speed == null || selected.speed === ""
     ? "—"
     : `${String(selected.speed).replace(/\s*km\/h$/i, "")} km/h`;
@@ -112,6 +136,12 @@ function Monitoring() {
               <div className="mini-stat"><small>Speed</small><strong>{formattedSpeed}</strong></div>
             </div>
           </div>
+
+          <AiPredictionCard
+            telemetry={telemetry}
+            tempMax={selected.maxTemp}
+            batchId={selected.shipmentId || selected.id}
+          />
         </div>
       )}
       {!selected && (

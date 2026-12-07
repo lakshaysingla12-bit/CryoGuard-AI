@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { api, downloadDashboardSummaryPdf } from "../api/client.js";
 import { useLive } from "../context/LiveContext.jsx";
 import useFetch from "../context/useFetch.js";
 import PageHeader from "../components/PageHeader.jsx";
@@ -9,6 +10,7 @@ import StatCard from "../components/StatsRow.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import FleetMap from "../components/LiveFleetMap.jsx";
 import TeamSupervision from "../components/TeamSupervision.jsx";
+import AiPredictionCard from "../../../../src/components/AiPredictionCard.jsx";
 import { alertIcon, timeAgo } from "../utils";
 import { useAuth } from "../context/AuthContext.jsx";
 import { setShipmentStatusFilter } from "../store/dashboardSlice.js";
@@ -17,8 +19,9 @@ const shipmentFilterOptions = ["All", "In Transit", "Delayed", "Critical", "Deli
 
 function Dashboard() {
   const { user } = useAuth();
-  const { vehicles, alerts: liveAlerts, summary, tick } = useLive();
+  const { vehicles, alerts: liveAlerts, summary, tick, showToast } = useLive();
   const [selectedVehicleId, setSelectedVehicleId] = useState(null);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const dispatch = useDispatch();
   const shipmentStatusFilter = useSelector((state) => state.dashboard.shipmentStatusFilter);
 
@@ -46,6 +49,29 @@ function Dashboard() {
     ) || null;
   }, [vehicles, selectedVehicleId]);
 
+  const previewVehicle = selectedVehicle || inTransitVehicles[0] || null;
+  const [previewTelemetry, setPreviewTelemetry] = useState([]);
+
+  useEffect(() => {
+    if (!previewVehicle?.id) {
+      setPreviewTelemetry([]);
+      return;
+    }
+    let cancelled = false;
+    api(`/vehicles/${encodeURIComponent(previewVehicle.id)}/telemetry`)
+      .then((rows) => {
+        if (!cancelled && Array.isArray(rows)) {
+          setPreviewTelemetry(rows);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setPreviewTelemetry([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [previewVehicle?.id]);
+
   if (!summary) return <p className="text-secondary">Loading dashboard...</p>;
 
   const inTransit = (shipments.data || []).filter((s) => s.status === "In Transit").slice(0, 5);
@@ -63,9 +89,45 @@ function Dashboard() {
   ];
   const pieData = shipmentStatuses.filter((status) => status.value > 0);
 
+  async function handleExportDashboardPdf() {
+    setExportingPdf(true);
+    try {
+      await downloadDashboardSummaryPdf({
+        summary,
+        vehicles,
+        shipments: shipments.data || [],
+        alerts: liveAlerts || [],
+        user,
+      });
+      showToast({
+        title: "Dashboard PDF downloaded",
+        message: "Fleet operations summary report exported successfully.",
+        kind: "success",
+      });
+    } catch (err) {
+      showToast({
+        title: "PDF export failed",
+        message: err?.message || "Could not generate dashboard PDF.",
+        kind: "error",
+      });
+    } finally {
+      setExportingPdf(false);
+    }
+  }
+
   return (
     <>
-      <PageHeader title="Dashboard" subtitle={user?.companyId ? `Cold-chain operations · ${user.companyName}` : "Live overview of your cold chain operations"} />
+      <PageHeader title="Dashboard" subtitle={user?.companyId ? `Cold-chain operations · ${user.companyName}` : "Live overview of your cold chain operations"}>
+        <button
+          type="button"
+          className="btn btn-outline-info btn-sm"
+          onClick={handleExportDashboardPdf}
+          disabled={exportingPdf}
+        >
+          <i className="bi bi-file-earmark-pdf me-1" aria-hidden="true" />
+          {exportingPdf ? "Generating PDF…" : "Download PDF"}
+        </button>
+      </PageHeader>
 
       {/* ---------- summary cards ---------- */}
       <div className="row g-3 mb-4">
@@ -195,6 +257,16 @@ function Dashboard() {
       </div>
 
       <TeamSupervision />
+
+      {previewVehicle && (
+        <div className="mb-4">
+          <AiPredictionCard
+            telemetry={previewTelemetry}
+            tempMax={previewVehicle.maxTemp}
+            batchId={previewVehicle.shipmentId || previewVehicle.id}
+          />
+        </div>
+      )}
 
       {/* ---------- shipments ---------- */}
       <div className="row g-3">
