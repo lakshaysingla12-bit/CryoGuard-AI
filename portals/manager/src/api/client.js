@@ -1,4 +1,16 @@
 import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+import { broadcastDataSync } from "../../../../src/api/cryoApi.js";
+
+function renderTable(doc, options) {
+  if (typeof autoTable === "function") {
+    autoTable(doc, options);
+  } else if (autoTable && typeof autoTable.default === "function") {
+    autoTable.default(doc, options);
+  } else if (typeof doc.autoTable === "function") {
+    doc.autoTable(options);
+  }
+}
 
 const API_BASE = "/api";
 const TOKEN_KEY = "cryoguard_token";
@@ -192,6 +204,13 @@ export async function api(path, { method = "GET", body } = {}) {
     const destination = `${facility.name}, ${facility.location}`;
     const expectedDeliveryDate = new Date();
     expectedDeliveryDate.setDate(expectedDeliveryDate.getDate() + 1);
+    const initialTemp = Number(vehicle.temp ?? vehicle.temperature ?? body.minTemp ?? 4);
+    const initialHumidity = Number(vehicle.humidity ?? 46);
+    const nowTimeStr = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
     const shipment = await request("/shipments", {
       method: "POST",
       body: {
@@ -223,12 +242,24 @@ export async function api(path, { method = "GET", body } = {}) {
         workerName: vehicle.driver,
         minTemp: Number(body.minTemp),
         maxTemp: Number(body.maxTemp),
-        currentTemp: vehicle.temp,
+        currentTemp: initialTemp,
+        currentHumidity: initialHumidity,
         createdAt: new Date().toISOString(),
         expectedDeliveryDate: expectedDeliveryDate.toISOString().slice(0, 10),
         status: "In Transit",
         displayStatus: "In Transit",
+        receiverDisposition: "PENDING",
+        tripStatus: "IN_TRANSIT",
+        isDocked: false,
+        gateArrived: false,
         progress: 0,
+        timeSeriesData: [
+          {
+            time: nowTimeStr,
+            temp: initialTemp,
+            humidity: initialHumidity,
+          },
+        ],
       },
     });
     await request(`/vehicles/${encodeURIComponent(vehicle.id)}`, {
@@ -240,21 +271,29 @@ export async function api(path, { method = "GET", body } = {}) {
         companyManagerId: source.managerId, companyManagerName: source.managerName,
         destination: facility.location, destinationCity: facility.location,
         destinationFacilityId: facility.id, facilityId: facility.id,
-        facilityName: facility.name, route: `${body.origin} → ${facility.location}`,
+        facilityName: facility.name, route: `${body.origin || source.location} → ${facility.location}`,
         hospitalId: facility.type === "Hospital" ? facility.id : "",
+        progress: 0,
       },
     });
+    broadcastDataSync("shipments", { id });
     return shipment;
   }
 
   if (route === "/options") {
-    const [cargoTypes, locations, facilities, sources] = await Promise.all([request("/cargoTypes"), request("/locations"), request("/facilities"), request("/sources")]);
+    const [cargoTypes, locations, facilities, sources, companies] = await Promise.all([
+      request("/cargoTypes"),
+      request("/locations"),
+      request("/facilities"),
+      request("/sources"),
+      request("/companies"),
+    ]);
     const scope = getDemoScope();
     const visibleSources = scope?.type === "company" ? sources.filter((source) => source.companyId === scope.id) : sources;
     const visibleCargoTypes = scope?.type === "company"
       ? cargoTypes.filter((cargoType) => visibleSources.some((source) => source.cargoCategory === cargoType.name))
       : cargoTypes;
-    return { cargoTypes: visibleCargoTypes, locations: locations.map((location) => location.name), facilities, sources: visibleSources };
+    return { cargoTypes: visibleCargoTypes, locations: locations.map((location) => location.name), facilities, sources: visibleSources, companies };
   }
 
   if (route === "/ai/overview") return [];
@@ -530,12 +569,12 @@ export async function api(path, { method = "GET", body } = {}) {
   if (route === "/users" && verb === "POST") {
     const scope = getDemoScope();
     if (scope?.type === "company") {
-      if (body.role !== "Worker") throw new Error("Company managers can add worker accounts only.");
+      if (body.role !== "Worker") throw new Error("Company managers can add driver accounts only.");
       const [company, manager] = await Promise.all([
         request("/companies").then((rows) => rows.find((entry) => entry.id === scope.id)),
         request("/companyManagers").then((rows) => rows.find((entry) => entry.id === scope.userId)),
       ]);
-      return request(route, { method: verb, body: {
+      const created = await request(route, { method: verb, body: {
         ...body,
         companyId: scope.id,
         companyName: company?.name || "",
@@ -544,9 +583,13 @@ export async function api(path, { method = "GET", body } = {}) {
         sourceName: company?.sourceName || "",
         location: body.location || company?.sourceLocation || "",
       } });
+      broadcastDataSync("users", { id: created?.id });
+      return created;
     }
-    if (scope?.type === "facility") throw new Error("Auditors cannot create worker accounts.");
-    return request(route, { method: verb, body });
+    if (scope?.type === "facility") throw new Error("Auditors cannot create driver accounts.");
+    const created = await request(route, { method: verb, body });
+    broadcastDataSync("users", { id: created?.id });
+    return created;
   }
 
   const userMatch = route.match(/^\/users\/([^/]+)$/);
@@ -569,12 +612,14 @@ export async function api(path, { method = "GET", body } = {}) {
 
   if (route === "/messages" && verb === "POST") {
     const scope = getDemoScope();
-    if (scope?.type === "company" && body.companyId !== scope.id) throw new Error("You can only message workers in your company.");
+    if (scope?.type === "company" && body.companyId !== scope.id) throw new Error("You can only message drivers in your company.");
     if (scope?.type === "company") {
       const recipient = await request(`/users/${encodeURIComponent(body.toUserId || body.workerId)}`);
-      if (recipient.companyId !== scope.id || recipient.role !== "Worker") throw new Error("You can only message workers in your company.");
+      if (recipient.companyId !== scope.id || recipient.role !== "Worker") throw new Error("You can only message drivers in your company.");
     }
-    return request(route, { method: verb, body });
+    const created = await request(route, { method: verb, body });
+    broadcastDataSync("messages", { id: created?.id });
+    return created;
   }
 
   if (route === "/alerts" && verb === "POST") {
@@ -588,65 +633,241 @@ export async function api(path, { method = "GET", body } = {}) {
   return request(`${route}${url.search}`, { method: verb, ...(body === undefined ? {} : { body }) });
 }
 
-export async function downloadFile(_path, filename, report = {}) {
-  const pdf = new jsPDF({ unit: "mm", format: "a4" });
-  const left = 18;
-  const right = 192;
-  let y = 24;
+export async function downloadFile(_path, filename = "cryoguard-report.pdf", report = {}) {
+  const safeReport = report && typeof report === "object" ? report : {};
+  const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const generatedAt = new Date().toLocaleString("en-IN");
+
+  // Header Banner
+  pdf.setFillColor(3, 8, 20);
+  pdf.rect(0, 0, pageWidth, 34, "F");
+  pdf.setFillColor(56, 189, 248);
+  pdf.rect(0, 0, pageWidth, 2.5, "F");
 
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(18);
-  pdf.setTextColor(14, 116, 144);
-  pdf.text("CryoGuard AI", left, y);
-  y += 9;
-  pdf.setFontSize(13);
-  pdf.setTextColor(30, 41, 59);
-  pdf.text("Compliance Report", left, y);
-  y += 5;
-  pdf.setDrawColor(56, 189, 248);
-  pdf.line(left, y, right, y);
-  y += 9;
+  pdf.setFontSize(16);
+  pdf.setTextColor(241, 245, 249);
+  pdf.text("CryoGuard AI", 14, 14);
+
+  pdf.setFontSize(9.5);
+  pdf.setTextColor(56, 189, 248);
+  pdf.text("SHIPMENT & COLD-CHAIN COMPLIANCE REPORT", 14, 21);
+
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(8);
+  pdf.setTextColor(148, 163, 184);
+  pdf.text(`Reference: ${safeReport.id || safeReport.shipmentId || "N/A"}  |  Generated: ${generatedAt}`, 14, 28);
 
   const details = [
-    ["Report", report.title || "Shipment compliance report"],
-    ["Shipment", report.shipmentId || report.id || "—"],
-    ["Cargo", report.cargo || report.category || "—"],
-    ["Source company", `${report.companyName || "—"}${report.companyId ? ` (${report.companyId})` : ""}`],
-    ["Dispatch source", `${report.sourceName || report.sourceLocation || report.origin || "—"}${report.originCity ? ` · ${report.originCity}` : ""}`],
-    ["Destination", `${report.facilityName || report.hospitalName || report.destination || "—"}${report.facilityId || report.hospitalId ? ` (${report.facilityId || report.hospitalId})` : ""}`],
-    ["Auditor", report.auditorName || report.auditor || "—"],
-    ["Vehicle", report.vehicleId || "—"],
-    ["Safe temperature range", report.minTemp != null || report.maxTemp != null ? `${report.minTemp ?? "—"}°C to ${report.maxTemp ?? "—"}°C` : "—"],
-    ["Temperature at delivery", report.temperatureAtDelivery != null ? `${report.temperatureAtDelivery}${report.temperatureUnit || "°C"}` : report.currentTemp != null || report.temp != null ? `${report.currentTemp ?? report.temp}°C` : "—"],
-    ["Temperature within range", report.temperatureWithinRange === undefined ? "Not recorded" : report.temperatureWithinRange ? "Yes" : "No"],
-    ["Cargo condition", report.qualityCondition || "Not recorded"],
-    ["Packaging condition", report.packagingCondition || "Not recorded"],
-    ["Audit notes", report.auditNotes || "—"],
-    ["Shipment status", report.displayStatus || report.status || "Pending"],
-    ["Report result", report.status || "Pending"],
-    ["Generated", new Date().toLocaleString("en-IN")],
+    ["Report Title", safeReport.title || "Shipment compliance report"],
+    ["Shipment ID", safeReport.shipmentId || safeReport.id || "—"],
+    ["Cargo", safeReport.cargo || safeReport.category || "—"],
+    ["Source Company", `${safeReport.companyName || "—"}${safeReport.companyId ? ` (${safeReport.companyId})` : ""}`],
+    ["Dispatch Source", `${safeReport.sourceName || safeReport.sourceLocation || safeReport.origin || "—"}${safeReport.originCity ? ` · ${safeReport.originCity}` : ""}`],
+    ["Destination Facility", `${safeReport.facilityName || safeReport.hospitalName || safeReport.destination || "—"}${safeReport.facilityId || safeReport.hospitalId ? ` (${safeReport.facilityId || safeReport.hospitalId})` : ""}`],
+    ["Assigned Driver", safeReport.workerName || safeReport.driver || "—"],
+    ["Vehicle ID", safeReport.vehicleId || "—"],
+    ["Receiving Auditor", safeReport.auditorName || safeReport.auditor || "—"],
+    ["Safe Temp Range", safeReport.minTemp != null || safeReport.maxTemp != null ? `${safeReport.minTemp ?? "—"}°C to ${safeReport.maxTemp ?? "—"}°C` : "—"],
+    [
+      "Recorded Temperature",
+      safeReport.temperatureAtDelivery != null
+        ? `${safeReport.temperatureAtDelivery}${safeReport.temperatureUnit || "°C"}`
+        : safeReport.currentTemp != null || safeReport.temp != null
+        ? `${safeReport.currentTemp ?? safeReport.temp}°C`
+        : "—",
+    ],
+    ["Within Safe Range", safeReport.temperatureWithinRange === undefined ? "Pending verification" : safeReport.temperatureWithinRange ? "Yes" : "No"],
+    ["Cargo Condition", safeReport.qualityCondition || "Pending"],
+    ["Packaging Condition", safeReport.packagingCondition || "Pending"],
+    ["Shipment Status", safeReport.displayStatus || safeReport.status || "Pending"],
+    ["Receiving Disposition", safeReport.receiverDisposition || "PENDING"],
+    ["Audit Notes", safeReport.auditNotes || safeReport.notes || "—"],
   ];
 
-  pdf.setFontSize(10);
-  for (const [label, rawValue] of details) {
-    const value = String(rawValue);
-    const lines = pdf.splitTextToSize(value, 126);
-    const rowHeight = Math.max(7, lines.length * 5);
-    if (y + rowHeight > 278) {
-      pdf.addPage();
-      y = 20;
-    }
-    pdf.setFont("helvetica", "bold");
-    pdf.setTextColor(71, 85, 105);
-    pdf.text(`${label}:`, left, y);
-    pdf.setFont("helvetica", "normal");
-    pdf.setTextColor(15, 23, 42);
-    pdf.text(lines, 66, y);
-    y += rowHeight;
-  }
+  renderTable(pdf, {
+    startY: 42,
+    head: [["Attribute", "Recorded Value"]],
+    body: details,
+    theme: "grid",
+    styles: {
+      fontSize: 9,
+      cellPadding: 2.8,
+      textColor: [15, 23, 42],
+      lineColor: [203, 213, 225],
+      lineWidth: 0.2,
+    },
+    headStyles: {
+      fillColor: [15, 23, 42],
+      textColor: [56, 189, 248],
+      fontStyle: "bold",
+    },
+    columnStyles: {
+      0: { fontStyle: "bold", cellWidth: 52, fillColor: [241, 245, 249] },
+    },
+    alternateRowStyles: {
+      fillColor: [248, 250, 252],
+    },
+    margin: { left: 14, right: 14 },
+  });
 
   pdf.setFontSize(8);
   pdf.setTextColor(100, 116, 139);
-  pdf.text("Generated from CryoGuard AI demo data.", left, Math.min(y + 5, 287));
-  pdf.save(filename.replace(/\.(pdf|txt)$/i, "") + ".pdf");
+  pdf.text("CryoGuard AI — Cold-Chain Monitoring & Quality Assurance Platform", 14, pageHeight - 10);
+
+  const safeName = String(filename || "cryoguard-report").replace(/\.(pdf|txt)$/i, "") + ".pdf";
+  pdf.save(safeName);
+  return true;
+}
+
+export async function downloadDashboardSummaryPdf({
+  summary = {},
+  vehicles = [],
+  shipments = [],
+  alerts = [],
+  user = null,
+} = {}) {
+  const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const generatedAt = new Date().toLocaleString("en-IN");
+
+  // Header Banner
+  pdf.setFillColor(3, 8, 20);
+  pdf.rect(0, 0, pageWidth, 36, "F");
+  pdf.setFillColor(56, 189, 248);
+  pdf.rect(0, 0, pageWidth, 2.5, "F");
+
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(16);
+  pdf.setTextColor(241, 245, 249);
+  pdf.text("CryoGuard AI — Fleet Operations Report", 14, 14);
+
+  pdf.setFontSize(9.5);
+  pdf.setTextColor(56, 189, 248);
+  pdf.text(
+    `${user?.companyName || "Fleet Operations"}${user?.companyId ? ` (${user.companyId})` : ""}`,
+    14,
+    21.5
+  );
+
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(8);
+  pdf.setTextColor(148, 163, 184);
+  pdf.text(
+    `Manager: ${user?.name || "Fleet Manager"}  |  Generated: ${generatedAt}`,
+    14,
+    29
+  );
+
+  // Section 1: KPI Summary
+  let y = 44;
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(11);
+  pdf.setTextColor(15, 23, 42);
+  pdf.text("1. Operational KPI Summary", 14, y);
+  y += 3;
+
+  const kpiRows = [
+    ["Active Shipments", String(summary?.activeShipments ?? 0), "Delivered Shipments", String(summary?.deliveredCount ?? 0)],
+    ["Vehicles On Road", `${summary?.vehiclesOnRoad ?? 0} / ${summary?.totalVehicles ?? vehicles.length}`, "Delayed Shipments", String(summary?.delayed ?? 0)],
+    ["Open Alerts", String(summary?.openAlerts ?? 0), "Critical Alerts", String(summary?.criticalAlerts ?? 0)],
+    ["On-Time Delivery", `${summary?.onTimePercent ?? 96}%`, "Total Tracked Shipments", String(shipments.length)],
+  ];
+
+  renderTable(pdf, {
+    startY: y,
+    head: [["Metric", "Value", "Metric", "Value"]],
+    body: kpiRows,
+    theme: "grid",
+    styles: { fontSize: 8.5, cellPadding: 2.5, textColor: [15, 23, 42] },
+    headStyles: { fillColor: [15, 23, 42], textColor: [56, 189, 248], fontStyle: "bold" },
+    columnStyles: {
+      0: { fontStyle: "bold", fillColor: [241, 245, 249] },
+      2: { fontStyle: "bold", fillColor: [241, 245, 249] },
+    },
+    margin: { left: 14, right: 14 },
+  });
+
+  // Section 2: Shipments Overview
+  y = (pdf.lastAutoTable?.finalY || 80) + 8;
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(11);
+  pdf.setTextColor(15, 23, 42);
+  pdf.text("2. Fleet Shipments Overview", 14, y);
+  y += 3;
+
+  const shipmentRows =
+    shipments.length > 0
+      ? shipments.slice(0, 20).map((s) => [
+          s.id || "—",
+          s.cargo || "—",
+          `${s.originCity || s.origin || "—"} -> ${s.destinationCity || s.destination || "—"}`,
+          s.vehicleId || "—",
+          s.currentTemp != null ? `${s.currentTemp}°C` : "—",
+          s.displayStatus || s.status || "—",
+          s.receiverDisposition || "PENDING",
+        ])
+      : [["—", "No shipment records available", "—", "—", "—", "—", "—"]];
+
+  renderTable(pdf, {
+    startY: y,
+    head: [["Shipment", "Cargo", "Route", "Vehicle", "Temp", "Lifecycle", "Disposition"]],
+    body: shipmentRows,
+    theme: "grid",
+    styles: { fontSize: 7.8, cellPadding: 2, textColor: [15, 23, 42] },
+    headStyles: { fillColor: [15, 23, 42], textColor: [56, 189, 248], fontStyle: "bold" },
+    alternateRowStyles: { fillColor: [248, 250, 252] },
+    margin: { left: 14, right: 14 },
+  });
+
+  // Section 3: Open Alerts
+  y = (pdf.lastAutoTable?.finalY || 140) + 8;
+  if (y > pageHeight - 40) {
+    pdf.addPage();
+    y = 20;
+  }
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(11);
+  pdf.setTextColor(15, 23, 42);
+  pdf.text("3. Active Fleet Alerts", 14, y);
+  y += 3;
+
+  const openAlertsList = (alerts || []).filter((a) => !a.resolved);
+  const alertRows =
+    openAlertsList.length > 0
+      ? openAlertsList.slice(0, 15).map((a) => [
+          a.vehicleId || "—",
+          a.shipmentId || "—",
+          a.type || "Alert",
+          a.level || "Warning",
+          a.message || "—",
+        ])
+      : [["—", "—", "All Clear", "Normal", "No active unresolved alerts at this time."]];
+
+  renderTable(pdf, {
+    startY: y,
+    head: [["Vehicle", "Shipment", "Type", "Severity", "Details"]],
+    body: alertRows,
+    theme: "grid",
+    styles: { fontSize: 8, cellPadding: 2.2, textColor: [15, 23, 42] },
+    headStyles: { fillColor: [15, 23, 42], textColor: [56, 189, 248], fontStyle: "bold" },
+    alternateRowStyles: { fillColor: [248, 250, 252] },
+    margin: { left: 14, right: 14 },
+  });
+
+  const totalPages = pdf.internal.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    pdf.setPage(p);
+    pdf.setFontSize(7.5);
+    pdf.setTextColor(100, 116, 139);
+    pdf.text("CryoGuard AI — Fleet Operations Summary", 14, pageHeight - 8);
+    pdf.text(`Page ${p} of ${totalPages}`, pageWidth - 14, pageHeight - 8, { align: "right" });
+  }
+
+  const stamp = new Date().toISOString().slice(0, 10);
+  pdf.save(`CryoGuard_Dashboard_Report_${stamp}.pdf`);
+  return true;
 }

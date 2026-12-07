@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api/client";
+import { subscribeToDataSync } from "../../../../src/api/cryoApi.js";
 
 const LiveContext = createContext(null);
 
@@ -89,7 +90,18 @@ export function LiveProvider({ children }) {
   useEffect(() => {
     refresh();
     const timer = window.setInterval(refresh, 5000);
-    return () => window.clearInterval(timer);
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", onFocusOrVisible);
+    window.addEventListener("focus", onFocusOrVisible);
+    const unsubscribe = subscribeToDataSync(() => refresh());
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
+      window.removeEventListener("focus", onFocusOrVisible);
+      unsubscribe();
+    };
   }, [refresh]);
 
   const summary = useMemo(

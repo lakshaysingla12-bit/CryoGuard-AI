@@ -8,6 +8,7 @@ import PageHeader from "../components/PageHeader.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import Modal from "../components/Modal.jsx";
 import StatsRow from "../components/StatsRow.jsx";
+import SearchableDestinationSelect from "../components/SearchableDestinationSelect.jsx";
 import { formatDateTime } from "../utils";
 
 function formatDeliveryDate(value) {
@@ -148,12 +149,25 @@ function Shipments() {
                   <td>{s.minTemp}° to {s.maxTemp}°C</td>
                   <td>{s.currentTemp !== null ? s.currentTemp + "°C" : "-"}</td>
                   <td>{formatDateTime(s.createdAt)}</td>
-                  <td><StatusBadge status={s.displayStatus} /></td>
+                  <td>
+                    <StatusBadge status={s.displayStatus} />
+                    {s.receiverDisposition && s.receiverDisposition !== "PENDING" && (
+                      <small className="d-block text-secondary mt-1">
+                        Receiving: <strong>{s.receiverDisposition}</strong>
+                      </small>
+                    )}
+                  </td>
                   <td className="text-end">
                     <button
                       className="btn btn-outline-secondary btn-sm"
                       title="Download compliance report"
-                      onClick={() => downloadFile(`/reports/compliance/${s.id}`, `${s.id}-compliance.pdf`, s)}
+                      onClick={async () => {
+                        try {
+                          await downloadFile(`/reports/compliance/${s.id}`, `${s.id}-compliance.pdf`, s);
+                        } catch (err) {
+                          window.alert(err?.message || "Could not generate PDF.");
+                        }
+                      }}
                     >
                       <i className="bi bi-file-earmark-pdf"></i>
                     </button>
@@ -241,6 +255,18 @@ function NewShipmentForm({ hasIdleVehicle, onClose, onCreated }) {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    if (!form.destinationFacilityId) {
+      setError("Please search and select a valid destination company or facility.");
+      return;
+    }
+    if (!form.vehicleId) {
+      setError("Please select an available vehicle.");
+      return;
+    }
+    if (Number(form.minTemp) >= Number(form.maxTemp)) {
+      setError("Minimum temperature must be less than maximum temperature.");
+      return;
+    }
     setBusy(true);
     try {
       await api("/shipments/create", { method: "POST", body: form });
@@ -289,22 +315,21 @@ function NewShipmentForm({ hasIdleVehicle, onClose, onCreated }) {
               )}
             </div>
             <div className="col">
-              <label className="form-label">Receiving facility</label>
-              <select
-                className="form-select"
-                name="destinationFacilityId"
-                value={form.destinationFacilityId || options.data.facilities.find((facility) => facility.location === form.destination && facility.cargoType === form.cargo)?.id || ""}
-                onChange={(event) => {
-                  const facility = options.data.facilities.find((entry) => entry.id === event.target.value);
-                  setForm({ ...form, destinationFacilityId: facility?.id || "", destination: facility?.location || "" });
+              <label className="form-label">Destination company / facility</label>
+              <SearchableDestinationSelect
+                facilities={options.data.facilities || []}
+                companies={options.data.companies || []}
+                cargoType={form.cargo}
+                value={form.destinationFacilityId}
+                error={!form.destinationFacilityId && error ? "Select a matching receiving destination." : ""}
+                onSelect={(facility) => {
+                  setForm((current) => ({
+                    ...current,
+                    destinationFacilityId: facility?.facilityId || facility?.id || "",
+                    destination: facility?.location || "",
+                  }));
                 }}
-                required
-              >
-                <option value="">Choose a receiving organization</option>
-                {options.data.facilities.filter((facility) => facility.cargoType === form.cargo).map((facility) => (
-                  <option key={facility.id} value={facility.id}>{facility.name} · {facility.location} · {facility.id}</option>
-                ))}
-              </select>
+              />
             </div>
           </div>
 
