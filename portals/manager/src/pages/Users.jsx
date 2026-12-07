@@ -153,17 +153,18 @@ export default function Users() {
 
       closeForm();
       await loadUsers();
-      showToast({ title: wasEditing ? "Worker updated" : "Worker added", message: `${savedName} · ${userId}`, kind: "success" });
+      const roleWord = form.role === "Worker" ? "Driver" : form.role;
+      showToast({ title: wasEditing ? `${roleWord} updated` : `${roleWord} added`, message: `${savedName} · ${userId}`, kind: "success" });
     } catch (err) {
-      setError(err.message || "User save nahi ho paaya.");
-      showToast({ title: "Could not save user", message: err.message, kind: "error" });
+      setError(err.message || "Could not save driver details.");
+      showToast({ title: "Could not save driver", message: err.message, kind: "error" });
     } finally {
       setSaving(false);
     }
   }
 
   async function handleDelete(user) {
-    if (!window.confirm(`${user.name} ka profile delete karein?`)) return;
+    if (!window.confirm(`Remove driver/user profile for ${user.name}?`)) return;
 
     try {
       setError("");
@@ -176,10 +177,10 @@ export default function Users() {
       }
       await deleteUser(user.id);
       await loadUsers();
-      showToast({ title: user.role === "Auditor" ? "Auditor removed" : "Worker removed", message: `${user.name} was removed from the roster.`, kind: "success" });
+      showToast({ title: user.role === "Auditor" ? "Auditor removed" : "Driver removed", message: `${user.name} was removed from the roster.`, kind: "success" });
     } catch (err) {
-      setError(err.message || "User delete nahi ho paaya.");
-      showToast({ title: "Could not remove worker", message: err.message, kind: "error" });
+      setError(err.message || "Could not remove driver.");
+      showToast({ title: "Could not remove driver", message: err.message, kind: "error" });
     }
   }
 
@@ -187,9 +188,9 @@ export default function Users() {
     <div className="profiles-page">
       <div className="d-flex align-items-center justify-content-between mb-4">
         <div>
-          <h1 className="h3 mb-1">Users</h1>
+          <h1 className="h3 mb-1">Drivers &amp; Team</h1>
           <p className="text-secondary mb-0">
-            {currentUser?.companyId ? `Your company workers and auditors at shipment destinations · ${currentUser.companyId}` : "Manage Worker, Manager and Auditor profiles"}
+            {currentUser?.companyId ? `Your company drivers and auditors at shipment destinations · ${currentUser.companyId}` : "Manage Driver, Manager and Auditor profiles"}
           </p>
         </div>
 
@@ -199,14 +200,14 @@ export default function Users() {
           onClick={openAddForm}
         >
           <i className="bi bi-person-plus me-2" />
-          {currentUser?.companyId ? "Add worker" : "Add user"}
+          {currentUser?.companyId ? "Add driver" : "Add user"}
         </button>
       </div>
 
       {showForm && (
         <form className="card-box mb-4" onSubmit={handleSubmit}>
           <h2 className="card-title-text">
-            {editingId ? "Edit user" : "Add user"}
+            {editingId ? "Edit driver" : currentUser?.companyId ? "Add driver" : "Add user"}
           </h2>
 
           <div className="profile-form-grid">
@@ -232,7 +233,7 @@ export default function Users() {
                 required
                 readOnly={Boolean(currentUser.companyId && !editingId)}
               />
-              {currentUser.companyId && !editingId && <small className="text-secondary">Generated from the worker name and your company ID.</small>}
+              {currentUser.companyId && !editingId && <small className="text-secondary">Generated from the driver name and your company ID.</small>}
             </label>
 
             <label>
@@ -244,7 +245,7 @@ export default function Users() {
                 onChange={handleChange}
                 disabled={Boolean(currentUser.companyId)}
               >
-                <option>Worker</option>
+                <option value="Worker">Driver</option>
                 {!currentUser.companyId && <><option>Manager</option><option>Auditor</option></>}
               </select>
             </label>
@@ -331,7 +332,7 @@ export default function Users() {
                 ? "Saving…"
                 : editingId
                   ? "Save changes"
-                  : "Add user"}
+                  : currentUser?.companyId ? "Add driver" : "Add user"}
             </button>
 
             <button
@@ -370,16 +371,16 @@ export default function Users() {
       </section>}
 
       <section className="card-box">
-        <h2 className="card-title-text">Team profiles</h2>
+        <h2 className="card-title-text">Driver profiles</h2>
 
         {error && !showForm && (
           <div className="alert alert-danger">{error}</div>
         )}
 
         {loading ? (
-          <p className="text-secondary mb-0">Loading users…</p>
+          <p className="text-secondary mb-0">Loading drivers…</p>
         ) : users.length === 0 ? (
-          <p className="text-secondary mb-0">No users added yet.</p>
+          <p className="text-secondary mb-0">No drivers added yet.</p>
         ) : (
           <div className="table-responsive">
             <table className="table align-middle mb-0">
@@ -390,7 +391,7 @@ export default function Users() {
                   <th>Role</th>
                   <th>Team</th>
                   <th>Company / facility</th>
-                  <th>Worker ID</th>
+                  <th>Driver ID</th>
                   <th>Status</th>
                   <th className="users-actions-heading">Actions</th>
                 </tr>
@@ -401,10 +402,10 @@ export default function Users() {
                   <tr key={user.id}>
                     <td>{user.name}</td>
                     <td>{user.email}</td>
-                    <td>{user.role}</td>
+                    <td>{user.role === "Worker" ? "Driver" : user.role}</td>
                     <td>{user.team || "—"}</td>
                     <td>
-                      {user.role === "Worker" ? (user.companyName || user.team || "Company worker") :
+                      {user.role === "Worker" ? (user.companyName || user.team || "Company driver") :
                         user.role === "Auditor" ? (user.facilityName || user.hospitalName || "Facility") :
                         user.role === "Company Manager" ? (user.companyName || "—") : "—"}
                     </td>

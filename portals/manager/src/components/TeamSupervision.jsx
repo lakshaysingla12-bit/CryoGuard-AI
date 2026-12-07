@@ -26,8 +26,8 @@ function TeamSupervision() {
   if (!users || !assignments || !shipments) {
     return (
       <div className="card-box mb-4">
-        <h5 className="card-title-text mb-0">Team Supervision</h5>
-        <p className="text-secondary small mt-3 mb-0">Loading worker assignments…</p>
+        <h5 className="card-title-text mb-0">Driver Supervision</h5>
+        <p className="text-secondary small mt-3 mb-0">Loading driver assignments…</p>
       </div>
     );
   }
@@ -153,13 +153,13 @@ function TeamSupervision() {
     <section className="card-box mb-4" aria-labelledby="team-supervision-title">
       <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
         <div>
-          <h5 id="team-supervision-title" className="card-title-text mb-1">Driver &amp; Worker Supervision</h5>
+          <h5 id="team-supervision-title" className="card-title-text mb-1">Driver Supervision</h5>
           <p className="text-secondary small mb-0">
             {rows.length} drivers · {activeCount} active tasks · {attentionCount} tasks linked to shipments that need attention
           </p>
         </div>
         <Link to="/users" className="btn btn-outline-info manage-workers-button">
-          <i className="bi bi-people me-2" aria-hidden="true" />Manage workers
+          <i className="bi bi-people me-2" aria-hidden="true" />Manage drivers
         </Link>
       </div>
 
@@ -174,7 +174,7 @@ function TeamSupervision() {
           </colgroup>
           <thead>
             <tr>
-              <th>Driver / worker</th>
+              <th>Driver</th>
               <th>Tasks</th>
               <th>Completion</th>
               <th>Needs attention</th>
@@ -190,12 +190,12 @@ function TeamSupervision() {
                 <tr key={worker.id}>
                   <td>
                     <div className="fw-semibold">{worker.name}</div>
-                    <small className="d-block text-secondary">{worker.location || worker.team || "Worker"}</small>
+                    <small className="d-block text-secondary">{worker.location || worker.team || "Driver"}</small>
                     <details className="worker-description-disclosure">
-                      <summary><i className="bi bi-person-lines-fill" aria-hidden="true" /> Worker details</summary>
+                      <summary><i className="bi bi-person-lines-fill" aria-hidden="true" /> Driver details</summary>
                       <div className="worker-description-content">
-                        <div><strong>Worker ID:</strong> {worker.id}</div>
-                        <div><strong>Supervisor message:</strong> {latestMessage?.message || "No supervisor message yet"}</div>
+                        <div><strong>Driver ID:</strong> {worker.id}</div>
+                        <div><strong>Latest message:</strong> {latestMessage?.message || "No messages yet"}</div>
                       </div>
                     </details>
                   </td>
@@ -238,7 +238,7 @@ function TeamSupervision() {
             })}
           </tbody>
         </table>
-        {rows.length === 0 && <p className="text-secondary text-center mt-3 mb-0">No worker assignments are linked to this supervisor yet.</p>}
+        {rows.length === 0 && <p className="text-secondary text-center mt-3 mb-0">No driver assignments are linked to this supervisor yet.</p>}
       </div>
     </section>
     {taskDialog && (

@@ -6,9 +6,11 @@ import StatCard from "../components/StatsRow.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { ErrorMessage, Loading } from "../components/Loading.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useLive } from "../context/LiveContext.jsx";
 
 function Reports() {
   const { user } = useAuth();
+  const { showToast } = useLive();
   const { data, loading, error, reload } = useFetch("/reports");
   const [downloading, setDownloading] = useState("");
   const reports = data || [];
@@ -28,8 +30,17 @@ function Reports() {
         `${report.id}-compliance.pdf`,
         report
       );
+      showToast({
+        title: "Compliance PDF downloaded",
+        message: `${report.id} saved successfully.`,
+        kind: "success",
+      });
     } catch (err) {
-      window.alert(err.message);
+      showToast({
+        title: "Download failed",
+        message: err.message || "Could not generate compliance PDF.",
+        kind: "error",
+      });
     } finally {
       setDownloading("");
     }
