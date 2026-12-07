@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Truck,
   AlertTriangle,
-  Thermometer,
   CheckCircle2,
   Wifi,
   BatteryCharging,
@@ -10,9 +10,25 @@ import {
   Lock,
   MapPin,
   ExternalLink,
+  MessageSquare,
+  Phone,
+  ShieldAlert,
+  AlertOctagon,
+  Clock,
+  FileText,
 } from "lucide-react";
 import ShipmentMap from "./ShipmentMap";
 import { useTheme } from "../context/ThemeContext";
+import AiPredictionCard from "../../../../src/components/AiPredictionCard";
+import { MONITORING_FILTERS } from "../../../../src/utils/statusConstants.js";
+
+const FILTER_OPTIONS = [
+  { key: MONITORING_FILTERS.ALL, label: "All" },
+  { key: MONITORING_FILTERS.ACTIVE, label: "Active" },
+  { key: MONITORING_FILTERS.ADMITTED, label: "Admitted" },
+  { key: MONITORING_FILTERS.REJECTED, label: "Rejected" },
+  { key: MONITORING_FILTERS.QUARANTINED, label: "Quarantined" },
+];
 
 export default function LiveTrackingView({
   consignments = [],
@@ -21,24 +37,54 @@ export default function LiveTrackingView({
   onDockCargo,
   onArriveAtGate,
   onNavigate,
+  onOpenAdmit,
+  onOpenReject,
+  onOpenQuarantine,
+  onContactDriver,
   theme: propTheme,
 }) {
   const { theme: contextTheme } = useTheme();
   const theme = propTheme || contextTheme;
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [filter, setFilter] = useState("all");
+  const rawParamFilter = String(searchParams.get("filter") || MONITORING_FILTERS.ALL).toUpperCase();
+  const validFilters = Object.values(MONITORING_FILTERS);
+  const filter = validFilters.includes(rawParamFilter)
+    ? rawParamFilter
+    : MONITORING_FILTERS.ALL;
+
+  const setFilter = (nextFilter) => {
+    const next = new URLSearchParams(searchParams);
+    if (!nextFilter || nextFilter === MONITORING_FILTERS.ALL) {
+      next.delete("filter");
+    } else {
+      next.set("filter", nextFilter);
+    }
+    setSearchParams(next);
+  };
 
   const isDockedCheck = (c) =>
     c.isDocked ||
-    (c.eta &&
-      (c.eta.startsWith("Docked") ||
-        c.eta.startsWith("Completed")));
+    c.tripStatus === "COMPLETED" ||
+    String(c.status || "").toLowerCase() === "delivered" ||
+    (c.eta && (c.eta.startsWith("Docked") || c.eta.startsWith("Completed")));
 
   const isAtGateCheck = (c) => Boolean(c.gateArrived && !isDockedCheck(c));
 
+  const counts = {
+    ALL: consignments.length,
+    ACTIVE: consignments.filter((c) => c.receiverDisposition === "PENDING").length,
+    ADMITTED: consignments.filter((c) => c.receiverDisposition === "ADMITTED").length,
+    REJECTED: consignments.filter((c) => c.receiverDisposition === "REJECTED").length,
+    QUARANTINED: consignments.filter((c) => c.receiverDisposition === "QUARANTINED").length,
+  };
+
   const inTransitCount = consignments.filter((c) => !isDockedCheck(c)).length;
   const attentionCount = consignments.filter(
-    (c) => c.transitExcursionCount > 0 || c.receiverDisposition === "QUARANTINED"
+    (c) =>
+      c.transitExcursionCount > 0 ||
+      c.receiverDisposition === "QUARANTINED" ||
+      c.receiverDisposition === "REJECTED"
   ).length;
   const criticalTempCount = consignments.filter(
     (c) =>
@@ -47,21 +93,27 @@ export default function LiveTrackingView({
   ).length;
 
   const filteredConsignments = consignments.filter((c) => {
-    const isCompleted = isDockedCheck(c);
-    if (filter === "intransit") return !isCompleted;
-    if (filter === "docked") return isCompleted;
-    if (filter === "attention")
-      return (
-        c.transitExcursionCount > 0 || c.receiverDisposition === "QUARANTINED"
-      );
+    if (filter === MONITORING_FILTERS.ACTIVE) {
+      return c.receiverDisposition === "PENDING";
+    }
+    if (filter === MONITORING_FILTERS.ADMITTED) {
+      return c.receiverDisposition === "ADMITTED";
+    }
+    if (filter === MONITORING_FILTERS.REJECTED) {
+      return c.receiverDisposition === "REJECTED";
+    }
+    if (filter === MONITORING_FILTERS.QUARANTINED) {
+      return c.receiverDisposition === "QUARANTINED";
+    }
+    if (filter === MONITORING_FILTERS.REJECTED_QUARANTINED) {
+      return c.receiverDisposition === "REJECTED" || c.receiverDisposition === "QUARANTINED";
+    }
     return true;
   });
 
   const activeConsignment =
-    consignments.find((c) => c.id === activeId) ||
-    filteredConsignments.find((c) => !isDockedCheck(c)) ||
+    filteredConsignments.find((c) => c.id === activeId) ||
     filteredConsignments[0] ||
-    consignments[0] ||
     null;
 
   const isSelectedDocked = activeConsignment ? isDockedCheck(activeConsignment) : false;
@@ -75,19 +127,24 @@ export default function LiveTrackingView({
     ? 100
     : isSelectedAtGate
     ? 98
-    : activeConsignment?.etaMinutes
-    ? Math.max(18, Math.min(92, 100 - activeConsignment.etaMinutes * 2.5))
-    : 18;
+    : activeConsignment?.progress
+    ? Math.max(8, Math.min(96, Number(activeConsignment.progress)))
+    : 25;
+
+  const isDecisionLocked =
+    activeConsignment && activeConsignment.receiverDisposition !== "PENDING";
 
   return (
     <div className="monitoring-view">
       {/* ── 1. Page Header ── */}
       <div className="monitoring-header">
-        <h1>Live Monitoring</h1>
-        <p>Watch every vehicle and its sensors in real time</p>
+        <h1>Auditor Monitoring &amp; Receiving Gate</h1>
+        <p>
+          Track facility consignments, inspect telemetry, contact assigned drivers, and execute receiving decisions
+        </p>
       </div>
 
-      {/* ── 2. Top Stats Strip: Exactly 3 KPI cards matching screenshot ── */}
+      {/* ── 2. Top Stats Strip ── */}
       <div className="monitoring-stats-strip">
         <div className="monitoring-stat-card">
           <div className="stat-icon-wrap stat-icon-wrap--cyan">
@@ -111,7 +168,7 @@ export default function LiveTrackingView({
 
         <div className="monitoring-stat-card">
           <div className="stat-icon-wrap stat-icon-wrap--rose">
-            <Thermometer size={22} className="text-rose" />
+            <AlertOctagon size={22} className="text-rose" />
           </div>
           <div className="stat-info">
             <div className="stat-val">{criticalTempCount}</div>
@@ -120,9 +177,8 @@ export default function LiveTrackingView({
         </div>
       </div>
 
-      {/* ── 3. Middle Main Grid: Map on Left (65%), Vehicles on Right (35%) ── */}
+      {/* ── 3. Middle Main Grid: Map on Left, Vehicles on Right ── */}
       <div className="monitoring-main-grid">
-        {/* Left: Interactive Tracking Map */}
         <div className="monitoring-map-card">
           <ShipmentMap
             consignments={filteredConsignments}
@@ -132,195 +188,213 @@ export default function LiveTrackingView({
           />
         </div>
 
-        {/* Right: Live Vehicles List */}
         <div className="vehicles-panel">
-          <div className="vehicles-panel__header">
-            <h3>Vehicles</h3>
-            <div className="vehicles-panel__filter-chips">
-              <button
-                type="button"
-                className={`filter-chip filter-chip--all ${filter === "all" ? "filter-chip--active" : ""}`}
-                onClick={() => setFilter("all")}
-              >
-                All ({consignments.length})
-              </button>
-              <button
-                type="button"
-                className={`filter-chip filter-chip--intransit ${filter === "intransit" ? "filter-chip--active" : ""}`}
-                onClick={() => setFilter("intransit")}
-              >
-                In-Transit ({inTransitCount})
-              </button>
-              <button
-                type="button"
-                className={`filter-chip filter-chip--docked ${filter === "docked" ? "filter-chip--active" : ""}`}
-                onClick={() => setFilter("docked")}
-              >
-                Docked ({consignments.length - inTransitCount})
-              </button>
+          <div className="vehicles-panel__header" style={{ flexDirection: "column", alignItems: "stretch", gap: "8px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <h3>Facility Assignments ({filteredConsignments.length})</h3>
+              {filter === MONITORING_FILTERS.REJECTED_QUARANTINED && (
+                <span className="badge badge--quarantined" style={{ fontSize: "0.7rem" }}>
+                  Rejected &amp; Quarantined
+                </span>
+              )}
+            </div>
+            <div className="vehicles-panel__filter-chips" style={{ flexWrap: "wrap", gap: "5px" }}>
+              {FILTER_OPTIONS.map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  className={`filter-chip ${filter === opt.key ? "filter-chip--active" : ""}`}
+                  onClick={() => setFilter(opt.key)}
+                >
+                  {opt.label} ({counts[opt.key]})
+                </button>
+              ))}
             </div>
           </div>
 
           <div className="vehicles-panel__list">
-            {filteredConsignments.map((c) => {
-              const isActive = c.id === activeConsignment?.id;
-              const isDocked = isDockedCheck(c);
-              const isAtGate = isAtGateCheck(c);
-              const inSpec =
-                c.currentTemp >= c.targetTempBand?.min &&
-                c.currentTemp <= c.targetTempBand?.max;
-              const hasExcursion = c.transitExcursionCount > 0;
+            {filteredConsignments.length === 0 ? (
+              <div style={{ padding: "24px 12px", textAlign: "center", color: "var(--text-muted, #94a3b8)", fontSize: "0.84rem" }}>
+                No consignments match the selected filter ({filter}).
+              </div>
+            ) : (
+              filteredConsignments.map((c) => {
+                const isActive = c.id === activeConsignment?.id;
+                const isDocked = isDockedCheck(c);
+                const isAtGate = isAtGateCheck(c);
+                const inSpec =
+                  c.currentTemp >= c.targetTempBand?.min &&
+                  c.currentTemp <= c.targetTempBand?.max;
+                const hasExcursion = c.transitExcursionCount > 0;
 
-              return (
-                <div
-                  key={c.id}
-                  className={`vehicle-card ${isActive ? "vehicle-card--active" : ""} ${
-                    hasExcursion ? "vehicle-card--excursion" : ""
-                  }`}
-                  onClick={() => onSelect(c.id)}
-                >
-                  <div className="vehicle-card__row-top">
-                    <span className="vehicle-card__id">{c.vehicleId}</span>
-                    <div className="vehicle-card__temp-group">
-                      <span
-                        className={`vehicle-card__temp mono ${
-                          inSpec ? "text-emerald" : "text-rose"
-                        }`}
-                      >
-                        {c.currentTemp > 0 ? "+" : ""}
-                        {c.currentTemp}°C
+                return (
+                  <div
+                    key={c.id}
+                    className={`vehicle-card ${isActive ? "vehicle-card--active" : ""} ${
+                      hasExcursion ? "vehicle-card--excursion" : ""
+                    }`}
+                    onClick={() => onSelect(c.id)}
+                  >
+                    <div className="vehicle-card__row-top">
+                      <span className="vehicle-card__id">
+                        {c.id} · {c.vehicleId}
                       </span>
-                      <span
-                        className={`vehicle-card__badge ${
-                          isDocked
-                            ? "badge--docked"
+                      <div className="vehicle-card__temp-group">
+                        <span
+                          className={`vehicle-card__temp mono ${
+                            inSpec ? "text-emerald" : "text-rose"
+                          }`}
+                        >
+                          {c.currentTemp > 0 ? "+" : ""}
+                          {c.currentTemp}°C
+                        </span>
+                        <span
+                          className={`vehicle-card__badge ${
+                            c.receiverDisposition === "ADMITTED"
+                              ? "badge--docked"
+                              : c.receiverDisposition === "REJECTED" ||
+                                c.receiverDisposition === "QUARANTINED"
+                              ? "badge--critical"
+                              : isDocked
+                              ? "badge--docked"
+                              : isAtGate
+                              ? "badge--gate"
+                              : "badge--intransit"
+                          }`}
+                        >
+                          {c.receiverDisposition !== "PENDING"
+                            ? c.receiverDisposition
+                            : isDocked
+                            ? "Docked"
                             : isAtGate
-                            ? "badge--gate"
-                            : hasExcursion
-                            ? "badge--critical"
-                            : "badge--intransit"
-                        }`}
-                      >
-                        {isDocked ? "Docked" : isAtGate ? "At Gate" : hasExcursion ? "Excursion" : "En Route"}
+                            ? "At Gate"
+                            : "In Transit"}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="vehicle-card__row-bottom">
+                      <span className="vehicle-card__cargo">
+                        {c.drugName} · {c.carrierDriver}
+                      </span>
+                      <span className="vehicle-card__loc-tag">
+                        {c.displayStatus || c.status}
                       </span>
                     </div>
                   </div>
-                  <div className="vehicle-card__row-bottom">
-                    <span className="vehicle-card__cargo">{c.drugName}</span>
-                    <span className="vehicle-card__loc-tag">
-                      {isDocked
-                        ? "Docked"
-                        : isAtGate
-                        ? "Gate B"
-                        : `${c.etaMinutes || 14}m ETA`}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
         </div>
       </div>
 
-      {/* ── 4. Bottom Section: Selected Shipment Details below Map and Vehicles ── */}
+      {/* ── 4. Selected Shipment Complete Details & Receiving Actions ── */}
       {activeConsignment && (
         <div className="monitoring-detail-panel">
           <div className="detail-header">
             <div className="detail-title-group">
               <h2>
-                {activeConsignment.vehicleId} · {activeConsignment.drugName}
+                {activeConsignment.id} · {activeConsignment.vehicleId} · {activeConsignment.drugName}
               </h2>
               <div className="detail-subtitle">
                 <span>{activeConsignment.origin}</span>
                 <span className="route-arrow">→</span>
                 <span>
                   {isSelectedDocked
-                    ? activeConsignment.dockLocation || "Pune Terminal · Bay 01"
+                    ? activeConsignment.dockLocation || activeConsignment.facilityName
                     : isSelectedAtGate
-                    ? "Pune Facility Gate B (Perimeter)"
-                    : activeConsignment.facilityName || "Pune Frozen Foods Distribution Hub"}
+                    ? `${activeConsignment.destinationCity || "Facility"} Gate B`
+                    : activeConsignment.facilityName}
                 </span>
                 <span className="dot-divider">·</span>
-                <span>Driver {activeConsignment.carrierDriver}</span>
+                <span>Driver: <strong>{activeConsignment.carrierDriver}</strong></span>
+                <span className="dot-divider">·</span>
+                <span className="mono">
+                  <Phone size={12} style={{ verticalAlign: "middle", marginRight: "4px" }} />
+                  {activeConsignment.carrierPhone || "N/A"}
+                </span>
                 <span className="dot-divider">·</span>
                 <span className="text-cyan font-bold">
                   {isSelectedDocked
-                    ? "100% Completed (Docked at Hospital)"
+                    ? "Delivery Completed (Docked)"
                     : isSelectedAtGate
-                    ? "Arrived at Gate (Geofence Verified)"
-                    : `${tripProgress}% of trip done (${activeConsignment.etaMinutes ? `${activeConsignment.etaMinutes}m ETA` : "En Route"} · ${activeConsignment.remainingDistanceKm || "6.4"} km left)`}
+                    ? "Arrived at Gate"
+                    : `${tripProgress}% route progress`}
                 </span>
               </div>
             </div>
 
-            <div className="detail-actions">
-              {/* Dynamic Status Pill */}
+            <div className="detail-actions" style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
+              {/* Contact Driver Action */}
+              {onContactDriver && activeConsignment.workerId && (
+                <button
+                  type="button"
+                  className="btn-view-ledger"
+                  onClick={() => onContactDriver(activeConsignment)}
+                  title={`Message ${activeConsignment.carrierDriver}`}
+                >
+                  <MessageSquare size={14} />
+                  <span>Contact Driver</span>
+                </button>
+              )}
+
+              {/* Disposition Pill */}
               <span
                 className={`detail-status-pill ${
-                  isSelectedDocked
+                  activeConsignment.receiverDisposition === "ADMITTED"
+                    ? "pill--docked"
+                    : activeConsignment.receiverDisposition === "REJECTED" ||
+                      activeConsignment.receiverDisposition === "QUARANTINED"
+                    ? "pill--critical"
+                    : isSelectedDocked
                     ? "pill--docked"
                     : isSelectedAtGate
                     ? "pill--gate"
-                    : isSelectedInSpec
-                    ? "pill--intransit"
-                    : "pill--critical"
+                    : "pill--intransit"
                 }`}
               >
-                {isSelectedDocked
-                  ? `Docked at ${activeConsignment.dockLocation || "Terminal Bay"}`
-                  : isSelectedAtGate
-                  ? "At Hospital Gate B · Ready to Dock"
-                  : isSelectedInSpec
-                  ? `En Route (${activeConsignment.remainingDistanceKm || "6.4"} km away)`
-                  : "Critical Temp Excursion"}
+                Disposition: {activeConsignment.receiverDisposition}
               </span>
 
-              {/* ── Realistic 3-Stage Docking Workflow ── */}
+              {/* 3-Stage Arrival / Docking Workflow */}
               {isSelectedDocked ? (
-                /* State 3: Already Docked -> Quick link to inspect in Intake Ledger */
                 onNavigate && (
                   <button
                     type="button"
                     className="btn-view-ledger"
                     onClick={() => onNavigate("ledger")}
-                    title="View this consignment in Intake Ledger for quality inspection & release"
                   >
                     <ExternalLink size={14} />
                     <span>View in Intake Ledger</span>
                   </button>
                 )
               ) : isSelectedAtGate ? (
-                /* State 2: Arrived at Gate -> Can now authorize bay entry and dock! */
                 <button
                   type="button"
                   className="btn-dock-cargo btn-dock-ready"
                   onClick={() => onDockCargo && onDockCargo(activeConsignment.id)}
-                  title="Authorize gate entry and dock vehicle at designated receiving bay"
                 >
                   <CheckCircle2 size={15} />
-                  <span>Authorize & Dock at Bay ({activeConsignment.dockLocation ? activeConsignment.dockLocation.replace("Allocated: ", "") : "Dock D"})</span>
+                  <span>Authorize &amp; Dock at Bay</span>
                 </button>
               ) : (
-                /* State 1: En Route on road -> Cannot dock yet! Provide Gate Arrival simulation */
                 <div className="en-route-actions">
                   <button
                     type="button"
                     className="btn-dock-locked"
                     disabled
-                    title={`Cannot dock yet: Vehicle is currently ${activeConsignment.remainingDistanceKm || "6.4"} km away on the road.`}
+                    title={`Vehicle is currently ${activeConsignment.remainingDistanceKm || "42"} km away.`}
                   >
                     <Lock size={13} />
-                    <span>Docking Locked (En Route)</span>
+                    <span>Docking Locked</span>
                   </button>
-
                   {onArriveAtGate && (
                     <button
                       type="button"
                       className="btn-gate-arrival"
                       onClick={() => onArriveAtGate(activeConsignment.id)}
-                      title="Simulate vehicle reaching Pune Hub Gate B"
                     >
-                      <MapPin size={13} className="text-cyan animate-pulse" />
+                      <MapPin size={13} className="text-cyan" />
                       <span>Simulate Gate Arrival</span>
                     </button>
                   )}
@@ -331,7 +405,6 @@ export default function LiveTrackingView({
 
           {/* 4 Sensor Telemetry Tiles */}
           <div className="detail-metrics-grid">
-            {/* 1. Temperature */}
             <div className="metric-tile">
               <div className="metric-tile__lbl">Temperature</div>
               <div
@@ -348,40 +421,153 @@ export default function LiveTrackingView({
               </div>
             </div>
 
-            {/* 2. Humidity */}
             <div className="metric-tile">
               <div className="metric-tile__lbl">Humidity</div>
-              <div className="metric-tile__val">
-                {activeConsignment.currentHumidity}%
-              </div>
-              <div className="metric-tile__sub">Relative Humidity (Safe Band)</div>
+              <div className="metric-tile__val">{activeConsignment.currentHumidity}%</div>
+              <div className="metric-tile__sub">Relative Humidity</div>
             </div>
 
-            {/* 3. Vibration */}
             <div className="metric-tile">
-              <div className="metric-tile__lbl">Vibration</div>
-              <div className="metric-tile__val text-cyan">
-                {isSelectedDocked || isSelectedAtGate ? "0.02 g" : "0.12 g"}
+              <div className="metric-tile__lbl">Lifecycle &amp; Timestamps</div>
+              <div className="metric-tile__val text-cyan" style={{ fontSize: "1.05rem" }}>
+                {activeConsignment.displayStatus || activeConsignment.status}
               </div>
               <div className="metric-tile__sub">
-                {isSelectedDocked || isSelectedAtGate ? "Stationary (No Shock)" : "Normal 3-Axis Shock"}
+                <Clock size={11} style={{ verticalAlign: "middle", marginRight: "4px" }} />
+                Started: {activeConsignment.tripStartTime}
+                {activeConsignment.dockArrivalTime ? ` · Docked: ${activeConsignment.dockArrivalTime}` : ""}
               </div>
             </div>
 
-            {/* 4. Speed */}
             <div className="metric-tile">
-              <div className="metric-tile__lbl">Speed</div>
+              <div className="metric-tile__lbl">Speed &amp; Cargo</div>
               <div className="metric-tile__val text-cyan">
-                {isSelectedDocked || isSelectedAtGate ? "0 km/h" : `${activeConsignment.currentSpeedKmh || 48} km/h`}
+                {isSelectedDocked || isSelectedAtGate
+                  ? "0 km/h"
+                  : `${activeConsignment.currentSpeedKmh || 48} km/h`}
               </div>
               <div className="metric-tile__sub">
-                {isSelectedDocked
-                  ? "Docked · Stationary"
-                  : isSelectedAtGate
-                  ? "At Hospital Gate B (Stationary)"
-                  : `${activeConsignment.remainingDistanceKm || "6.4"} km to Hospital`}
+                {activeConsignment.category} · {activeConsignment.transitExcursionCount} excursion(s)
               </div>
             </div>
+          </div>
+
+          <AiPredictionCard
+            telemetry={activeConsignment.timeSeriesData}
+            tempMax={activeConsignment.targetTempBand?.max}
+            batchId={activeConsignment.id}
+          />
+
+          {/* Inspection / Disposition Info & Receiving Decision Actions */}
+          <div
+            style={{
+              marginTop: "14px",
+              padding: "14px",
+              borderRadius: "10px",
+              background: "rgba(3, 8, 20, 0.65)",
+              border: "1px solid #1e293b",
+              display: "flex",
+              flexDirection: "column",
+              gap: "10px",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.86rem", fontWeight: 700 }}>
+                <FileText size={15} className="text-cyan" />
+                <span>Receiving Inspection &amp; Decision Gate</span>
+              </div>
+              <span className="mono" style={{ fontSize: "0.74rem", color: "var(--text-muted, #94a3b8)" }}>
+                Auditor: {activeConsignment.auditor}
+                {activeConsignment.auditedAt
+                  ? ` · Decided: ${new Date(activeConsignment.auditedAt).toLocaleString("en-IN")}`
+                  : ""}
+              </span>
+            </div>
+
+            {(activeConsignment.notes || activeConsignment.quarantineReason || activeConsignment.storageLocation) && (
+              <div style={{ fontSize: "0.8rem", color: "var(--text-secondary, #cbd5e1)", lineHeight: 1.5 }}>
+                {activeConsignment.storageLocation && (
+                  <div>
+                    <strong>Allocated Storage:</strong> {activeConsignment.storageLocation}
+                  </div>
+                )}
+                {activeConsignment.quarantineReason && (
+                  <div style={{ color: "#fda4af" }}>
+                    <strong>Reason:</strong> {activeConsignment.quarantineReason}{" "}
+                    {activeConsignment.capaCode ? `(${activeConsignment.capaCode})` : ""}
+                  </div>
+                )}
+                {activeConsignment.quarantineBay && (
+                  <div>
+                    <strong>Hold Location:</strong> {activeConsignment.quarantineBay}
+                  </div>
+                )}
+                {activeConsignment.notes && (
+                  <div>
+                    <strong>Audit Notes:</strong> {activeConsignment.notes}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {isDecisionLocked ? (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  fontSize: "0.82rem",
+                  fontWeight: 600,
+                  color:
+                    activeConsignment.receiverDisposition === "ADMITTED"
+                      ? "#10b981"
+                      : "#f43f5e",
+                }}
+              >
+                {activeConsignment.receiverDisposition === "ADMITTED" ? (
+                  <CheckCircle2 size={16} />
+                ) : (
+                  <ShieldAlert size={16} />
+                )}
+                <span>
+                  Decision Locked: Shipment {activeConsignment.id} has been{" "}
+                  {activeConsignment.receiverDisposition}. Duplicate decisions are disabled.
+                </span>
+              </div>
+            ) : (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+                {onOpenAdmit && (
+                  <button
+                    type="button"
+                    className="btn-disposition btn-disposition--admit"
+                    onClick={() => onOpenAdmit(activeConsignment)}
+                  >
+                    <CheckCircle2 size={16} />
+                    <span>Admit</span>
+                  </button>
+                )}
+                {onOpenReject && (
+                  <button
+                    type="button"
+                    className="btn-disposition btn-disposition--quarantine"
+                    onClick={() => onOpenReject(activeConsignment)}
+                  >
+                    <AlertOctagon size={16} />
+                    <span>Reject</span>
+                  </button>
+                )}
+                {onOpenQuarantine && (
+                  <button
+                    type="button"
+                    className="btn-disposition btn-disposition--quarantine"
+                    onClick={() => onOpenQuarantine(activeConsignment)}
+                  >
+                    <ShieldAlert size={16} />
+                    <span>Quarantine</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Telemetry Status Bar */}
@@ -397,12 +583,10 @@ export default function LiveTrackingView({
               </span>
               <span className="telemetry-badge">
                 <Radio size={13} className="text-emerald animate-pulse" />
-                <span>Live Telemetry Stream (1s ping)</span>
+                <span>Live Telemetry Synchronized</span>
               </span>
             </div>
-            <div className="telemetry-id mono">
-              BATCH ID: {activeConsignment.id}
-            </div>
+            <div className="telemetry-id mono">BATCH ID: {activeConsignment.id}</div>
           </div>
         </div>
       )}

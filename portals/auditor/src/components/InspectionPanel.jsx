@@ -12,14 +12,15 @@ import {
   Droplets,
   FlaskConical
 } from "lucide-react";
+import AiPredictionCard from "../../../../src/components/AiPredictionCard";
 
 export default function InspectionPanel({
   consignment,
   onOpenAdmit,
+  onOpenReject,
   onOpenQuarantine,
   onPreviewGRN,
   onAddAuditNote,
-  onToast,
 }) {
   const [noteText, setNoteText] = useState("");
   const [showNoteInput, setShowNoteInput] = useState(false);
@@ -40,27 +41,21 @@ export default function InspectionPanel({
   const c = consignment;
   const isLocked = c.receiverDisposition !== "PENDING";
   const isAdmitted = c.receiverDisposition === "ADMITTED";
+  const isRejected = c.receiverDisposition === "REJECTED";
   const isQuarantined = c.receiverDisposition === "QUARANTINED";
 
   const isInSpec =
     c.currentTemp >= c.targetTempBand.min &&
     c.currentTemp <= c.targetTempBand.max;
 
-  const handleSaveNote = (e) => {
+  const handleSaveNote = async (e) => {
     e.preventDefault();
     if (!noteText.trim()) return;
     if (onAddAuditNote) {
-      onAddAuditNote(c.id, noteText);
+      await onAddAuditNote(c.id, noteText);
     }
     setNoteText("");
     setShowNoteInput(false);
-    if (onToast) {
-      onToast({
-        type: "success",
-        title: "Audit Note Saved",
-        message: "Observation permanently recorded in GxP audit log.",
-      });
-    }
   };
 
   return (
@@ -127,6 +122,12 @@ export default function InspectionPanel({
             </table>
           </div>
         </div>
+
+        <AiPredictionCard
+          telemetry={c.timeSeriesData}
+          tempMax={c.targetTempBand?.max}
+          batchId={c.id}
+        />
       </div>
 
       {/* ───────────────────────────────────────────────────────────
@@ -146,12 +147,12 @@ export default function InspectionPanel({
             className={`badge ${
               isAdmitted
                 ? "badge--admitted"
-                : isQuarantined
+                : isQuarantined || isRejected
                 ? "badge--quarantined"
                 : "badge--pending"
             }`}
           >
-            {isAdmitted ? "✓ Admitted" : isQuarantined ? "✕ Quarantined" : "Pending Inspection"}
+            {isAdmitted ? "✓ Admitted" : isRejected ? "✕ Rejected" : isQuarantined ? "✕ Quarantined" : "Pending Inspection"}
           </span>
         </div>
 
@@ -264,7 +265,7 @@ export default function InspectionPanel({
                   <div className="locked-sub">
                     {isAdmitted
                       ? `Stored in: ${c.storageLocation || "Main Cold Vault B"}`
-                      : `Segregated under CAPA: ${c.capaCode || "CAPA-DEV-10882"} (${c.quarantineBay || "Quarantine Vault Q-01"})`}
+                      : `${isRejected ? "Rejected" : "Segregated"} under CAPA: ${c.capaCode || "CAPA-DEV-10882"} (${c.quarantineBay || "Quarantine Vault Q-01"})`}
                   </div>
                 </div>
               </div>
@@ -276,15 +277,25 @@ export default function InspectionPanel({
                 onClick={() => onOpenAdmit(c)}
               >
                 <CheckCircle2 size={16} />
-                <span>Admit Consignment to Main Cold Storage</span>
+                <span>Admit Consignment</span>
               </button>
+
+              {onOpenReject && (
+                <button
+                  className="btn-disposition btn-disposition--quarantine"
+                  onClick={() => onOpenReject(c)}
+                >
+                  <AlertOctagon size={16} />
+                  <span>Reject Batch</span>
+                </button>
+              )}
 
               <button
                 className="btn-disposition btn-disposition--quarantine"
                 onClick={() => onOpenQuarantine(c)}
               >
                 <AlertOctagon size={16} />
-                <span>Quarantine &amp; Reject Batch</span>
+                <span>Quarantine Batch</span>
               </button>
             </div>
           )}

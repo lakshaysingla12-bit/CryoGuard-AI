@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { Search, Calendar, ClipboardList } from "lucide-react";
+import { predictThermalBreach } from "../../../../src/utils/aiPredictor";
 
 export default function IntakeLedger({
   consignments: propConsignments,
@@ -79,6 +80,10 @@ export default function IntakeLedger({
                     c.currentTemp >= c.targetTempBand.min &&
                     c.currentTemp <= c.targetTempBand.max;
                   const isActive = activeId === c.id;
+                  const prediction = predictThermalBreach(
+                    c.timeSeriesData,
+                    c.targetTempBand?.max
+                  );
 
                   return (
                     <tr
@@ -114,13 +119,36 @@ export default function IntakeLedger({
                         </span>
                       </td>
                       <td>
-                        {c.transitExcursionCount === 0 ? (
-                          <span className="badge badge--safe">Safe</span>
-                        ) : (
-                          <span className="badge badge--breach">
-                            ⚠ {c.transitExcursionCount} Breach(es)
-                          </span>
-                        )}
+                        <div style={{ display: "flex", flexDirection: "column", gap: "4px", alignItems: "flex-start" }}>
+                          {c.transitExcursionCount === 0 ? (
+                            <span className="badge badge--safe">Safe</span>
+                          ) : (
+                            <span className="badge badge--breach">
+                              ⚠ {c.transitExcursionCount} Breach(es)
+                            </span>
+                          )}
+                          {prediction.riskLevel !== "SAFE" && (
+                            <span
+                              style={{
+                                fontSize: "0.66rem",
+                                fontWeight: 700,
+                                padding: "2px 6px",
+                                borderRadius: "4px",
+                                color: prediction.riskLevel === "CRITICAL" ? "#f43f5e" : "#f59e0b",
+                                background:
+                                  prediction.riskLevel === "CRITICAL"
+                                    ? "rgba(244, 63, 94, 0.14)"
+                                    : "rgba(245, 158, 11, 0.14)",
+                                border:
+                                  prediction.riskLevel === "CRITICAL"
+                                    ? "1px solid rgba(244, 63, 94, 0.35)"
+                                    : "1px solid rgba(245, 158, 11, 0.35)",
+                              }}
+                            >
+                              AI {prediction.riskLevel} · ~{prediction.minutesToBreach}m
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td>
                         <span
