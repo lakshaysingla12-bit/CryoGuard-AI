@@ -1,19 +1,27 @@
 
-import { useState } from "react";
-import { api } from "../api/client";
-import { useLive } from "../context/LiveContext.jsx";
-import useFetch from "../context/useFetch.js";
+import { useMemo, useState } from "react";
 import PageHeader from "../components/Alerts/PageHeader.jsx";
 import StatusBadge from "../components/Alerts/StatusBadge.jsx";
 import "./Alerts.css";
 import LogoutButton from "../components/LogoutButton.jsx";
 import { useWorker } from "../context/WorkerContext.jsx";
+import AiPredictionCard from "../../../../src/components/AiPredictionCard.jsx";
+import { postResource } from "../../../../src/api/cryoApi.js";
 
 const levels = ["All", "Critical", "Warning"];
 
 function WorkerAlerts() {
-  const { alertCount } = useLive();
-  const { worker } = useWorker();
+  const {
+    worker,
+    vehicle,
+    vehicleTelemetry,
+    alerts: rawAlerts,
+    activeShipments,
+    loading,
+    refreshWorkerData,
+  } = useWorker();
+  const assignedVehicleId = vehicle?.id || worker?.vehicleId || "TRK-01";
+  const vehicleTempMax = Number(vehicle?.maxTemp ?? -18);
 
   const [level, setLevel] = useState("All");
   const [showForm, setShowForm] = useState(false);
@@ -22,79 +30,78 @@ function WorkerAlerts() {
   const [form, setForm] = useState({
     type: "Temperature",
     level: "Warning",
-    vehicleId: "",
-    shipmentId: "",
+    vehicleId: assignedVehicleId,
+    shipmentId: activeShipments[0]?.id || worker?.assignedShipmentId || "",
     description: "",
   });
 
-  // Workers can view open alerts and report issues.
-  const { data, loading, reload } = useFetch(
-    "/alerts?status=open",
-    [alertCount]
+  const openDriverAlerts = useMemo(
+    () => (rawAlerts || []).filter((alert) => alert.workerId === worker?.id && !alert.resolved),
+    [rawAlerts, worker?.id]
   );
 
-  const alerts = (data || []).filter(
-    (alert) => level === "All" || alert.level === level
+  const alerts = useMemo(
+    () =>
+      openDriverAlerts.filter(
+        (alert) => level === "All" || alert.level === level
+      ),
+    [openDriverAlerts, level]
   );
 
-  const criticalCount = (data || []).filter(
+  const criticalCount = openDriverAlerts.filter(
     (alert) => alert.level === "Critical"
   ).length;
 
+  async function reportIssue(e) {
+    e.preventDefault();
+    setMessage("");
 
-async function reportIssue(e) {
-  e.preventDefault();
-  setMessage("");
+    if (!form.description.trim()) {
+      setMessage("Please describe the issue.");
+      return;
+    }
 
-  if (!form.description.trim()) {
-    setMessage("Please describe the issue.");
-    return;
+    setSubmitting(true);
+
+    try {
+      await postResource(
+        "alerts",
+        {
+          id: `ALT-${Date.now()}`,
+          source: "worker_report",
+          workerId: worker?.id || "",
+          workerName: worker?.name || "Driver",
+          companyId: worker?.companyId || "",
+          companyName: worker?.companyName || "",
+          type: form.type,
+          level: form.level,
+          vehicleId: (form.vehicleId || assignedVehicleId).trim(),
+          shipmentId: form.shipmentId.trim(),
+          message: form.description.trim(),
+          createdAt: new Date().toISOString(),
+          resolved: false,
+          status: "open",
+        },
+        "alerts"
+      );
+
+      setMessage("Issue reported successfully!");
+      setForm({
+        type: "Temperature",
+        level: "Warning",
+        vehicleId: assignedVehicleId,
+        shipmentId: activeShipments[0]?.id || worker?.assignedShipmentId || "",
+        description: "",
+      });
+      setShowForm(false);
+      await refreshWorkerData();
+      setLevel("All");
+    } catch (error) {
+      setMessage(error?.message || "Unable to report the issue. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
-
-  setSubmitting(true);
-
-  try {
-    await api("/alerts", {
-      method: "POST",
-      body: {
-        id: `ALT-${Date.now()}`,
-        source: "worker_report",
-        workerId: worker?.id || "",
-        workerName: worker?.name || "Worker",
-        companyId: worker?.companyId || "",
-        companyName: worker?.companyName || "",
-        type: form.type,
-        level: form.level,
-        vehicleId: form.vehicleId.trim(),
-        shipmentId: form.shipmentId.trim(),
-        message: form.description.trim(),
-        createdAt: new Date().toISOString(),
-        resolved: false,
-      },
-    });
-
-    setMessage("Issue reported successfully!");
-
-    setForm({
-      type: "Temperature",
-      level: "Warning",
-      vehicleId: "",
-      shipmentId: "",
-      description: "",
-    });
-
-    setShowForm(false);
-
-    // Refresh the Open Alerts list after saving.
-    await reload();
-    setLevel("All");
-  } catch (error) {
-    console.error("Unable to report issue:", error);
-    setMessage("Unable to report the issue. Please try again.");
-  } finally {
-    setSubmitting(false);
-  }
-}
 
 
   return (
@@ -108,7 +115,7 @@ async function reportIssue(e) {
         <div className="col-sm-6 col-xl-4">
           <div className="card-box">
             <div className="text-secondary small">Open alerts</div>
-            <h3 className="mb-0">{data?.length ?? 0}</h3>
+            <h3 className="mb-0">{openDriverAlerts.length}</h3>
           </div>
         </div>
 
@@ -245,6 +252,14 @@ async function reportIssue(e) {
         </div>
       )}
 
+      <div className="mb-3">
+        <AiPredictionCard
+          telemetry={vehicleTelemetry}
+          tempMax={vehicleTempMax}
+          batchId={worker?.assignedShipmentId || assignedVehicleId}
+        />
+      </div>
+
       <div className="card-box">
         <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
           <div>
@@ -272,7 +287,7 @@ async function reportIssue(e) {
 
             <button
               className="btn btn-sm btn-outline-secondary"
-              onClick={reload}
+              onClick={refreshWorkerData}
             >
               Refresh
             </button>

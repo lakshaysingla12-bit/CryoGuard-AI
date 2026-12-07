@@ -1,15 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  Activity,
   AlertTriangle,
   CheckCircle2,
-  ChevronRight,
   LocateFixed,
   MapPin,
-  Navigation,
   RefreshCw,
   Route,
-  Search,
   Thermometer,
   Truck,
   X,
@@ -17,98 +13,11 @@ import {
 import "./Monitoring.css";
 import LogoutButton from "../components/LogoutButton.jsx";
 import UnifiedTripMap from "../../../../src/components/UI/UnifiedTripMap.jsx";
-
-const API_URL = "/api/vehicles";
-
-const DEFAULT_VEHICLES = [
-  {
-    id: "TRK-01",
-    shipmentId: "SHP-1021",
-    cargo: "Frozen salmon and poultry",
-    driver: "Priya Singh",
-    driverId: "wrk-mcpe-001-01",
-    temperature: -19.6,
-    temp: -19.6,
-    targetTemp: -20,
-    minTemp: -22,
-    maxTemp: -18,
-    minTemperature: -22,
-    maxTemperature: -18,
-    targetTemperature: -20,
-    route: "Mumbai → Pune",
-    origin: "Mumbai",
-    destination: "Pune",
-    originCity: "Mumbai",
-    destinationCity: "Pune",
-    sourceName: "Mumbai Frozen Foods Processing Plant",
-    facilityName: "Pune Frozen Foods Distribution Hub",
-    companyName: "Mumbai Coastal Protein Exports",
-    eta: "1h 15m (35 km remaining)",
-    status: "In Transit",
-    speed: "48 km/h",
-    progress: 18,
-    lat: 18.836,
-    lng: 73.258,
-  },
-  {
-    id: "TRK-02",
-    shipmentId: "SHP-1022",
-    cargo: "mRNA vaccine vials",
-    driver: "Rohan Mehta",
-    temperature: -68.6,
-    temp: -68.6,
-    targetTemp: -70,
-    minTemp: -80,
-    maxTemp: -60,
-    minTemperature: -80,
-    maxTemperature: -60,
-    targetTemperature: -70,
-    route: "Pune → Hyderabad",
-    origin: "Pune",
-    destination: "Hyderabad",
-    originCity: "Pune",
-    destinationCity: "Hyderabad",
-    sourceName: "Pune Vaccine Dispatch Center",
-    facilityName: "Hyderabad Vaccine Cold Chain Center",
-    companyName: "Pune BioPharma Distributors",
-    eta: "3h 45m (180 km remaining)",
-    status: "In Transit",
-    speed: "64 km/h",
-    progress: 31,
-    lat: 17.6599,
-    lng: 75.9064,
-  },
-  {
-    id: "TRK-03",
-    shipmentId: "SHP-1023",
-    cargo: "Dairy and ice cream",
-    driver: "Amit Verma",
-    temperature: -19.4,
-    temp: -19.4,
-    targetTemp: -20,
-    minTemp: -25,
-    maxTemp: -18,
-    minTemperature: -25,
-    maxTemperature: -18,
-    targetTemperature: -20,
-    route: "Delhi → Nagpur",
-    origin: "Delhi",
-    destination: "Nagpur",
-    originCity: "Delhi",
-    destinationCity: "Nagpur",
-    sourceName: "Delhi Dairy Collection & Chilling Center",
-    facilityName: "Nagpur Dairy Processing & Cold Store",
-    companyName: "Delhi Fresh Dairy Cooperative",
-    eta: "Delivered at Bay 02",
-    status: "Delivered",
-    speed: "0 km/h",
-    progress: 100,
-    lat: 21.1458,
-    lng: 79.0882,
-  },
-];
+import AiPredictionCard from "../../../../src/components/AiPredictionCard.jsx";
+import { useWorker } from "../context/WorkerContext.jsx";
 
 const getTemperatureStatus = (vehicle) => {
+  if (!vehicle) return "Normal";
   const temp = Number(vehicle.temperature ?? vehicle.temp ?? 4.0);
   const min = Number(vehicle.minTemperature ?? vehicle.minTemp ?? 2.0);
   const max = Number(vehicle.maxTemperature ?? vehicle.maxTemp ?? 8.0);
@@ -120,136 +29,70 @@ const getTemperatureStatus = (vehicle) => {
 const formatTemp = (value) => `${Number(value).toFixed(1)}°C`;
 
 function Monitoring() {
-  const session = useMemo(() => {
-    try {
-      return JSON.parse(localStorage.getItem("cryoguard_demo_session") || "null");
-    } catch {
-      return null;
-    }
-  }, []);
+  const {
+    worker,
+    vehicle,
+    activeShipments,
+    vehicleTelemetry,
+    loading,
+    error,
+    refreshWorkerData,
+    updateVehicleSetpoint,
+  } = useWorker();
 
-  const defaultVehicleId = session?.user?.vehicleId || "TRK-01";
-
-  const [vehicles, setVehicles] = useState(DEFAULT_VEHICLES);
-  const [selectedId, setSelectedId] = useState(defaultVehicleId);
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("All");
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [editTemperature, setEditTemperature] = useState("-20");
   const [editing, setEditing] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState(new Date());
+  const [editTemperature, setEditTemperature] = useState("-20");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
-  const fetchVehicles = useCallback(async () => {
-    try {
-      setError("");
-      const response = await fetch(API_URL);
-      if (!response.ok) throw new Error("Could not fetch vehicle data.");
-
-      const data = await response.json();
-      if (Array.isArray(data) && data.length) {
-        setVehicles(data);
-        setSelectedId((current) =>
-          data.some((vehicle) => vehicle.id === current)
-            ? current
-            : defaultVehicleId || data[0]?.id
-        );
-      }
-      setLastUpdated(new Date());
-    } catch {
-      // Use fallback default vehicles without failing
-      setVehicles(DEFAULT_VEHICLES);
-    } finally {
-      setLoading(false);
-    }
-  }, [defaultVehicleId]);
+  const activeShipment = activeShipments[0] || null;
 
   useEffect(() => {
-    fetchVehicles();
-    const timer = setInterval(fetchVehicles, 15000);
-    return () => clearInterval(timer);
-  }, [fetchVehicles]);
+    if (vehicle) {
+      setEditTemperature(String(vehicle.targetTemperature ?? vehicle.targetTemp ?? -20));
+    }
+  }, [vehicle?.id, vehicle?.targetTemp, vehicle?.targetTemperature]);
 
-  const selectedVehicle = useMemo(
-    () => vehicles.find((vehicle) => vehicle.id === selectedId) || vehicles[0] || null,
-    [vehicles, selectedId]
-  );
+  const driverMapTrips = useMemo(() => {
+    if (!vehicle) return [];
+    return [
+      {
+        ...vehicle,
+        shipmentId: activeShipment?.id || vehicle.shipmentId || "",
+        cargo: activeShipment?.cargo || vehicle.cargo || "Cold-Chain Cargo",
+        originCity: activeShipment?.originCity || vehicle.originCity || vehicle.origin,
+        destinationCity:
+          activeShipment?.destinationCity || vehicle.destinationCity || vehicle.destination,
+        facilityName: activeShipment?.facilityName || vehicle.facilityName,
+        progress: activeShipment?.progress ?? vehicle.progress ?? 25,
+        status: activeShipment?.status || vehicle.status,
+      },
+    ];
+  }, [vehicle, activeShipment]);
 
-  const filteredVehicles = useMemo(() => {
-    return vehicles.filter((vehicle) => {
-      const status = getTemperatureStatus(vehicle);
-      const matchesFilter =
-        filter === "All" ||
-        (filter === "Normal" && status === "Normal") ||
-        (filter === "Alerts" && (status === "Warning" || status === "Critical"));
-
-      const term = search.trim().toLowerCase();
-      const matchesSearch =
-        !term ||
-        vehicle.id.toLowerCase().includes(term) ||
-        (vehicle.route && vehicle.route.toLowerCase().includes(term)) ||
-        (vehicle.cargo && vehicle.cargo.toLowerCase().includes(term)) ||
-        (vehicle.driver && vehicle.driver.toLowerCase().includes(term));
-
-      return matchesFilter && matchesSearch;
-    });
-  }, [vehicles, filter, search]);
-
-  const stats = useMemo(() => {
-    const total = vehicles.length;
-    const normal = vehicles.filter((v) => getTemperatureStatus(v) === "Normal").length;
-    const alerts = total - normal;
-    const inTransit = vehicles.filter((v) => v.status === "In Transit").length;
-    return { total, normal, alerts, routes: inTransit };
-  }, [vehicles]);
-
-  const selectVehicle = (vehicle) => {
-    setSelectedId(vehicle.id);
-    setEditTemperature(String(vehicle.targetTemperature ?? vehicle.targetTemp ?? -20));
-    setEditing(false);
-  };
+  const vehicleStatus = getTemperatureStatus(vehicle);
 
   const startEditing = () => {
-    if (!selectedVehicle) return;
-    setEditTemperature(String(selectedVehicle.targetTemperature ?? selectedVehicle.targetTemp ?? -20));
+    if (!vehicle) return;
+    setEditTemperature(String(vehicle.targetTemperature ?? vehicle.targetTemp ?? -20));
+    setSaveError("");
     setEditing(true);
   };
 
   const saveTemperature = async () => {
-    if (!selectedVehicle) return;
+    if (!vehicle) return;
     const parsed = Number(editTemperature);
-    if (Number.isNaN(parsed)) return;
-
+    if (!Number.isFinite(parsed) || parsed < -80 || parsed > 25) {
+      setSaveError("Enter a valid setpoint between -80°C and 25°C.");
+      return;
+    }
     setSaving(true);
+    setSaveError("");
     try {
-      await fetch(`${API_URL}/${selectedVehicle.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          targetTemperature: parsed,
-          targetTemp: parsed,
-        }),
-      });
-
-      setVehicles((current) =>
-        current.map((v) =>
-          v.id === selectedVehicle.id
-            ? { ...v, targetTemperature: parsed, targetTemp: parsed }
-            : v
-        )
-      );
+      await updateVehicleSetpoint(parsed);
       setEditing(false);
-    } catch {
-      // Local state update
-      setVehicles((current) =>
-        current.map((v) =>
-          v.id === selectedVehicle.id
-            ? { ...v, targetTemperature: parsed, targetTemp: parsed }
-            : v
-        )
-      );
-      setEditing(false);
+    } catch (err) {
+      setSaveError(err.message || "Could not update reefer setpoint.");
     } finally {
       setSaving(false);
     }
@@ -259,17 +102,17 @@ function Monitoring() {
     <main className="monitoring-page">
       <header className="monitoring-header">
         <div>
-          <span className="monitoring-subtitle">Driver Route & Live Telemetry Radar</span>
-          <h1>Monitoring & Route Guidance</h1>
+          <span className="monitoring-subtitle">Driver Route &amp; Live Vehicle Telemetry</span>
+          <h1>My Vehicle Monitoring</h1>
         </div>
         <div className="monitoring-header-actions">
           <span className="monitoring-sync-badge">
-            <span className="live-dot" /> Live Map Guidance
+            <span className="live-dot" /> Assigned Vehicle Only
           </span>
           <button
             className="monitoring-refresh-btn"
-            onClick={fetchVehicles}
-            title="Refresh Fleet Telemetry"
+            onClick={refreshWorkerData}
+            title="Refresh Vehicle Telemetry"
           >
             <RefreshCw size={15} />
             Refresh
@@ -282,241 +125,161 @@ function Monitoring() {
         <div className="monitoring-error">
           <AlertTriangle size={18} />
           <span>{error}</span>
-          <button onClick={fetchVehicles}>Retry</button>
+          <button onClick={refreshWorkerData}>Retry</button>
         </div>
       )}
 
-      <section className="monitoring-stats">
-        <StatCard
-          icon={<Truck />}
-          label="Assigned Vehicle"
-          value={selectedVehicle ? selectedVehicle.id : "TRK-01"}
-          detail={selectedVehicle?.cargo || "Cold-chain cargo"}
-        />
-        <StatCard
-          icon={<Route />}
-          label="Active Route"
-          value={selectedVehicle ? `${selectedVehicle.originCity || selectedVehicle.origin} → ${selectedVehicle.destCity || selectedVehicle.destination}` : "Mumbai → Pune"}
-          detail={selectedVehicle?.eta || "In Transit"}
-        />
-        <StatCard
-          icon={<CheckCircle2 />}
-          label="Current Temperature"
-          value={selectedVehicle ? formatTemp(selectedVehicle.temperature ?? selectedVehicle.temp ?? -19.6) : "-19.6°C"}
-          detail={`Target: ${formatTemp(selectedVehicle?.targetTemp ?? -20)}`}
-        />
-        <StatCard
-          icon={<AlertTriangle />}
-          label="Fleet Status"
-          value={`${stats.normal}/${stats.total} Normal`}
-          detail={stats.alerts > 0 ? `${stats.alerts} excursion warnings` : "All vehicles within spec"}
-          warning={stats.alerts > 0}
-        />
-      </section>
-
-      <section className="monitoring-main-grid">
-        <div className="monitoring-panel monitoring-map-panel">
-          <div className="monitoring-panel-header">
-            <div>
-              <h2>Live Fleet Map & Assigned Route</h2>
-              <p>
-                <span className="live-dot" /> Sender Portal 🏢, Receiver Portal 🏥, and Truck Location 🚚
-              </p>
-            </div>
-            <span className="map-count">
-              <MapPin size={14} /> {vehicles.length} vehicles on radar
-            </span>
-          </div>
-
-          <div className="monitoring-map" style={{ height: "480px" }}>
-            <UnifiedTripMap
-              trips={filteredVehicles}
-              selectedId={selectedId}
-              onSelect={(id) => {
-                const found = vehicles.find((v) => v.id === id || v.shipmentId === id);
-                if (found) selectVehicle(found);
-              }}
-              height="480px"
-              userRole="worker"
-            />
-          </div>
-
-          <div className="monitoring-map-legend">
-            <span className="legend-item">
-              <span className="legend-icon-badge">🏢</span>
-              <span>Sender Portal (Dispatch)</span>
-            </span>
-            <span className="legend-item">
-              <span className="legend-icon-badge">🏥</span>
-              <span>Receiver Portal (Intake)</span>
-            </span>
-            <span className="legend-item">
-              <span className="legend-icon-badge">🚚</span>
-              <span>Live Vehicle</span>
-            </span>
-            <span className="legend-item">
-              <span className="legend-dot dot-normal" />
-              <span>Normal</span>
-            </span>
-            <span className="legend-item">
-              <span className="legend-dot dot-warning" />
-              <span>Warning</span>
-            </span>
-            <span className="legend-item">
-              <span className="legend-dot dot-danger" />
-              <span>Critical</span>
-            </span>
-          </div>
+      {loading && !vehicle ? (
+        <div className="card-box text-secondary p-4">Loading your assigned vehicle telemetry…</div>
+      ) : !vehicle ? (
+        <div className="card-box text-secondary p-4">
+          No vehicle is currently assigned to driver {worker.name} ({worker.id}).
         </div>
-
-        <div className="monitoring-panel monitoring-fleet-panel">
-          <div className="monitoring-panel-header">
-            <div>
-              <h2>Fleet Vehicles</h2>
-              <p>Select any vehicle to inspect its route</p>
-            </div>
-            <span className="vehicle-count">
-              <Truck size={13} /> {filteredVehicles.length}
-            </span>
-          </div>
-
-          <div className="monitoring-filters-bar">
-            {["All", "Normal", "Alerts"].map((pill) => (
-              <button
-                type="button"
-                key={pill}
-                className={`monitoring-filter-pill ${filter === pill ? "active" : ""}`}
-                onClick={() => setFilter(pill)}
-              >
-                {pill}
-              </button>
-            ))}
-          </div>
-
-          <div className="monitoring-search">
-            <Search size={16} />
-            <input
-              type="text"
-              placeholder="Search by vehicle ID, route, cargo, driver…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+      ) : (
+        <>
+          <section className="monitoring-stats">
+            <StatCard
+              icon={<Truck />}
+              label="Assigned Vehicle"
+              value={vehicle.id}
+              detail={activeShipment ? `Shipment ${activeShipment.id}` : vehicle.plate || "Ready"}
             />
-            {search && (
-              <button
-                type="button"
-                style={{ background: "none", border: "none", padding: 0, cursor: "pointer", color: "inherit" }}
-                onClick={() => setSearch("")}
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
+            <StatCard
+              icon={<Route />}
+              label="Assigned Route"
+              value={`${vehicle.originCity || vehicle.origin || "Origin"} → ${vehicle.destinationCity || vehicle.destination || "Destination"}`}
+              detail={`${activeShipment?.progress ?? vehicle.progress ?? 0}% route progress · ${vehicle.eta || vehicle.status}`}
+            />
+            <StatCard
+              icon={<Thermometer />}
+              label="Current Temperature"
+              value={formatTemp(vehicle.temperature ?? vehicle.temp ?? -19.6)}
+              detail={`Target: ${formatTemp(vehicle.targetTemp ?? -20)} · Humidity: ${vehicle.humidity ?? 48}%`}
+              warning={vehicleStatus !== "Normal"}
+            />
+            <StatCard
+              icon={<LocateFixed />}
+              label="GPS & Speed"
+              value={vehicle.speed || "0 km/h"}
+              detail={
+                vehicle.lat != null && vehicle.lng != null
+                  ? `${Number(vehicle.lat).toFixed(3)}, ${Number(vehicle.lng).toFixed(3)}`
+                  : "Location synced"
+              }
+            />
+          </section>
 
-          <div className="vehicle-list">
-            {filteredVehicles.map((vehicle) => {
-              const isSelected = vehicle.id === selectedId;
-              const status = getTemperatureStatus(vehicle);
-              return (
-                <button
-                  type="button"
-                  key={vehicle.id}
-                  className={`vehicle-list-item ${isSelected ? "selected" : ""}`}
-                  onClick={() => selectVehicle(vehicle)}
-                >
-                  <div className="vehicle-list-icon">
-                    <Truck size={18} />
-                  </div>
-
-                  <div className="vehicle-list-info">
-                    <strong>
-                      {vehicle.id} · {vehicle.route || `${vehicle.origin} → ${vehicle.destination}`}
-                    </strong>
-                    <span>
-                      {vehicle.cargo} · Driver: {vehicle.driver || "Priya Singh"}
-                    </span>
-                    <span className="vehicle-list-temperature">
-                      <Thermometer size={13} /> {formatTemp(vehicle.temperature ?? vehicle.temp ?? 4)} (Target: {formatTemp(vehicle.targetTemperature ?? vehicle.targetTemp ?? -20)})
-                    </span>
-                  </div>
-
-                  <div className="vehicle-list-right">
-                    <span
-                      className={`monitoring-status ${
-                        status.toLowerCase() === "warning"
-                          ? "warning"
-                          : status.toLowerCase() === "critical"
-                          ? "danger"
-                          : ""
-                      }`}
-                    >
-                      {status}
-                    </span>
-                    <ChevronRight size={16} />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Target Temperature Control for Worker */}
-      {selectedVehicle && (
-        <section className="monitoring-control-panel">
-          <div className="temperature-control">
-            <div className="temperature-control-heading">
-              <div className="temperature-control-icon">
-                <Thermometer size={20} />
-              </div>
-              <div>
-                <h3>Reefer Unit Temperature Control — {selectedVehicle.id}</h3>
-                <p>Adjust and verify the refrigeration setpoint for {selectedVehicle.cargo}.</p>
-              </div>
-            </div>
-
-            {editing ? (
-              <div className="temperature-edit-form">
-                <label htmlFor="target-temperature">Target temperature (°C)</label>
-                <input
-                  id="target-temperature"
-                  type="number"
-                  min="-80"
-                  max="20"
-                  step="0.5"
-                  value={editTemperature}
-                  onChange={(event) => setEditTemperature(event.target.value)}
-                />
-                <button
-                  className="monitoring-primary-btn"
-                  onClick={saveTemperature}
-                  disabled={saving}
-                >
-                  {saving ? "Saving…" : "Save Setpoint"}
-                </button>
-                <button
-                  className="monitoring-secondary-btn"
-                  onClick={() => setEditing(false)}
-                  disabled={saving}
-                >
-                  <X size={15} /> Cancel
-                </button>
-              </div>
-            ) : (
-              <div className="temperature-control-summary">
+          <section className="monitoring-grid" style={{ gridTemplateColumns: "1fr" }}>
+            <div className="monitoring-map-panel">
+              <div className="panel-title-row">
                 <div>
-                  <strong>{formatTemp(selectedVehicle.targetTemperature ?? selectedVehicle.targetTemp ?? -20)}</strong>
-                  <span>Current Reefer Setpoint</span>
+                  <h2>
+                    <MapPin size={18} /> Live Route Guidance — {vehicle.id}
+                  </h2>
+                  <p>
+                    {activeShipment
+                      ? `${activeShipment.id} · ${activeShipment.cargo} · ${vehicle.originCity || vehicle.origin} → ${activeShipment.facilityName || vehicle.destinationCity || vehicle.destination}`
+                      : `${vehicle.cargo || "Cold-Chain Unit"} · ${vehicle.route || `${vehicle.origin} → ${vehicle.destination}`}`}
+                  </p>
                 </div>
-                <button
-                  className="monitoring-primary-btn"
-                  onClick={startEditing}
+                <span
+                  className={`monitoring-status ${
+                    vehicleStatus === "Critical"
+                      ? "danger"
+                      : vehicleStatus === "Warning"
+                      ? "warning"
+                      : ""
+                  }`}
                 >
-                  <Thermometer size={16} /> Adjust Reefer Target
-                </button>
+                  {vehicleStatus === "Normal" ? (
+                    <CheckCircle2 size={14} />
+                  ) : (
+                    <AlertTriangle size={14} />
+                  )}{" "}
+                  {vehicleStatus}
+                </span>
               </div>
-            )}
-          </div>
-        </section>
+
+              <div className="monitoring-map-frame">
+                <UnifiedTripMap
+                  trips={driverMapTrips}
+                  selectedId={vehicle.id}
+                  height="420px"
+                  userRole="worker"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section className="monitoring-control-panel">
+            <div style={{ marginBottom: "16px" }}>
+              <AiPredictionCard
+                telemetry={vehicleTelemetry}
+                tempMax={vehicle.maxTemp ?? vehicle.maxTemperature ?? -18}
+                batchId={activeShipment?.id || vehicle.id}
+              />
+            </div>
+
+            <div className="temperature-control">
+              <div className="temperature-control-heading">
+                <div className="temperature-control-icon">
+                  <Thermometer size={20} />
+                </div>
+                <div>
+                  <h3>Reefer Unit Temperature Control — {vehicle.id}</h3>
+                  <p>
+                    Adjust and verify the refrigeration setpoint for{" "}
+                    {activeShipment?.cargo || vehicle.cargo}.
+                  </p>
+                </div>
+              </div>
+
+              {editing ? (
+                <div className="temperature-edit-form">
+                  <label htmlFor="target-temperature">Target temperature (°C)</label>
+                  <input
+                    id="target-temperature"
+                    type="number"
+                    min="-80"
+                    max="25"
+                    step="0.5"
+                    value={editTemperature}
+                    onChange={(event) => setEditTemperature(event.target.value)}
+                  />
+                  <button
+                    className="monitoring-primary-btn"
+                    onClick={saveTemperature}
+                    disabled={saving}
+                  >
+                    {saving ? "Saving…" : "Save Setpoint"}
+                  </button>
+                  <button
+                    className="monitoring-secondary-btn"
+                    onClick={() => setEditing(false)}
+                    disabled={saving}
+                  >
+                    <X size={15} /> Cancel
+                  </button>
+                  {saveError && (
+                    <span className="text-danger small" role="alert">
+                      {saveError}
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <div className="temperature-control-summary">
+                  <div>
+                    <strong>{formatTemp(vehicle.targetTemperature ?? vehicle.targetTemp ?? -20)}</strong>
+                    <span>Current Reefer Setpoint</span>
+                  </div>
+                  <button className="monitoring-primary-btn" onClick={startEditing}>
+                    <Thermometer size={16} /> Adjust Reefer Target
+                  </button>
+                </div>
+              )}
+            </div>
+          </section>
+        </>
       )}
     </main>
   );

@@ -4,14 +4,25 @@ import Assignments from "./Assignments";
 import Temperature from "./Temperature";
 import TrainingProgress from "./TrainingProgress";
 import Messages from "./Messages";
-import Alert from "../../pages/Alerts";
 import WorkerHeader from "./WorkerHeader";
 import { useNavigate } from "react-router-dom";
 import { useWorker } from "../../context/WorkerContext";
+import AiPredictionCard from "../../../../../src/components/AiPredictionCard";
+
 function Worker() {
   const [activeSection, setActiveSection] = useState("dashboard");
-  const { pendingTasks, completedTasks, worker } = useWorker();
-const navigate = useNavigate();
+  const {
+    pendingTasks,
+    completedTasks,
+    activeShipmentsCount,
+    openAlertsCount,
+    worker,
+    vehicle,
+    vehicleTelemetry,
+  } = useWorker();
+  const navigate = useNavigate();
+  const assignedVehicleId = vehicle?.id || worker?.vehicleId || "TRK-01";
+  const vehicleTempMax = Number(vehicle?.maxTemp ?? -18);
   return (
     <div className="worker-dashboard">
 
@@ -83,34 +94,32 @@ const navigate = useNavigate();
 
 
           {/* Active Shipments */}
-          <button 
-  className="summary-card"
-  onClick={() => navigate("/shipments")}
->
+          <button
+            className="summary-card"
+            onClick={() => navigate("/shipments")}
+          >
             <div className="summary-icon">🚚</div>
 
             <div>
               <h3>Active Shipments</h3>
-              <strong>3</strong>
+              <strong>{activeShipmentsCount}</strong>
               <p>In Progress</p>
             </div>
           </button>
 
-
           {/* Alerts */}
-{/* Alerts */}
-<button
-  className="summary-card"
-  onClick={() => navigate("/alerts")}
->
-  <div className="summary-icon">⚠️</div>
+          <button
+            className="summary-card"
+            onClick={() => navigate("/alerts")}
+          >
+            <div className="summary-icon">⚠️</div>
 
-  <div>
-    <h3>Alerts</h3>
-    <strong>3</strong>
-    <p>Requires Attention</p>
-  </div>
-</button>
+            <div>
+              <h3>Alerts</h3>
+              <strong>{openAlertsCount}</strong>
+              <p>Requires Attention</p>
+            </div>
+          </button>
 
 
           {/* Completed Today */}
@@ -145,14 +154,14 @@ const navigate = useNavigate();
         {activeSection === "shipments" && (
           <div className="section-panel">
             <h2>Active Shipments</h2>
-            <p>You have 3 shipments currently in progress.</p>
+            <p>You have {activeShipmentsCount} active shipment(s) currently assigned to you.</p>
           </div>
         )}
 
         {activeSection === "alerts" && (
           <div className="section-panel">
             <h2>Alerts</h2>
-            <p>You have 1 alert requiring attention.</p>
+            <p>You have {openAlertsCount} open alert(s) requiring attention.</p>
           </div>
         )}
 
@@ -162,6 +171,15 @@ const navigate = useNavigate();
     <p>You have completed {completedTasks} tasks.</p>
   </div>
 )}
+
+        {/* Predictive AI Thermal Warning for Assigned Vehicle */}
+        <section style={{ marginBottom: "20px" }}>
+          <AiPredictionCard
+            telemetry={vehicleTelemetry}
+            tempMax={vehicleTempMax}
+            batchId={worker?.assignedShipmentId || assignedVehicleId}
+          />
+        </section>
 
         {/* Lower Dashboard */}
         <section className="dashboard-grid">
