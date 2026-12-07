@@ -8,8 +8,34 @@ import { SettingsProvider } from "./context/SettingsContext";
 import Alerts from "./pages/Alerts";
 import Users from "./pages/Users";
 import Settings from "./pages/Settings";
-import { WorkerProvider } from "./context/WorkerContext";
+import { WorkerProvider, useWorker } from "./context/WorkerContext";
 import { useState } from "react";
+import CryoChatBot from "../../../src/components/CryoChatBot.jsx";
+import { predictThermalBreach } from "../../../src/utils/aiPredictor.js";
+
+function WorkerChatMount() {
+  const { worker, assignments, shipments, vehicle, vehicleTelemetry, alerts } = useWorker();
+  const tempMax = vehicle?.maxTemp ?? -18;
+  const aiPrediction = predictThermalBreach(vehicleTelemetry, tempMax);
+
+  return (
+    <CryoChatBot
+      liveContext={{
+        portal: "worker",
+        worker,
+        assignedVehicle: vehicle,
+        aiPrediction: {
+          vehicleId: vehicle?.id || worker?.vehicleId || "",
+          tempMax,
+          ...aiPrediction,
+        },
+        shipments,
+        openAlerts: (alerts || []).filter((a) => !a.resolved),
+        assignments,
+      }}
+    />
+  );
+}
 
 function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -83,6 +109,7 @@ function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </main>
+            <WorkerChatMount />
           </div>
         </HashRouter>
       </WorkerProvider>

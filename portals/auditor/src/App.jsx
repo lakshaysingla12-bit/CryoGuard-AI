@@ -19,6 +19,8 @@ import DriverMessagingModal from "./components/DriverMessagingModal";
 import ToastContainer from "./components/ToastContainer";
 import ProfileView from "./components/ProfileView";
 import SettingsView from "./components/SettingsView";
+import CryoChatBot from "../../../src/components/CryoChatBot";
+import { predictThermalBreach } from "../../../src/utils/aiPredictor";
 import {
   isShipmentActiveForReceiving,
   normalizeConsignmentFromDb,
@@ -843,6 +845,25 @@ export default function App() {
           onToast={addToast}
         />
       )}
+
+      <CryoChatBot
+        liveContext={{
+          portal: "auditor",
+          facilityId,
+          activeView,
+          selectedTrip: activeDashboardConsignment || activeMonitoringConsignment,
+          aiPredictions: consignments.map((c) => ({
+            batchId: c.id,
+            vehicleId: c.vehicleId,
+            cargo: c.drugName,
+            currentTemp: c.currentTemp,
+            tempMax: c.targetTempBand?.max,
+            disposition: c.receiverDisposition,
+            ...predictThermalBreach(c.timeSeriesData, c.targetTempBand?.max),
+          })),
+          trips: consignments,
+        }}
+      />
     </div>
   );
 }

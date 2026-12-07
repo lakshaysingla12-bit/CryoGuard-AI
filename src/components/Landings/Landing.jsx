@@ -5,6 +5,7 @@ import "../../App.css";
 import HeroFeatures from "./HeroFeatures";
 import ReviewsWhyUs from "./ReviewsWhyUs";
 import Signup from "../Auth/Signup"; // Correct relative path
+import CryoChatBot from "../CryoChatBot";
 import { loginWithDemoAccount, registerNewAccount } from "../../api/demoAuth";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -34,6 +35,62 @@ const TEAM_MEMBERS = [
     linkedin: "https://www.linkedin.com/in/lakshay-singla-be/",
   },
 ];
+
+const LANDING_PLATFORM_CONTEXT = {
+  portal: "landing",
+  platformName: "CryoGuard AI",
+  tagline: "Protect every shipment before it's too late.",
+  summary:
+    "CryoGuard AI continuously monitors cold-chain fleets, predicts temperature breaches, and gives teams time to act before valuable cargo is compromised.",
+  metrics: {
+    complianceRate: "99.2%",
+    averageLeadTime: "45 min",
+    kmMonitored: "3.2M+",
+    monitoringCoverage: "24/7 AI monitoring",
+  },
+  livePreviewShipment: {
+    id: "TRK-1042",
+    route: "Delhi -> Chandigarh",
+    status: "In transit",
+    currentTemp: "7.2°C",
+    safeLimit: "8°C limit",
+    aiPrediction: "Risk detected — Breach possible in ~45 min",
+    shipmentHealthScore: "94/100",
+    fleetStatus: "24 Active, 2 need attention",
+  },
+  features: [
+    "AI Risk Prediction: Predict potential temperature breaches before they happen using real-time sensor data and historical patterns.",
+    "Live Fleet Monitoring: Monitor every vehicle, shipment and temperature reading from one centralized dashboard.",
+    "Smart Alerts: Automatically notify the right team member when temperature, route or equipment risks appear.",
+    "Temperature Intelligence: Track temperature trends and identify abnormal behavior before it becomes a serious problem.",
+    "Real-Time Location: Know exactly where every shipment is and connect location data with operational risk.",
+    "Analytics & Reports: Turn fleet data into actionable reports, performance metrics and operational insights.",
+  ],
+  howItWorks: [
+    "01 Connect your sensors (No Hardware Lock-in; works with existing IoT sensor ecosystems)",
+    "02 AI analyzes every reading in real time",
+    "03 Receive an early warning (~45 min average lead time)",
+    "04 Take action before cargo is compromised",
+  ],
+  portals: [
+    "Fleet Manager Portal: Live fleet tracking map, route isolation, reefer health, alert resolution, AI predictions, inventory, and compliance reports.",
+    "Worker Cockpit: In-cab dark cockpit, worker performance score, digital tasks, live turn-by-turn route monitoring, assigned shipments, and issue reporting.",
+    "Auditor Portal: Inbound transport radar, 9-checkpoint telemetry inspection, 1-click Admit or Quarantine decisions, Intake Ledger, and Goods Receiving Notes (GRN) PDFs.",
+  ],
+  demoAccountsAvailable:
+    "Click Sign In on the navigation bar to use 1-click demo credentials for Fleet Manager (Arvind Kapoor, manager@cryoguard.demo), Ground Worker (Priya Singh, worker@cryoguard.demo), or Receiving Auditor (Kabir Anand, auditor@cryoguard.demo), all using password123.",
+  whyCryoGuard: [
+    "Prevent problems, don't just report them: focuses on what is likely to happen next instead of only reporting past failures.",
+    "Complete operational visibility: temperature, location, shipment status, and alerts in one interface.",
+    "Protect high-value cargo: reduce spoiled pharmaceutical, food, and temperature-sensitive shipments.",
+    "Act while there is still time: early warnings give teams time to intervene before cargo is compromised.",
+  ],
+  faq: [
+    "Existing IoT sensors: Yes, CryoGuard works with cold-chain IoT sensor data and has No Hardware Lock-in.",
+    "Real-time monitoring: Yes, tracks live temperature, shipment status, location, and early warnings throughout transit.",
+    "Contact: Email contact@cryoguard.ai or use social links in the Contact section.",
+  ],
+};
 
 export default function Landing() {
   const [navOpen, setNavOpen] = useState(false);
@@ -260,6 +317,9 @@ export default function Landing() {
         onClose={handleCloseAuth}
         onAuthenticate={handleAuthenticate}
       />
+
+      {/* Platform AI Assistant */}
+      <CryoChatBot liveContext={LANDING_PLATFORM_CONTEXT} />
     </div>
   );
 }
