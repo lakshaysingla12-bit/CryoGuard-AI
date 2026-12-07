@@ -1,15 +1,21 @@
 import { configureStore, createSlice } from "@reduxjs/toolkit";
-import initialConsignments from "../data/mockConsignments";
 
-// ── Consignments Slice ──
+// ── Consignments Slice (Hydrated from json-server) ──
 const consignmentsSlice = createSlice({
   name: "consignments",
   initialState: {
-    items: initialConsignments,
-    activeId: "SHP-1021",
+    items: [],
+    activeId: null,
     kpiFilter: "ALL",
   },
   reducers: {
+    setConsignments: (state, action) => {
+      state.items = Array.isArray(action.payload) ? action.payload : [];
+      if (state.items.length > 0 && !state.items.some((c) => c.id === state.activeId)) {
+        const firstActive = state.items.find((c) => c.receiverDisposition === "PENDING");
+        state.activeId = (firstActive || state.items[0]).id;
+      }
+    },
     setActiveId: (state, action) => {
       state.activeId = action.payload;
     },
@@ -17,16 +23,29 @@ const consignmentsSlice = createSlice({
       state.kpiFilter = action.payload;
     },
     admitConsignment: (state, action) => {
-      const { id, location, notes } = action.payload;
+      const { id, location, notes, auditedAt } = action.payload;
       const target = state.items.find((c) => c.id === id);
       if (target) {
         target.receiverDisposition = "ADMITTED";
         target.storageLocation = location;
         target.notes = notes;
+        target.auditedAt = auditedAt || new Date().toISOString();
+      }
+    },
+    rejectConsignment: (state, action) => {
+      const { id, reason, capaCode, quarantineBay, notes, auditedAt } = action.payload;
+      const target = state.items.find((c) => c.id === id);
+      if (target) {
+        target.receiverDisposition = "REJECTED";
+        target.quarantineReason = reason;
+        target.capaCode = capaCode;
+        target.quarantineBay = quarantineBay;
+        target.notes = notes;
+        target.auditedAt = auditedAt || new Date().toISOString();
       }
     },
     quarantineConsignment: (state, action) => {
-      const { id, reason, capaCode, quarantineBay, notes } = action.payload;
+      const { id, reason, capaCode, quarantineBay, notes, auditedAt } = action.payload;
       const target = state.items.find((c) => c.id === id);
       if (target) {
         target.receiverDisposition = "QUARANTINED";
@@ -34,6 +53,7 @@ const consignmentsSlice = createSlice({
         target.capaCode = capaCode;
         target.quarantineBay = quarantineBay;
         target.notes = notes;
+        target.auditedAt = auditedAt || new Date().toISOString();
       }
     },
     arriveAtGate: (state, action) => {
@@ -44,8 +64,10 @@ const consignmentsSlice = createSlice({
         target.remainingDistanceKm = 0;
         target.currentSpeedKmh = 0;
         target.etaMinutes = 0;
-        target.eta = "At Pune Gate B — Awaiting Dock Entry";
-        target.gps = { lat: 18.5204, lng: 73.8567 };
+        target.eta = `At ${target.destinationCity || "Facility"} Gate B — Awaiting Dock Entry`;
+        if (target.receiverGps) {
+          target.gps = { ...target.receiverGps };
+        }
       }
     },
     dockConsignment: (state, action) => {
@@ -55,12 +77,19 @@ const consignmentsSlice = createSlice({
         target.isDocked = true;
         target.gateArrived = true;
         target.tripStatus = "COMPLETED";
-        target.dockLocation = target.dockLocation && !target.dockLocation.startsWith("Allocated") ? target.dockLocation : "Pune Terminal · Bay 01";
+        target.status = "Delivered";
+        target.displayStatus = "Delivered";
+        target.dockLocation =
+          target.dockLocation && !target.dockLocation.startsWith("Allocated")
+            ? target.dockLocation
+            : `${target.destinationCity || "Facility"} Terminal · Bay 01`;
         target.dockArrivalTime = nowTime;
         target.eta = `Docked (${nowTime})`;
         target.remainingDistanceKm = 0;
         target.currentSpeedKmh = 0;
-        target.gps = { lat: 18.5204, lng: 73.8567 };
+        if (target.receiverGps) {
+          target.gps = { ...target.receiverGps };
+        }
       }
     },
     addConsignment: (state, action) => {
@@ -89,10 +118,13 @@ const defaultProfile = {
   name: portalUser?.name || "Kabir Anand",
   designation: portalUser ? `${portalUser.facilityType || "Facility"} Quality Auditor` : "Lead Quality Assurance Auditor",
   username: portalUser?.email?.split("@")[0] || "kabir_anand",
-  userId: portalUser?.facilityId || portalUser?.id || "aud-001",
+  userId: portalUser?.id || portalUser?.facilityId || "aud-001",
+  facilityId: portalUser?.facilityId || "FAC-PUN-001",
   firmName: portalUser?.facilityName || "Pune Frozen Foods Distribution Hub",
   department: "Quality Assurance & Inward Cold-Chain Verification",
-  hospitalAddress: [portalUser?.location, portalUser?.facilityName].filter(Boolean).join(" · ") || "Plot 42, Hinjawadi Phase II, Pune, Maharashtra 411057",
+  hospitalAddress:
+    [portalUser?.location, portalUser?.facilityName].filter(Boolean).join(" · ") ||
+    "Plot 42, Hinjawadi Phase II, Pune, Maharashtra 411057",
   contactNo: portalUser?.phone || "+91 98230 45678",
   extension: "Ext. 4021 (Intake Quality Desk)",
   email: portalUser?.email || "auditor@cryoguard.demo",
@@ -118,30 +150,12 @@ const auditLogsSlice = createSlice({
     logs: [
       {
         id: "log-1",
-        timestamp: "2026-10-21 08:00:14 EST",
+        timestamp: "2026-10-21 08:00:14 IST",
         actor: "CRYOGUARD_GATEWAY",
         type: "info",
         action: "TELEMETRY_INITIALIZED",
         batchId: "SHP-1021",
-        details: "Hardware data logger activated on TRK-01 (Mumbai → Pune).",
-      },
-      {
-        id: "log-2",
-        timestamp: "2026-10-22 08:32:41 IST",
-        actor: "SENSOR_MONITOR",
-        type: "warning",
-        action: "EXCURSION_RECORDED",
-        batchId: "SHP-1025",
-        details: "Temperature reading spike -14.1°C above -18.0°C upper tolerance limit.",
-      },
-      {
-        id: "log-3",
-        timestamp: "2026-10-22 10:15:00 IST",
-        actor: "Kabir Anand",
-        type: "success",
-        action: "BATCH_ADMITTED",
-        batchId: "SHP-1033",
-        details: "Frozen Salmon and Poultry admitted to Deep Freeze Unit Alpha-02.",
+        details: "Hardware data logger synchronized from live facility database.",
       },
     ],
   },
@@ -149,12 +163,12 @@ const auditLogsSlice = createSlice({
     addAuditLog: (state, action) => {
       const { action: act, batchId, details, actor = "Kabir Anand" } = action.payload;
       const now = new Date();
-      const timestamp = `${now.toISOString().slice(0, 10)} ${now.toLocaleTimeString()} EST`;
+      const timestamp = `${now.toISOString().slice(0, 10)} ${now.toLocaleTimeString()} IST`;
       state.logs.unshift({
         id: `log-${Date.now()}`,
         timestamp,
         actor,
-        type: act.includes("ADMIT") ? "success" : act.includes("QUARANTINE") ? "error" : "info",
+        type: act.includes("ADMIT") ? "success" : act.includes("QUARANTINE") || act.includes("REJECT") ? "error" : "info",
         action: act,
         batchId,
         details,
@@ -172,7 +186,7 @@ const notificationsSlice = createSlice({
         id: "notif-1",
         type: "info",
         title: "CryoGuard AI System Active",
-        message: "Live Inward Cold-Chain Quality Verification Enforced.",
+        message: "Live Inward Cold-Chain Quality Verification synchronized with JSON Server.",
         timestamp: "Just now",
         unread: true,
       },
@@ -213,9 +227,11 @@ const notificationsSlice = createSlice({
 });
 
 export const {
+  setConsignments,
   setActiveId,
   setKpiFilter,
   admitConsignment,
+  rejectConsignment,
   quarantineConsignment,
   arriveAtGate,
   dockConsignment,

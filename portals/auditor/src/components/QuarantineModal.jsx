@@ -1,27 +1,49 @@
 import React, { useState } from "react";
 import { AlertOctagon, ShieldAlert, X, FileWarning } from "lucide-react";
 
-export default function QuarantineModal({ consignment, onClose, onConfirm }) {
+export default function QuarantineModal({
+  consignment,
+  mode = "QUARANTINED",
+  onClose,
+  onConfirm,
+}) {
+  const isRejectMode = mode === "REJECTED";
   const [reason, setReason] = useState(
-    consignment.transitExcursionCount > 0
+    consignment?.transitExcursionCount > 0
       ? "Thermal Excursion: Temperature exceeded upper specification limit during transit"
+      : isRejectMode
+      ? "Batch Rejected at Receiving Dock: Failed incoming quality inspection"
       : "Physical Packaging Compromised: Damaged dry-ice packaging or broken tamper seal"
   );
   const [capaCode, setCapaCode] = useState(`CAPA-DEV-${Date.now().toString().slice(-5)}`);
-  const [quarantineBay, setQuarantineBay] = useState("Quarantine Isolation Vault Q-01 (Locked)");
+  const [quarantineBay, setQuarantineBay] = useState(
+    isRejectMode ? "Return-to-Sender Hold Dock R-01" : "Quarantine Isolation Vault Q-01 (Locked)"
+  );
   const [notifyQA, setNotifyQA] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const [notes, setNotes] = useState(
-    consignment.transitExcursionCount > 0
+    consignment?.transitExcursionCount > 0
       ? `Batch demonstrated ${consignment.transitExcursionCount} thermal breach(es). Temperature spiked to ${Math.max(...(consignment.timeSeriesData || []).map(d => d.temp), consignment.currentTemp)}°C. Product integrity compromised.`
+      : isRejectMode
+      ? "Incoming inspection failed. Batch rejected at receiving bay and returned/held."
       : "Visual inspection revealed non-conformance. Batch segregated for QA investigation."
   );
 
   if (!consignment) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onConfirm(consignment.id, reason, capaCode, quarantineBay, notes, notifyQA);
-    onClose();
+    setSubmitting(true);
+    setError("");
+    try {
+      await onConfirm(consignment.id, reason, capaCode, quarantineBay, notes, notifyQA, mode);
+      onClose();
+    } catch (err) {
+      setError(err?.message || "Could not record receiving decision.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -31,8 +53,12 @@ export default function QuarantineModal({ consignment, onClose, onConfirm }) {
           <div className="modal-header__title-group">
             <ShieldAlert className="modal-header__icon text-rose" size={24} />
             <div>
-              <h3>Mandatory GxP Quarantine &amp; Batch Rejection</h3>
-              <p>Segregate Non-Compliant Consignment under CAPA Protocol</p>
+              <h3>{isRejectMode ? "Reject Batch at Receiving Gate" : "Mandatory Quarantine & Hold"}</h3>
+              <p>
+                {isRejectMode
+                  ? "Refuse Batch Intake & Record Non-Conformance Code"
+                  : "Segregate Non-Compliant Consignment under CAPA Protocol"}
+              </p>
             </div>
           </div>
           <button className="modal-close-btn" onClick={onClose}>
@@ -112,6 +138,9 @@ export default function QuarantineModal({ consignment, onClose, onConfirm }) {
                 <option value="Quarantine Isolation Vault Q-01 (Locked)">
                   Quarantine Isolation Vault Q-01 (Locked)
                 </option>
+                <option value="Return-to-Sender Hold Dock R-01">
+                  Return-to-Sender Hold Dock R-01
+                </option>
                 <option value="Cold Quarantine Unit Q-02 (2-8°C Controlled)">
                   Cold Quarantine Unit Q-02 (2-8°C Controlled)
                 </option>
@@ -129,7 +158,7 @@ export default function QuarantineModal({ consignment, onClose, onConfirm }) {
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Detail root cause rationale for permanent GxP audit trail..."
+              placeholder="Detail root cause rationale for audit trail..."
               required
             />
           </div>
@@ -141,17 +170,27 @@ export default function QuarantineModal({ consignment, onClose, onConfirm }) {
                 checked={notifyQA}
                 onChange={(e) => setNotifyQA(e.target.checked)}
               />
-              <span>Trigger automated emergency dispatch to VP Quality Assurance &amp; Vendor.</span>
+              <span>Trigger automated emergency notification to Quality Assurance &amp; Dispatch.</span>
             </label>
           </div>
 
+          {error && (
+            <div style={{ color: "#f43f5e", fontSize: "0.8rem", marginTop: "8px" }} role="alert">
+              {error}
+            </div>
+          )}
+
           <div className="modal-actions">
-            <button type="button" className="btn-secondary" onClick={onClose}>
+            <button type="button" className="btn-secondary" onClick={onClose} disabled={submitting}>
               Dismiss
             </button>
-            <button type="submit" className="btn-primary btn-primary--rose">
+            <button type="submit" className="btn-primary btn-primary--rose" disabled={submitting}>
               <AlertOctagon size={16} />
-              Enforce Batch Quarantine
+              {submitting
+                ? "Persisting…"
+                : isRejectMode
+                ? "Confirm Batch Rejection"
+                : "Enforce Batch Quarantine"}
             </button>
           </div>
         </form>

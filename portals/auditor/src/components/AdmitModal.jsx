@@ -13,32 +13,41 @@ export default function AdmitModal({ consignment, onClose, onConfirm }) {
       : "Ambient Plasma Depot (Controlled Room 20°C - 25°C)";
 
   const [notes, setNotes] = useState("All thermal intervals verified within acceptable release tolerances.");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const [checks, setChecks] = useState({
     sealIntact: true,
     tempVerified: true,
     inspectionPassed: true,
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!checks.sealIntact || !checks.tempVerified || !checks.inspectionPassed) {
-      alert("Please certify all GxP compliance verifications before proceeding.");
+      setError("Please certify all compliance verifications before proceeding.");
       return;
     }
 
+    setSubmitting(true);
+    setError("");
     try {
-      confetti({
-        particleCount: 50,
-        spread: 60,
-        origin: { y: 0.7 },
-        colors: ["#10b981", "#38bdf8", "#34d399", "#ffffff"],
-      });
-    } catch {
-      // Ignore if unavailable
+      await onConfirm(consignment.id, defaultLocation, notes);
+      try {
+        confetti({
+          particleCount: 50,
+          spread: 60,
+          origin: { y: 0.7 },
+          colors: ["#10b981", "#38bdf8", "#34d399", "#ffffff"],
+        });
+      } catch {
+        // Ignore if unavailable
+      }
+      onClose();
+    } catch (err) {
+      setError(err?.message || "Failed to persist admission decision.");
+    } finally {
+      setSubmitting(false);
     }
-
-    onConfirm(consignment.id, defaultLocation, notes);
-    onClose();
   };
 
   return (
@@ -123,13 +132,19 @@ export default function AdmitModal({ consignment, onClose, onConfirm }) {
             </label>
           </div>
 
+          {error && (
+            <div style={{ color: "#f43f5e", fontSize: "0.8rem", marginTop: "8px" }} role="alert">
+              {error}
+            </div>
+          )}
+
           <div className="modal-actions">
-            <button type="button" className="btn-secondary" onClick={onClose}>
+            <button type="button" className="btn-secondary" onClick={onClose} disabled={submitting}>
               Cancel
             </button>
-            <button type="submit" className="btn-primary btn-primary--emerald">
+            <button type="submit" className="btn-primary btn-primary--emerald" disabled={submitting}>
               <CheckCircle2 size={16} />
-              Confirm &amp; Admit Product
+              {submitting ? "Persisting…" : "Confirm & Admit Product"}
             </button>
           </div>
         </form>
