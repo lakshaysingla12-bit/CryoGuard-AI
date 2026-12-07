@@ -1,66 +1,50 @@
-
 import { useMemo, useState } from "react";
 import { useWorker } from "../context/WorkerContext";
 import LogoutButton from "../components/LogoutButton.jsx";
+import { isShipmentCompletedForDriver } from "../../../../src/utils/statusConstants.js";
 import "./Shipments.css";
-
-const initialShipments = [
-  {
-    id: "SHP-1021",
-    cargo: "Frozen Salmon and Poultry",
-    route: "Mumbai Frozen Foods Processing Plant → Pune Frozen Foods Hub",
-    vehicle: "TRK-01",
-    driver: "Priya Singh",
-    minTemp: -22,
-    maxTemp: -18,
-    temperature: -19.6,
-    started: "Today at 06:30 AM",
-    status: "In Transit",
-  },
-  {
-    id: "SHP-1033",
-    cargo: "Frozen Salmon & Seafood (Batch #MCPE-1033)",
-    route: "Surat Cold-Chain Processing → Pune Distribution Hub",
-    vehicle: "TRK-01",
-    driver: "Priya Singh",
-    minTemp: -22,
-    maxTemp: -18,
-    temperature: -19.8,
-    started: "Yesterday at 04:00 AM",
-    status: "Delivered",
-  },
-  {
-    id: "SHP-1045",
-    cargo: "Chilled Processed Poultry & Cold Meats",
-    route: "Mumbai Coastal Logistics → Pune Distribution Bay",
-    vehicle: "TRK-01",
-    driver: "Priya Singh",
-    minTemp: -22,
-    maxTemp: -18,
-    temperature: -19.5,
-    started: "Assigned (Departs Tomorrow 07:00 AM)",
-    status: "In Transit",
-  },
-];
 
 const filters = ["All", "In Transit", "Delayed", "Critical", "Delivered"];
 
+function formatStartedAt(createdAt) {
+  if (!createdAt) return "Recently assigned";
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return String(createdAt);
+  return date.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 function Shipments() {
-  const { worker } = useWorker();
-  const [shipments, setShipments] = useState(initialShipments);
+  const { worker, shipments: rawShipments, loading, error } = useWorker();
   const [activeFilter, setActiveFilter] = useState("All");
   const [search, setSearch] = useState("");
-  const [showForm, setShowForm] = useState(false);
-  const [error, setError] = useState("");
 
-  const [form, setForm] = useState({
-    cargo: "",
-    route: "",
-    vehicle: "",
-    minTemp: "",
-    maxTemp: "",
-    temperature: "",
-  });
+  // Enforce strict driver-only shipment visibility
+  const shipments = useMemo(
+    () =>
+      (rawShipments || [])
+        .filter((s) => s.workerId === worker?.id)
+        .map((s) => ({
+          id: s.id,
+          cargo: s.cargo || s.category || "Cold-Chain Cargo",
+          route: `${s.originCity || s.origin || "Origin"} → ${s.facilityName || s.destinationCity || s.destination || "Destination"}`,
+          vehicle: s.vehicleId || worker?.vehicleId || "—",
+          minTemp: Number(s.minTemp ?? -22),
+          maxTemp: Number(s.maxTemp ?? -18),
+          temperature: Number(s.currentTemp ?? s.temp ?? 0),
+          started: formatStartedAt(s.createdAt),
+          status:
+            s.displayStatus ||
+            s.status ||
+            (isShipmentCompletedForDriver(s) ? "Delivered" : "In Transit"),
+          receiverDisposition: s.receiverDisposition || "PENDING",
+        })),
+    [rawShipments, worker?.id, worker?.vehicleId]
+  );
 
   const counts = useMemo(
     () => ({
@@ -75,122 +59,42 @@ function Shipments() {
 
   const visibleShipments = useMemo(() => {
     const query = search.toLowerCase().trim();
-
     return shipments.filter((shipment) => {
-      const matchesFilter =
-        activeFilter === "All" || shipment.status === activeFilter;
-
-      const matchesSearch = [
-        shipment.id,
-        shipment.cargo,
-        shipment.route,
-        shipment.vehicle,
-        shipment.status,
-      ].some((value) => value.toLowerCase().includes(query));
-
+      const matchesFilter = activeFilter === "All" || shipment.status === activeFilter;
+      const matchesSearch =
+        !query ||
+        [
+          shipment.id,
+          shipment.cargo,
+          shipment.route,
+          shipment.vehicle,
+          shipment.status,
+          shipment.receiverDisposition,
+        ].some((value) => String(value).toLowerCase().includes(query));
       return matchesFilter && matchesSearch;
     });
   }, [shipments, activeFilter, search]);
 
-  const handleFormChange = (event) => {
-    const { name, value } = event.target;
-    setForm((previous) => ({ ...previous, [name]: value }));
-  };
-
-  const handleAddShipment = (event) => {
-    event.preventDefault();
-    setError("");
-
-    const minTemp = Number(form.minTemp);
-    const maxTemp = Number(form.maxTemp);
-    const temperature = Number(form.temperature);
-
-    if (
-      !form.cargo.trim() ||
-      !form.route.trim() ||
-      !form.vehicle.trim() ||
-      form.minTemp === "" ||
-      form.maxTemp === "" ||
-      form.temperature === ""
-    ) {
-      setError("Please fill in all fields.");
-      return;
-    }
-
-    if (
-      !Number.isFinite(minTemp) ||
-      !Number.isFinite(maxTemp) ||
-      !Number.isFinite(temperature) ||
-      minTemp >= maxTemp
-    ) {
-      setError("Enter valid temperatures. Minimum must be less than maximum.");
-      return;
-    }
-
-    const nextNumber =
-      shipments.reduce((max, shipment) => {
-        const match = shipment.id.match(/\d+$/);
-        return Math.max(max, match ? Number(match[0]) : 0);
-      }, 1020) + 1;
-
-    const status =
-      temperature < minTemp || temperature > maxTemp
-        ? "Critical"
-        : "In Transit";
-
-    const newShipment = {
-      id: `SHP-${nextNumber}`,
-      cargo: form.cargo.trim(),
-      route: form.route.trim(),
-      vehicle: form.vehicle.trim().toUpperCase(),
-      minTemp,
-      maxTemp,
-      temperature,
-      started: new Date().toLocaleString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      }),
-      status,
-    };
-
-    setShipments((previous) => [newShipment, ...previous]);
-    setForm({
-      cargo: "",
-      route: "",
-      vehicle: "",
-      minTemp: "",
-      maxTemp: "",
-      temperature: "",
-    });
-    setShowForm(false);
-    setActiveFilter("All");
-    setSearch("");
-  };
-
   const handleDownload = (shipment) => {
     const text = [
-      "CRYOGUARD - SHIPMENT DETAILS",
-      "----------------------------",
+      "CRYOGUARD AI - DRIVER SHIPMENT SUMMARY",
+      "--------------------------------------",
       `Shipment ID: ${shipment.id}`,
+      `Driver: ${worker?.name || "Driver"} (${worker?.id || "—"})`,
       `Cargo: ${shipment.cargo}`,
       `Route: ${shipment.route}`,
       `Vehicle: ${shipment.vehicle}`,
       `Safe temperature range: ${shipment.minTemp}°C to ${shipment.maxTemp}°C`,
       `Current temperature: ${shipment.temperature}°C`,
-      `Status: ${shipment.status}`,
+      `Delivery status: ${shipment.status}`,
+      `Receiving disposition: ${shipment.receiverDisposition}`,
       `Started: ${shipment.started}`,
     ].join("\n");
 
-    const url = URL.createObjectURL(
-      new Blob([text], { type: "text/plain;charset=utf-8" })
-    );
-
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${shipment.id}.txt`;
+    link.download = `${shipment.id}-driver-summary.txt`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -202,7 +106,7 @@ function Shipments() {
           <span>⌕</span>
           <input
             type="search"
-            placeholder="Search shipments, vehicles, locations..."
+            placeholder="Search your assigned shipments..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             aria-label="Search shipments"
@@ -210,19 +114,10 @@ function Shipments() {
         </div>
 
         <div className="shipments-user">
-          {/* <button
-            type="button"
-            className="topbar-icon"
-            aria-label="Notifications"
-            title="Notifications"
-          >
-            ♧
-            <span className="notification-dot">2</span>
-          </button> */}
-          <div className="user-avatar">{worker.name?.[0] || "W"}</div>
+          <div className="user-avatar">{worker.name?.[0] || "D"}</div>
           <div>
             <strong>{worker.name}</strong>
-            <span>Worker Portal</span>
+            <span>Driver Portal · {worker.id}</span>
           </div>
           <LogoutButton />
         </div>
@@ -230,19 +125,23 @@ function Shipments() {
 
       <div className="shipments-title-row">
         <div>
-          <h1>Shipments</h1>
-          <p>Every temperature-sensitive route, from pickup to delivery</p>
+          <h1>My Shipments</h1>
+          <p>Shipments assigned exclusively to {worker.name} ({worker.vehicleId || "Assigned Vehicle"})</p>
         </div>
-
-        
       </div>
+
+      {error && (
+        <div className="alert alert-danger py-2 mb-3" role="alert">
+          {error}
+        </div>
+      )}
 
       <section className="shipment-stats">
         <article className="shipment-stat">
           <div className="stat-icon blue">⬡</div>
           <div>
             <strong>{counts.total}</strong>
-            <span>Total shipments</span>
+            <span>Assigned shipments</span>
           </div>
         </article>
 
@@ -279,8 +178,6 @@ function Shipments() {
         </article>
       </section>
 
-
-
       <section className="shipment-table-card">
         <div className="shipment-table-toolbar">
           <div className="shipment-filters">
@@ -288,9 +185,7 @@ function Shipments() {
               <button
                 type="button"
                 key={filter}
-                className={`shipment-filter ${
-                  activeFilter === filter ? "active" : ""
-                }`}
+                className={`shipment-filter ${activeFilter === filter ? "active" : ""}`}
                 onClick={() => setActiveFilter(filter)}
               >
                 {filter}
@@ -320,59 +215,73 @@ function Shipments() {
                 <th>SAFE RANGE</th>
                 <th>TEMP NOW</th>
                 <th>STARTED</th>
-                <th>STATUS</th>
+                <th>DELIVERY STATUS</th>
+                <th>RECEIVING</th>
                 <th>ACTION</th>
               </tr>
             </thead>
 
             <tbody>
-              {visibleShipments.map((shipment) => (
-                <tr key={shipment.id}>
-                  <td className="shipment-id-cell">{shipment.id}</td>
-                  <td className="shipment-cargo-cell">{shipment.cargo}</td>
-                  <td className="shipment-route-cell">{shipment.route}</td>
-                  <td>{shipment.vehicle}</td>
-                  <td>
-                    {shipment.minTemp}° to {shipment.maxTemp}°C
-                  </td>
-                  <td
-                    className={
-                      shipment.temperature < shipment.minTemp ||
-                      shipment.temperature > shipment.maxTemp
-                        ? "temperature-alert"
-                        : ""
-                    }
-                  >
-                    {shipment.temperature}°C
-                  </td>
-                  <td>{shipment.started}</td>
-                  <td>
-                    <span
-                      className={`shipment-status status-${shipment.status
-                        .toLowerCase()
-                        .replaceAll(" ", "-")}`}
-                    >
-                      {shipment.status}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className="shipment-download-btn"
-                      title={`Download ${shipment.id}`}
-                      aria-label={`Download ${shipment.id}`}
-                      onClick={() => handleDownload(shipment)}
-                    >
-                      ⇩
-                    </button>
+              {loading && shipments.length === 0 ? (
+                <tr>
+                  <td colSpan="10" className="shipment-empty">
+                    Loading your assigned shipments...
                   </td>
                 </tr>
-              ))}
+              ) : (
+                visibleShipments.map((shipment) => (
+                  <tr key={shipment.id}>
+                    <td className="shipment-id-cell">{shipment.id}</td>
+                    <td className="shipment-cargo-cell">{shipment.cargo}</td>
+                    <td className="shipment-route-cell">{shipment.route}</td>
+                    <td>{shipment.vehicle}</td>
+                    <td>
+                      {shipment.minTemp}° to {shipment.maxTemp}°C
+                    </td>
+                    <td
+                      className={
+                        shipment.temperature < shipment.minTemp ||
+                        shipment.temperature > shipment.maxTemp
+                          ? "temperature-alert"
+                          : ""
+                      }
+                    >
+                      {shipment.temperature}°C
+                    </td>
+                    <td>{shipment.started}</td>
+                    <td>
+                      <span
+                        className={`shipment-status status-${shipment.status
+                          .toLowerCase()
+                          .replaceAll(" ", "-")}`}
+                      >
+                        {shipment.status}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="shipment-status" style={{ opacity: 0.9 }}>
+                        {shipment.receiverDisposition}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="shipment-download-btn"
+                        title={`Download ${shipment.id}`}
+                        aria-label={`Download ${shipment.id}`}
+                        onClick={() => handleDownload(shipment)}
+                      >
+                        ⇩
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
 
-              {visibleShipments.length === 0 && (
+              {!loading && visibleShipments.length === 0 && (
                 <tr>
-                  <td colSpan="9" className="shipment-empty">
-                    No shipments match your search or selected filter.
+                  <td colSpan="10" className="shipment-empty">
+                    No assigned shipments match your search or selected filter.
                   </td>
                 </tr>
               )}
@@ -381,7 +290,7 @@ function Shipments() {
         </div>
 
         <div className="shipment-table-footer">
-          Showing {visibleShipments.length} of {shipments.length} shipments
+          Showing {visibleShipments.length} of {shipments.length} assigned shipments
         </div>
       </section>
     </div>
