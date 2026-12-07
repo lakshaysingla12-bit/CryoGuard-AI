@@ -1,79 +1,23 @@
-
-import { createContext, useContext, useEffect, useState } from "react";
-import { FileText, Truck } from "lucide-react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import {
+  broadcastDataSync,
+  fetchCollection,
+  patchResource,
+  subscribeToDataSync,
+} from "../../../../src/api/cryoApi.js";
+import { isShipmentCompletedForDriver } from "../../../../src/utils/statusConstants.js";
 
 const WorkerContext = createContext(null);
-
-const initialAssignments = [
-  {
-    id: "SHP-7821",
-    title: "Check Temperature – Shipment #SHP-7821",
-    location: "Cold Room 2",
-    due: "Due in 45m",
-    type: "Temperature Check",
-    icon: FileText,
-    priority: "warning",
-    description:
-      "Check and record the current temperature of Shipment #SHP-7821.",
-    status: "Pending",
-  },
-  {
-    id: "SHP-7822",
-    title: "Inspect Packaging – Shipment #SHP-7822",
-    location: "Dock Area 1",
-    due: "Due in 1h 30m",
-    type: "Packaging Inspection",
-    icon: Truck,
-    priority: "",
-    description:
-      "Inspect the packaging and make sure the shipment is properly sealed.",
-    status: "Pending",
-  },
-  {
-    id: "SHP-7823",
-    title: "Load Shipment – #SHP-7823",
-    location: "Loading Bay 3",
-    due: "Due in 2h",
-    type: "Shipment Loading",
-    icon: Truck,
-    priority: "",
-    description:
-      "Load Shipment #SHP-7823 safely and maintain cold-chain requirements.",
-    status: "Pending",
-  },
-  {
-    id: "SHP-7824",
-    title: "Verify Storage Conditions – SHP-7824",
-    location: "Cold Room 1",
-    due: "Due in 3h",
-    type: "Storage Inspection",
-    icon: FileText,
-    priority: "",
-    description:
-      "Inspect storage conditions and verify the shipment is stored correctly.",
-    status: "Pending",
-  },
-  {
-    id: "SHP-7825",
-    title: "Confirm Dispatch – SHP-7825",
-    location: "Loading Bay 2",
-    due: "Due in 4h",
-    type: "Dispatch Check",
-    icon: Truck,
-    priority: "",
-    description:
-      "Verify shipment details and confirm it is ready for dispatch.",
-    status: "Pending",
-  },
-];
 
 export function WorkerProvider({ children }) {
   const [worker, setWorker] = useState(() => {
     try {
       const session = JSON.parse(localStorage.getItem("cryoguard_demo_session") || "null");
-      if (String(session?.role || "").toLowerCase() === "worker") return { phone: "", ...session.user };
+      if (String(session?.role || "").toLowerCase() === "worker") {
+        return { phone: "", ...session.user };
+      }
     } catch {
-      // Keep a local preview profile when no portal login exists.
+      // Keep local preview profile when storage is unavailable
     }
     return {
       id: "wrk-mcpe-001-01",
@@ -92,33 +36,119 @@ export function WorkerProvider({ children }) {
     };
   });
 
-  const hasDemoWorker = Boolean(worker?.id && worker?.companyId);
-  const [assignments, setAssignments] = useState(() => hasDemoWorker ? [] : initialAssignments);
+  const [assignments, setAssignments] = useState([]);
+  const [shipments, setShipments] = useState([]);
+  const [vehicle, setVehicle] = useState(null);
+  const [vehicleTelemetry, setVehicleTelemetry] = useState([]);
+  const [alerts, setAlerts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!worker?.id || !worker?.companyId) return;
-    let cancelled = false;
-    const loadAssignments = () => fetch(`/api/assignments?workerId=${encodeURIComponent(worker.id)}&companyId=${encodeURIComponent(worker.companyId)}&_=${Date.now()}`, { cache: "no-store" })
-      .then((response) => response.ok ? response.json() : Promise.reject(new Error("Could not load assigned tasks.")))
-      .then((rows) => {
-        if (cancelled) return;
-        setAssignments(rows.filter((row) => row.workerId === worker.id && row.companyId === worker.companyId).map((row) => ({
+  const loadDriverData = useCallback(async (signal) => {
+    if (!worker?.id) {
+      setAssignments([]);
+      setShipments([]);
+      setVehicle(null);
+      setVehicleTelemetry([]);
+      setAlerts([]);
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const [rawAssignments, rawShipments, vehiclesByDriver, rawAlerts] = await Promise.all([
+        fetchCollection("assignments", { workerId: worker.id }, { signal }),
+        fetchCollection("shipments", { workerId: worker.id }, { signal }),
+        fetchCollection("vehicles", { driverId: worker.id }, { signal }),
+        fetchCollection("alerts", { workerId: worker.id }, { signal }),
+      ]);
+
+      const driverShipments = (Array.isArray(rawShipments) ? rawShipments : []).filter(
+        (s) => s.workerId === worker.id
+      );
+
+      let matchedVehicle =
+        (Array.isArray(vehiclesByDriver) ? vehiclesByDriver : []).find(
+          (v) => v.driverId === worker.id
+        ) || null;
+
+      if (!matchedVehicle && worker.vehicleId) {
+        const fallbackList = await fetchCollection(
+          "vehicles",
+          { id: worker.vehicleId },
+          { signal }
+        );
+        const candidate = Array.isArray(fallbackList) ? fallbackList[0] : null;
+        if (candidate && (!candidate.driverId || candidate.driverId === worker.id)) {
+          matchedVehicle = candidate;
+        }
+      }
+
+      const assignedVehicleId = matchedVehicle?.id || worker.vehicleId || "";
+      const readings = assignedVehicleId
+        ? await fetchCollection(
+            "temperatureReadings",
+            { vehicleId: assignedVehicleId, _sort: "timestamp", _order: "asc" },
+            { signal }
+          ).catch(() => [])
+        : [];
+
+      const driverAssignments = (Array.isArray(rawAssignments) ? rawAssignments : [])
+        .filter(
+          (row) =>
+            row.workerId === worker.id &&
+            (!worker.companyId || !row.companyId || row.companyId === worker.companyId)
+        )
+        .map((row) => ({
           ...row,
           title: row.task || row.title || `Task for ${row.shipmentId}`,
           location: row.facilityName || row.location || row.originCity || "Assigned route",
           due: row.dueAt ? `Due ${row.dueAt}` : row.due || "No due time set",
           type: row.task || row.type || "Shipment task",
-          description: row.description || `${row.task || "Complete the assigned task"} for ${row.shipmentId}.`,
+          description:
+            row.description || `${row.task || "Complete the assigned task"} for ${row.shipmentId}.`,
           status: row.status || "Assigned",
-        })));
-      })
-      .catch(() => {});
-    loadAssignments();
-    const timer = window.setInterval(loadAssignments, 5000);
-    const refreshOnFocus = () => { if (document.visibilityState === "visible") loadAssignments(); };
+        }));
+
+      const driverAlerts = (Array.isArray(rawAlerts) ? rawAlerts : []).filter(
+        (alert) => alert.workerId === worker.id
+      );
+
+      setAssignments(driverAssignments);
+      setShipments(driverShipments);
+      setVehicle(matchedVehicle);
+      setVehicleTelemetry(Array.isArray(readings) ? readings : []);
+      setAlerts(driverAlerts);
+      setError("");
+    } catch (err) {
+      if (err.name !== "AbortError") {
+        setError(err.message || "Could not load driver records from server.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [worker?.id, worker?.companyId, worker?.vehicleId]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadDriverData(controller.signal);
+
+    const timer = window.setInterval(() => loadDriverData(), 5000);
+    const refreshOnFocus = () => {
+      if (document.visibilityState === "visible") loadDriverData();
+    };
     document.addEventListener("visibilitychange", refreshOnFocus);
-    return () => { cancelled = true; window.clearInterval(timer); document.removeEventListener("visibilitychange", refreshOnFocus); };
-  }, [worker?.id, worker?.companyId]);
+    window.addEventListener("focus", refreshOnFocus);
+    const unsubscribe = subscribeToDataSync(() => loadDriverData());
+
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshOnFocus);
+      window.removeEventListener("focus", refreshOnFocus);
+      unsubscribe();
+    };
+  }, [loadDriverData]);
 
   function updateWorker(details) {
     setWorker((previous) => ({
@@ -128,45 +158,55 @@ export function WorkerProvider({ children }) {
     try {
       const session = JSON.parse(localStorage.getItem("cryoguard_demo_session") || "null");
       if (String(session?.role || "").toLowerCase() === "worker") {
-        localStorage.setItem("cryoguard_demo_session", JSON.stringify({
-          ...session,
-          user: { ...session.user, ...details },
-        }));
+        localStorage.setItem(
+          "cryoguard_demo_session",
+          JSON.stringify({
+            ...session,
+            user: { ...session.user, ...details },
+          })
+        );
       }
     } catch {
-      // Profile changes still apply to the current page if storage is unavailable.
+      // Profile changes still apply in memory if storage is unavailable
     }
   }
 
   async function setAssignmentStatus(id, status) {
-    const task = assignments.find((assignment) => assignment.id === id);
-    if (task && hasDemoWorker) {
-      const response = await fetch(`/api/assignments/${encodeURIComponent(id)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status, ...(status === "Completed" ? { completedAt: new Date().toISOString() } : {}) }),
-      });
-      if (!response.ok) throw new Error("Could not save task status.");
-    }
+    const updates = {
+      status,
+      ...(status === "Completed" ? { completedAt: new Date().toISOString() } : {}),
+    };
+    await patchResource("assignments", id, updates, "assignments");
     setAssignments((previous) =>
       previous.map((assignment) =>
-        assignment.id === id
-          ? { ...assignment, status }
-          : assignment
+        assignment.id === id ? { ...assignment, ...updates } : assignment
       )
     );
+  }
+
+  async function updateVehicleSetpoint(nextTemp) {
+    if (!vehicle?.id) return;
+    const parsed = Number(nextTemp);
+    if (!Number.isFinite(parsed)) throw new Error("Invalid setpoint temperature.");
+    const updated = await patchResource(
+      "vehicles",
+      vehicle.id,
+      { targetTemperature: parsed, targetTemp: parsed },
+      "vehicles"
+    );
+    setVehicle((prev) => (prev ? { ...prev, ...updated } : updated));
+    broadcastDataSync("vehicles", { id: vehicle.id });
   }
 
   const startAssignment = (id) => setAssignmentStatus(id, "In Progress");
   const completeAssignment = (id) => setAssignmentStatus(id, "Completed");
 
-  const pendingTasks = assignments.filter(
-    (task) => task.status !== "Completed"
-  ).length;
+  const pendingTasks = assignments.filter((task) => task.status !== "Completed").length;
+  const completedTasks = assignments.filter((task) => task.status === "Completed").length;
 
-  const completedTasks = assignments.filter(
-    (task) => task.status === "Completed"
-  ).length;
+  const activeShipments = shipments.filter((s) => !isShipmentCompletedForDriver(s));
+  const completedShipments = shipments.filter((s) => isShipmentCompletedForDriver(s));
+  const openAlertsCount = alerts.filter((a) => !a.resolved).length;
 
   return (
     <WorkerContext.Provider
@@ -174,10 +214,22 @@ export function WorkerProvider({ children }) {
         worker,
         updateWorker,
         assignments,
+        shipments,
+        activeShipments,
+        completedShipments,
+        vehicle,
+        vehicleTelemetry,
+        alerts,
+        loading,
+        error,
+        refreshWorkerData: () => loadDriverData(),
         startAssignment,
         completeAssignment,
+        updateVehicleSetpoint,
         pendingTasks,
         completedTasks,
+        activeShipmentsCount: activeShipments.length,
+        openAlertsCount,
       }}
     >
       {children}
@@ -187,10 +239,8 @@ export function WorkerProvider({ children }) {
 
 export function useWorker() {
   const context = useContext(WorkerContext);
-
   if (context === null) {
     throw new Error("useWorker must be used inside WorkerProvider");
   }
-
   return context;
 }

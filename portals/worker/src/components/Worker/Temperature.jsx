@@ -1,93 +1,58 @@
 import { useEffect, useState } from "react";
-
-const DEFAULT_TEMPERATURE_RECORDS = [
-  {
-    id: "temp-1",
-    location: "Cold Storage Room 1",
-    temperature: -20.2,
-    unit: "°C",
-    status: "Optimal",
-    humidity: 46,
-    lastUpdated: new Date().toISOString(),
-  },
-  {
-    id: "temp-2",
-    location: "Loading Dock Bay 2",
-    temperature: 3.8,
-    unit: "°C",
-    status: "Normal",
-    humidity: 52,
-    lastUpdated: new Date().toISOString(),
-  },
-  {
-    id: "temp-3",
-    location: "Vehicle TRK-01 (Reefer Unit)",
-    temperature: -19.6,
-    unit: "°C",
-    status: "Normal",
-    humidity: 48,
-    lastUpdated: new Date().toISOString(),
-  },
-  {
-    id: "temp-4",
-    location: "Vaccine Ultra-Cold Freezer",
-    temperature: -68.6,
-    unit: "°C",
-    status: "Normal",
-    humidity: 55,
-    lastUpdated: new Date().toISOString(),
-  },
-];
+import { useWorker } from "../../context/WorkerContext";
 
 function Temperature() {
-  const [records, setRecords] = useState(DEFAULT_TEMPERATURE_RECORDS);
+  const { vehicle, vehicleTelemetry, worker, refreshWorkerData } = useWorker();
+  const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [selectedRecord, setSelectedRecord] = useState(null);
 
-  async function loadRecords(signal) {
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await fetch("/api/temperatureReadings", { signal });
-      if (response.ok) {
-        const data = await response.json();
-        if (Array.isArray(data) && data.length > 0) {
-          const mapped = data.slice(0, 5).map((item, idx) => ({
-            id: item.id || `temp-${idx}`,
-            location: `Sensor ${item.vehicleId || `Bay-${idx + 1}`}`,
-            temperature: item.temperature ?? -20,
-            unit: "°C",
-            status: item.temperature < -18 ? "Optimal" : "Normal",
-            humidity: item.humidity ?? 50,
-            lastUpdated: item.timestamp || new Date().toISOString(),
-          }));
-          setRecords(mapped);
-          setLoading(false);
-          return;
-        }
-      }
-      setRecords(DEFAULT_TEMPERATURE_RECORDS);
-    } catch (err) {
-      if (err.name === "AbortError") return;
-      // Fallback cleanly to default mock records without blocking UI
-      setRecords(DEFAULT_TEMPERATURE_RECORDS);
-    } finally {
-      if (!signal?.aborted) {
-        setLoading(false);
-      }
-    }
-  }
-
   useEffect(() => {
-    const controller = new AbortController();
-    loadRecords(controller.signal);
-    return () => controller.abort();
-  }, []);
+    const vehicleId = vehicle?.id || worker?.vehicleId || "TRK-01";
+    if (Array.isArray(vehicleTelemetry) && vehicleTelemetry.length > 0) {
+      const min = Number(vehicle?.minTemp ?? -22);
+      const max = Number(vehicle?.maxTemp ?? -18);
+      const mapped = vehicleTelemetry.slice(-5).reverse().map((item, idx) => {
+        const temp = Number(item.temperature ?? item.temp ?? vehicle?.temp ?? -19.6);
+        const status = temp < min || temp > max ? "Warning" : "Optimal";
+        return {
+          id: item.id || `temp-${idx}`,
+          location: `Reefer ${vehicleId} · Checkpoint ${vehicleTelemetry.length - idx}`,
+          temperature: temp,
+          unit: "°C",
+          status,
+          humidity: item.humidity ?? vehicle?.humidity ?? 48,
+          lastUpdated: item.timestamp || new Date().toISOString(),
+        };
+      });
+      setRecords(mapped);
+      setError("");
+    } else if (vehicle) {
+      setRecords([
+        {
+          id: vehicle.id,
+          location: `Reefer ${vehicle.id} (${vehicle.cargo || "Assigned Cargo"})`,
+          temperature: Number(vehicle.temp ?? vehicle.temperature ?? -19.6),
+          unit: "°C",
+          status: vehicle.tempStatus === "critical" ? "Critical" : vehicle.tempStatus === "warning" ? "Warning" : "Optimal",
+          humidity: vehicle.humidity ?? 48,
+          lastUpdated: new Date().toISOString(),
+        },
+      ]);
+    }
+  }, [vehicle, vehicleTelemetry, worker?.vehicleId]);
 
-  function handleRefresh() {
-    loadRecords();
+  async function handleRefresh() {
+    setLoading(true);
+    try {
+      await refreshWorkerData();
+      setError("");
+    } catch (err) {
+      setError(err?.message || "Could not refresh temperature logs.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
