@@ -1,9 +1,15 @@
 /**
  * Shared JSON Server REST API Client & Cross-Portal Sync Utilities
- * All portals share db.json on JSON Server via Vite's /api proxy.
+ * All portals share db.json on JSON Server via Vite's /api proxy locally,
+ * and seamlessly use the shared localStorage Fake Web API on static hosts (Vercel).
  */
 
-const API_BASE = "/api";
+import {
+  smartApiRequest,
+  resetFakeDatabase,
+  isUsingFakeApi,
+} from "./fakeWebApi.js";
+
 const SYNC_CHANNEL_NAME = "cryoguard_sync_channel";
 const SYNC_STORAGE_KEY = "cryoguard_last_mutation";
 
@@ -62,24 +68,14 @@ export function subscribeToDataSync(callback) {
 }
 
 export async function apiRequest(path, { method = "GET", body, signal } = {}) {
-  const response = await fetch(`${API_BASE}${path}`, {
-    method,
-    cache: "no-store",
-    signal,
-    headers: {
-      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-    },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => "");
-    throw new Error(errorText || `API request failed (${response.status})`);
-  }
-
-  if (response.status === 204) return null;
-  return response.json();
+  return smartApiRequest(path, { method, body, signal });
 }
+
+export async function resetDemoDatabase() {
+  return resetFakeDatabase();
+}
+
+export { isUsingFakeApi };
 
 export function buildQuery(params = {}) {
   const search = new URLSearchParams();
