@@ -1,3 +1,5 @@
+import { makeAccountEmail, normalizeOrganizationName } from "../utils/companyEmail.js";
+
 export const SESSION_KEY = "cryoguard_demo_session";
 export const TOKEN_KEY = "cryoguard_token";
 export const REGISTERED_USERS_KEY = "cryoguard_registered_accounts";
@@ -212,32 +214,80 @@ export async function registerNewAccount(formData) {
   if (!formData.fullName || formData.fullName.trim().length < 2) {
     throw new Error("Please enter your full name.");
   }
-  if (!formData.email || !formData.email.includes("@")) {
-    throw new Error("Please enter a valid email address.");
+  const organizationName = role === "manager" ? formData.companyName : formData.facilityName;
+  if (!organizationName || organizationName.trim().length < 2) {
+    throw new Error(role === "manager"
+      ? "Please enter your company name."
+      : "Please enter the receiving facility or hospital name.");
   }
   if (!formData.password || formData.password.length < 6) {
     throw new Error("Password must be at least 6 characters.");
   }
+  if (formData.phone && !/^\d{10}$/.test(formData.phone)) {
+    throw new Error("Contact phone must contain exactly 10 digits.");
+  }
+
+  const accountEmail = makeAccountEmail(organizationName, formData.location);
+  if (!accountEmail || !accountEmail.includes("@")) {
+    throw new Error("Please enter a valid email address.");
+  }
 
   const existingAccounts = getRegisteredAccounts();
-  if (existingAccounts.some((u) => normalize(u.email) === normalize(formData.email))) {
+  if (existingAccounts.some((u) => normalize(u.email) === normalize(accountEmail))) {
     throw new Error("An account with this email address already exists.");
+  }
+
+  const normalizedOrganization = normalizeOrganizationName(organizationName);
+  const existingLocalOrganization = existingAccounts.some((account) => {
+    const isSameRole = role === "manager"
+      ? normalize(account.role).includes("manager")
+      : normalize(account.role) === "auditor";
+    const name = role === "manager" ? account.companyName : account.facilityName;
+    return isSameRole && normalizeOrganizationName(name) === normalizedOrganization;
+  });
+  if (existingLocalOrganization) {
+    throw new Error(role === "manager"
+      ? "An account already exists for this company. Please sign in with its company email."
+      : "An auditor account already exists for this facility. Please sign in with its facility account email.");
+  }
+
+  const [managers, users] = await Promise.all([
+    readCollection("companyManagers"),
+    readCollection("users"),
+  ]);
+  const remoteAccounts = [...managers, ...users];
+  const hasExistingOrganization = remoteAccounts.some((account) => {
+    const isSameRole = role === "manager"
+      ? normalize(account.role).includes("manager")
+      : normalize(account.role) === "auditor";
+    const name = role === "manager" ? account.companyName : account.facilityName;
+    return isSameRole && normalizeOrganizationName(name) === normalizedOrganization;
+  });
+  if (hasExistingOrganization) {
+    throw new Error(role === "manager"
+      ? "A manager account already exists for this company. Please sign in instead."
+      : "An auditor account already exists for this facility. Please sign in instead.");
+  }
+
+  const emailIsUsed = remoteAccounts.some((account) =>
+    normalize(account.email) === normalize(accountEmail)
+    || (account.aliasEmails || []).some((email) => normalize(email) === normalize(accountEmail))
+  );
+  if (emailIsUsed) {
+    throw new Error(role === "manager" ? "This company email is already in use." : "This facility email is already in use.");
   }
 
   const stamp = Date.now().toString(36).toUpperCase();
   let newUser = null;
 
   if (role === "manager") {
-    if (!formData.companyName || formData.companyName.trim().length < 2) {
-      throw new Error("Please enter your company name.");
-    }
     const newId = `cmgr-reg-${stamp.toLowerCase()}`;
     const companyId = `CMP-${stamp}`;
     newUser = {
       id: newId,
       managerId: newId,
       name: formData.fullName.trim(),
-      email: formData.email.trim().toLowerCase(),
+      email: accountEmail,
       password: formData.password,
       role: "Manager",
       companyId,
@@ -245,20 +295,17 @@ export async function registerNewAccount(formData) {
       location: formData.location || "Mumbai",
       sourceName: formData.sourceName || `${formData.companyName.trim()} Dispatch Center`,
       status: "Active",
-      phone: formData.phone || "+91 98765 00000",
+      phone: formData.phone || "",
       createdAt: new Date().toISOString(),
     };
   } else {
     // Auditor
-    if (!formData.facilityName || formData.facilityName.trim().length < 2) {
-      throw new Error("Please enter the receiving facility or hospital name.");
-    }
     const newId = `aud-reg-${stamp.toLowerCase()}`;
     const facilityId = `FAC-${stamp}`;
     newUser = {
       id: newId,
       name: formData.fullName.trim(),
-      email: formData.email.trim().toLowerCase(),
+      email: accountEmail,
       password: formData.password,
       role: "Auditor",
       facilityId,
@@ -268,7 +315,7 @@ export async function registerNewAccount(formData) {
       licenseNo: formData.licenseNo || `LIC-QA-${facilityId}`,
       designation: formData.designation || "Lead Receiving Quality Inspector",
       status: "Active",
-      phone: formData.phone || "+91 98765 00000",
+      phone: formData.phone || "",
       createdAt: new Date().toISOString(),
     };
   }

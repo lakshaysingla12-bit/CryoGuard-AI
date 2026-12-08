@@ -18,6 +18,23 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { DEMO_CREDENTIALS } from "../../api/demoAuth";
+import { makeAccountEmail } from "../../utils/companyEmail";
+
+const INDIAN_CITIES = [
+  "Agra", "Ahmedabad", "Ajmer", "Aligarh", "Amritsar", "Asansol", "Aurangabad",
+  "Bareilly", "Belagavi", "Bengaluru", "Bhopal", "Bhubaneswar", "Bilaspur",
+  "Chandigarh", "Chennai", "Coimbatore", "Cuttack", "Dehradun", "Delhi",
+  "Dhanbad", "Durgapur", "Faridabad", "Ghaziabad", "Gorakhpur", "Guntur",
+  "Gurugram", "Guwahati", "Gwalior", "Hubballi", "Hyderabad", "Indore",
+  "Jabalpur", "Jaipur", "Jalandhar", "Jammu", "Jamnagar", "Jamshedpur",
+  "Jhansi", "Jodhpur", "Kannur", "Kanpur", "Kochi", "Kolhapur", "Kolkata",
+  "Kollam", "Kota", "Kozhikode", "Lucknow", "Ludhiana", "Madurai",
+  "Mangaluru", "Meerut", "Mumbai", "Mysuru", "Nagpur", "Nanded", "Nashik",
+  "Nellore", "Noida", "Patna", "Prayagraj", "Puducherry", "Pune", "Raipur",
+  "Rajkot", "Ranchi", "Rourkela", "Salem", "Shillong", "Shimla", "Siliguri",
+  "Surat", "Srinagar", "Thane", "Thiruvananthapuram", "Tiruchirappalli",
+  "Udaipur", "Vadodara", "Varanasi", "Vijayawada", "Visakhapatnam", "Warangal",
+].sort((a, b) => a.localeCompare(b));
 
 export default function Signup({
   isOpen = true,
@@ -27,6 +44,8 @@ export default function Signup({
 }) {
   const [isLogin, setIsLogin] = useState(initialMode === "login");
   const [showPassword, setShowPassword] = useState(false);
+  const [citySearch, setCitySearch] = useState("");
+  const [cityPickerOpen, setCityPickerOpen] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -58,15 +77,49 @@ export default function Signup({
     setGeneralError("");
   }, [initialMode, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData((prev) => ({
+    const nextValue = name === "phone"
+      ? value.replace(/\D/g, "").slice(0, 10)
+      : type === "checkbox" ? checked : value;
+
+    setFormData((prev) => {
+      const next = { ...prev, [name]: nextValue };
+      if (name === "companyName" && prev.role === "manager") {
+        next.email = makeAccountEmail(value, prev.location);
+      }
+      if (name === "facilityName" && prev.role === "auditor") {
+        next.email = makeAccountEmail(value, prev.location);
+      }
+      if (name === "role" && !isLogin) {
+        next.email = value === "manager"
+          ? makeAccountEmail(prev.companyName, prev.location)
+          : value === "auditor" ? makeAccountEmail(prev.facilityName, prev.location) : "";
+      }
+      return next;
+    });
+    setErrors((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: "",
+      ...(name === "companyName" ? { email: "" } : {}),
+      ...(name === "facilityName" ? { email: "" } : {}),
     }));
-    setErrors((prev) => ({ ...prev, [name]: "" }));
     setGeneralError("");
   };
 
@@ -121,6 +174,10 @@ export default function Signup({
         newErrors.confirmPassword = "Passwords do not match.";
       }
 
+      if (formData.phone && !/^\d{10}$/.test(formData.phone)) {
+        newErrors.phone = "Enter a valid 10-digit phone number.";
+      }
+
       // Role specific fields
       if (formData.role === "manager") {
         if (!formData.companyName.trim()) {
@@ -162,6 +219,11 @@ export default function Signup({
         if (onAuthenticate) {
           await onAuthenticate({
             ...formData,
+            ...(formData.role === "manager"
+              ? { email: makeAccountEmail(formData.companyName, formData.location) }
+              : formData.role === "auditor"
+                ? { email: makeAccountEmail(formData.facilityName, formData.location) }
+                : {}),
             isSignup: true,
           });
         }
@@ -176,21 +238,131 @@ export default function Signup({
 
   const switchMode = (loginState) => {
     setIsLogin(loginState);
+    setCitySearch("");
+    setCityPickerOpen(false);
     setErrors({});
     setGeneralError("");
     setFormData((prev) => ({
       ...prev,
-      email: "",
+      email: !loginState && prev.role === "manager"
+        ? makeAccountEmail(prev.companyName, prev.location)
+        : !loginState && prev.role === "auditor"
+          ? makeAccountEmail(prev.facilityName, prev.location)
+          : "",
       password: "",
       confirmPassword: "",
     }));
   };
 
+  const visibleCities = INDIAN_CITIES.filter((city) =>
+    city.toLowerCase().includes(citySearch.trim().toLowerCase())
+  );
+
+  const selectCity = (city) => {
+    setFormData((prev) => ({
+      ...prev,
+      location: city,
+      ...(prev.role === "manager"
+        ? { email: makeAccountEmail(prev.companyName, city) }
+        : prev.role === "auditor" ? { email: makeAccountEmail(prev.facilityName, city) } : {}),
+    }));
+    setCitySearch("");
+    setCityPickerOpen(false);
+    setErrors((prev) => ({ ...prev, location: "" }));
+  };
+
+  const renderCityPicker = (label) => (
+    <div className="auth-field auth-city-picker">
+      <label htmlFor="location">{label}</label>
+      <input
+        id="location"
+        type="search"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={cityPickerOpen}
+        aria-controls="signup-city-options"
+        autoComplete="off"
+        value={cityPickerOpen ? citySearch : formData.location}
+        placeholder="Search for a city..."
+        onFocus={() => {
+          setCitySearch("");
+          setCityPickerOpen(true);
+        }}
+        onChange={(event) => {
+          setCitySearch(event.target.value);
+          setCityPickerOpen(true);
+        }}
+        onBlur={() => {
+          window.setTimeout(() => {
+            setCityPickerOpen(false);
+            setCitySearch("");
+          }, 120);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setCityPickerOpen(false);
+          if (event.key === "Enter" && cityPickerOpen && visibleCities.length > 0) {
+            event.preventDefault();
+            selectCity(visibleCities[0]);
+          }
+        }}
+        aria-label={`${label} search`}
+      />
+      {cityPickerOpen && (
+        <div id="signup-city-options" className="auth-city-options" role="listbox">
+          {visibleCities.length > 0 ? visibleCities.map((city) => (
+            <button
+              key={city}
+              type="button"
+              role="option"
+              aria-selected={city === formData.location}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => selectCity(city)}
+            >
+              {city}
+            </button>
+          )) : (
+            <div className="auth-city-empty">No matching city found.</div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  const emailField = (
+    <div className="auth-field">
+      <label htmlFor="email">
+        {isLogin ? "Account ID or Email" : formData.role === "manager" ? "Company Account Email" : "Facility Account Email"}
+      </label>
+      <input
+        type={isLogin ? "text" : "email"}
+        id="email"
+        name="email"
+        value={formData.email}
+        onChange={handleChange}
+        readOnly={!isLogin && (formData.role === "manager" || formData.role === "auditor")}
+        placeholder={isLogin
+          ? formData.role === "worker"
+            ? `${DEMO_CREDENTIALS.worker.email} or ${DEMO_CREDENTIALS.worker.id}`
+            : formData.role === "auditor"
+              ? `${DEMO_CREDENTIALS.auditor.email} or ${DEMO_CREDENTIALS.auditor.id}`
+              : `${DEMO_CREDENTIALS.manager.email} or ${DEMO_CREDENTIALS.manager.id}`
+          : "Generated from organization name and city"}
+        className={errors.email ? "auth-input-error" : ""}
+      />
+      {!isLogin && (formData.role === "manager" || formData.role === "auditor") && (
+        <small className="auth-field-hint">
+          This organization-based login email is fixed for this account. Use it to sign in.
+        </small>
+      )}
+      {errors.email && <span className="auth-error">{errors.email}</span>}
+    </div>
+  );
+
   return createPortal(
     <div className="auth-overlay" onClick={onClose}>
       <div
-        className={`auth-card ${!isLogin ? "auth-signup-card" : ""}`}
-        style={{ maxWidth: isLogin ? "440px" : "560px", maxHeight: "90vh", overflowY: "auto" }}
+        className={`auth-card ${isLogin ? "auth-login-card" : "auth-signup-card"}`}
+        style={{ maxWidth: "560px", maxHeight: "90vh", height: "fit-content", flex: "none", overflowY: "auto" }}
         onClick={(e) => e.stopPropagation()}
       >
         {onClose && (
@@ -378,28 +550,8 @@ export default function Signup({
             </div>
           )}
 
-          {/* Email / Identifier */}
-          <div className="auth-field">
-            <label htmlFor="email">
-              {isLogin ? "Account ID or Email" : "Professional Email Address"}
-            </label>
-            <input
-              type={isLogin ? "text" : "email"}
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder={isLogin
-                ? formData.role === "worker"
-                  ? `${DEMO_CREDENTIALS.worker.email} or ${DEMO_CREDENTIALS.worker.id}`
-                  : formData.role === "auditor"
-                    ? `${DEMO_CREDENTIALS.auditor.email} or ${DEMO_CREDENTIALS.auditor.id}`
-                    : `${DEMO_CREDENTIALS.manager.email} or ${DEMO_CREDENTIALS.manager.id}`
-                : "name@company.com"}
-              className={errors.email ? "auth-input-error" : ""}
-            />
-            {errors.email && <span className="auth-error">{errors.email}</span>}
-          </div>
+          {/* Login and auditor signup use an entered email; manager signup generates one below the company name. */}
+          {isLogin && emailField}
 
           {/* SIGN UP ONLY: Role Specific Details */}
           {!isLogin && formData.role === "manager" && (
@@ -418,38 +570,26 @@ export default function Signup({
                 {errors.companyName && <span className="auth-error">{errors.companyName}</span>}
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-                <div className="auth-field">
-                  <label htmlFor="location">Headquarters / City</label>
-                  <select
-                    id="location"
-                    name="location"
-                    value={formData.location}
-                    onChange={handleChange}
-                  >
-                    <option value="Mumbai">Mumbai</option>
-                    <option value="Pune">Pune</option>
-                    <option value="Delhi">Delhi</option>
-                    <option value="Chandigarh">Chandigarh</option>
-                    <option value="Hyderabad">Hyderabad</option>
-                    <option value="Bengaluru">Bengaluru</option>
-                    <option value="Ahmedabad">Ahmedabad</option>
-                    <option value="Jaipur">Jaipur</option>
-                    <option value="Lucknow">Lucknow</option>
-                    <option value="Indore">Indore</option>
-                  </select>
-                </div>
+              {emailField}
+
+              <div className="auth-location-row">
+                {renderCityPicker("Headquarters / City")}
 
                 <div className="auth-field">
                   <label htmlFor="phone">Contact Phone</label>
                   <input
-                    type="text"
+                    type="tel"
+                    inputMode="numeric"
+                    pattern="[0-9]{10}"
+                    maxLength={10}
                     id="phone"
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}
-                    placeholder="+91 98765 00000"
+                    placeholder="10-digit phone number"
+                    className={errors.phone ? "auth-input-error" : ""}
                   />
+                  {errors.phone && <span className="auth-error">{errors.phone}</span>}
                 </div>
               </div>
             </>
@@ -471,7 +611,9 @@ export default function Signup({
                 {errors.facilityName && <span className="auth-error">{errors.facilityName}</span>}
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+              {emailField}
+
+              <div className="auth-location-row">
                 <div className="auth-field">
                   <label htmlFor="facilityType">Facility Type</label>
                   <select
@@ -486,24 +628,7 @@ export default function Signup({
                   </select>
                 </div>
 
-                <div className="auth-field">
-                  <label htmlFor="location">Facility City</label>
-                  <select
-                    id="location"
-                    name="location"
-                    value={formData.location}
-                    onChange={handleChange}
-                  >
-                    <option value="Pune">Pune</option>
-                    <option value="Delhi">Delhi</option>
-                    <option value="Hyderabad">Hyderabad</option>
-                    <option value="Mumbai">Mumbai</option>
-                    <option value="Chandigarh">Chandigarh</option>
-                    <option value="Bengaluru">Bengaluru</option>
-                    <option value="Ahmedabad">Ahmedabad</option>
-                    <option value="Nagpur">Nagpur</option>
-                  </select>
-                </div>
+                {renderCityPicker("Facility City")}
               </div>
 
               <div className="auth-field">
