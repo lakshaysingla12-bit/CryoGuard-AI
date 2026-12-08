@@ -61,6 +61,92 @@ export function getRoadRoute(originCity, destCity, originCoords, destCoords) {
   return pts;
 }
 
+function haversineKm(a, b) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(b[0] - a[0]);
+  const dLon = toRad(b[1] - a[1]);
+  const lat1 = toRad(a[0]);
+  const lat2 = toRad(b[0]);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+export function computeRouteDistanceKm(points) {
+  if (!Array.isArray(points) || points.length < 2) return 0;
+  let total = 0;
+  for (let i = 1; i < points.length; i++) {
+    total += haversineKm(points[i - 1], points[i]);
+  }
+  return Math.round(total);
+}
+
+function offsetRoutePoints(points, latScale, lngScale) {
+  if (!Array.isArray(points) || points.length < 3) return points;
+  const n = points.length - 1;
+  return points.map((pt, idx) => {
+    if (idx === 0 || idx === n) return pt;
+    const bell = Math.sin((idx / n) * Math.PI);
+    return [
+      Number((pt[0] + bell * latScale).toFixed(5)),
+      Number((pt[1] + bell * lngScale).toFixed(5)),
+    ];
+  });
+}
+
+/**
+ * Returns 3 selectable route corridors between origin and destination
+ * with distance (km), estimated duration, and thermal risk notes.
+ */
+export function getRouteAlternatives(originCity, destCity, originCoords, destCoords) {
+  const expressPoints = getRoadRoute(originCity, destCity, originCoords, destCoords);
+  const bypassPoints = offsetRoutePoints(expressPoints, 0.14, -0.18);
+  const allWeatherPoints = offsetRoutePoints(expressPoints, -0.16, 0.2);
+
+  const expressKm = Math.max(12, computeRouteDistanceKm(expressPoints));
+  const bypassKm = Math.max(expressKm + 8, computeRouteDistanceKm(bypassPoints));
+  const weatherKm = Math.max(expressKm + 14, computeRouteDistanceKm(allWeatherPoints));
+
+  const formatEta = (km, avgSpeed) => {
+    const mins = Math.round((km / avgSpeed) * 60);
+    const hrs = Math.floor(mins / 60);
+    const rem = mins % 60;
+    return hrs > 0 ? `${hrs}h ${rem}m` : `${rem}m`;
+  };
+
+  return [
+    {
+      id: "express",
+      label: "Express NH",
+      badge: "Fastest",
+      distanceKm: expressKm,
+      etaLabel: formatEta(expressKm, 58),
+      riskNote: "Shortest transit time",
+      points: expressPoints,
+    },
+    {
+      id: "bypass",
+      label: "Low-Congestion Bypass",
+      badge: "Smooth",
+      distanceKm: bypassKm,
+      etaLabel: formatEta(bypassKm, 56),
+      riskNote: "Avoids urban toll queues",
+      points: bypassPoints,
+    },
+    {
+      id: "allWeather",
+      label: "All-Weather Corridor",
+      badge: "Cool-Safe",
+      distanceKm: weatherKm,
+      etaLabel: formatEta(weatherKm, 54),
+      riskNote: "Lower ambient heat exposure",
+      points: allWeatherPoints,
+    },
+  ];
+}
+
 /**
  * Snaps a given truck coordinate or progress % directly onto the actual road route
  */

@@ -10,41 +10,70 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { Truck, Route, Navigation, Building2, Hospital } from "lucide-react";
 import { getCityCoordinates } from "../../utils/cityCoordinates";
 import {
   getRoadRoute,
+  getRouteAlternatives,
   snapTruckToRoad,
   splitRoadRoute,
 } from "../../utils/routeGeometry";
 
-// ── Custom Leaflet Icons ──
+const BASEMAPS = {
+  dark: {
+    id: "dark",
+    label: "Dark",
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  },
+  light: {
+    id: "light",
+    label: "Light",
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  },
+  satellite: {
+    id: "satellite",
+    label: "Sat",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Tiles &copy; Esri",
+  },
+};
 
-function createTruckIcon(tempStatus = "normal", label = "", isSelected = false) {
+// ── Custom Modern Leaflet Icons ──
+
+function createTruckIcon(tempStatus = "normal", label = "", isSelected = false, tempValue = null) {
   const color =
     tempStatus === "critical"
       ? "#ef4444"
       : tempStatus === "warning"
       ? "#f59e0b"
-      : "#22c55e";
-
-  const size = isSelected ? 42 : 36;
-  const iconSize = isSelected ? 22 : 19;
+      : "#10b981";
+  const accent = isSelected ? "#38bdf8" : color;
+  const size = isSelected ? 46 : 40;
+  const iconSize = isSelected ? 24 : 20;
+  const formattedTemp =
+    tempValue !== null && Number.isFinite(Number(tempValue))
+      ? `${Number(tempValue).toFixed(1)}°C`
+      : "";
+  const pillText = [label, formattedTemp].filter(Boolean).join(" · ");
 
   const html = `
     <div style="position: relative; width: ${size}px; height: ${size}px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-      <div style="position: absolute; inset: -4px; border-radius: 50%; background: ${color}; opacity: ${isSelected ? 0.45 : 0.2}; animation: pulse 2s infinite;"></div>
-      <div style="position: relative; width: ${size}px; height: ${size}px; border-radius: 50%; background: #0b1329; border: ${isSelected ? "3px" : "2.5px"} solid ${isSelected ? "#38bdf8" : color}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,0.6); color: #f8fafc; transition: transform 0.2s ease;">
-        <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="${isSelected ? "#38bdf8" : color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
-          <path d="M15 18H9"/>
-          <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14v10Z"/>
-          <circle cx="17" cy="18" r="2" fill="${color}"/>
-          <circle cx="7" cy="18" r="2" fill="${color}"/>
+      <div style="position: absolute; inset: -6px; border-radius: 16px; background: ${accent}; opacity: ${isSelected || tempStatus !== "normal" ? 0.32 : 0.14}; animation: cryoPulse 2s ease-in-out infinite;"></div>
+      <div style="position: relative; width: ${size}px; height: ${size}px; border-radius: 14px; background: linear-gradient(155deg, rgba(15, 23, 42, 0.96) 0%, rgba(3, 7, 18, 0.98) 100%); border: ${isSelected ? "2.5px" : "2px"} solid ${accent}; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,0,0,0.7), 0 0 14px ${accent}55; transition: transform 0.2s ease;">
+        <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none">
+          <path d="M2 7.5C2 6.12 3.12 5 4.5 5H13.5C14.33 5 15 5.67 15 6.5V16H3.5C2.67 16 2 15.33 2 14.5V7.5Z" fill="${accent}28" stroke="${accent}" stroke-width="1.9" stroke-linejoin="round"/>
+          <path d="M15 8.5H18.4C19.04 8.5 19.63 8.81 20 9.33L21.75 11.82C21.91 12.05 22 12.33 22 12.61V15C22 15.55 21.55 16 21 16H15V8.5Z" fill="${accent}42" stroke="${accent}" stroke-width="1.9" stroke-linejoin="round"/>
+          <path d="M17 10.5H19.4L20.5 12.2H17V10.5Z" fill="#e0f2fe"/>
+          <circle cx="6.5" cy="17.5" r="2.1" fill="#070d1a" stroke="#f8fafc" stroke-width="1.8"/>
+          <circle cx="18.2" cy="17.5" r="2.1" fill="#070d1a" stroke="#f8fafc" stroke-width="1.8"/>
+          <path d="M8.5 8.2V12.8M6.2 10.5H10.8M6.9 8.9L10.1 12.1M10.1 8.9L6.9 12.1" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round"/>
         </svg>
       </div>
       ${
-        label
-          ? `<div style="position: absolute; top: -20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: ${isSelected ? "#38bdf8" : color}; border: 1px solid ${isSelected ? "#38bdf8" : color}; border-radius: 4px; padding: 1px 6px; font-size: 10px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.6); pointer-events: none;">${label}</div>`
+        pillText
+          ? `<div style="position: absolute; top: -23px; left: 50%; transform: translateX(-50%); background: rgba(7, 13, 26, 0.95); color: #f8fafc; border: 1px solid ${accent}; border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 700; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.65); pointer-events: none; display: inline-flex; align-items: center; gap: 4px;"><span style="width:6px;height:6px;border-radius:50%;background:${color};display:inline-block;"></span>${pillText}</div>`
           : ""
       }
     </div>
@@ -55,25 +84,26 @@ function createTruckIcon(tempStatus = "normal", label = "", isSelected = false) 
     className: "cryo-truck-icon",
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
-    popupAnchor: [0, -size / 2 - 4],
+    popupAnchor: [0, -size / 2 - 6],
   });
 }
 
 function createPortalPinIcon(type = "sender", label = "") {
   const isSender = type === "sender";
-  const color = isSender ? "#10b981" : "#06b6d4";
-  const badgeText = isSender ? "SENDER" : "RECEIVER";
+  const color = isSender ? "#10b981" : "#38bdf8";
+  const badgeText = isSender ? "ORIGIN" : "DOCK";
 
   const svgIcon = isSender
-    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M3 7v14M21 7v14M6 11h4M6 15h4M14 11h4M14 15h4M9 21V3l6 4v14"/></svg>`
-    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>`;
+    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>`
+    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="${color}"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>`;
 
   const html = `
     <div style="position: relative; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
-      <div style="width: 32px; height: 32px; border-radius: 8px; background: #090e1a; border: 2px solid ${color}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+      <div style="position: absolute; inset: -3px; border-radius: 12px; border: 1px solid ${color}; opacity: 0.35;"></div>
+      <div style="width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(155deg, #0f172a, #030718); border: 2px solid ${color}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,0.6);">
         ${svgIcon}
       </div>
-      <div style="position: absolute; top: -20px; left: 50%; transform: translateX(-50%); background: #090e1a; color: ${color}; border: 1px solid ${color}; border-radius: 4px; padding: 1px 5px; font-size: 9px; font-weight: 800; white-space: nowrap; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(0,0,0,0.5); pointer-events: none;">
+      <div style="position: absolute; top: -20px; left: 50%; transform: translateX(-50%); background: rgba(7, 13, 26, 0.94); color: ${color}; border: 1px solid ${color}; border-radius: 999px; padding: 1px 6px; font-size: 9px; font-weight: 800; white-space: nowrap; letter-spacing: 0.5px; box-shadow: 0 2px 6px rgba(0,0,0,0.5); pointer-events: none;">
         ${badgeText}
       </div>
     </div>
@@ -85,6 +115,22 @@ function createPortalPinIcon(type = "sender", label = "") {
     iconSize: [34, 34],
     iconAnchor: [17, 17],
     popupAnchor: [0, -22],
+  });
+}
+
+function createRouteDirectionIcon(angleDeg = 0, color = "#38bdf8") {
+  const html = `
+    <div style="width: 22px; height: 22px; border-radius: 50%; background: rgba(7, 13, 26, 0.92); border: 1.5px solid ${color}; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.6); transform: rotate(${angleDeg}deg);">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+      </svg>
+    </div>
+  `;
+  return L.divIcon({
+    html,
+    className: "cryo-route-arrow-icon",
+    iconSize: [22, 22],
+    iconAnchor: [11, 11],
   });
 }
 
@@ -129,7 +175,7 @@ function MapLifecycleManager({ bounds, defaultCenter }) {
       );
       if (valid.length >= 2) {
         map.invalidateSize();
-        map.fitBounds(valid, { padding: [45, 45], maxZoom: 9, duration: 0.6 });
+        map.fitBounds(valid, { padding: [48, 48], maxZoom: 9, animate: false });
       }
     } catch {
       // ignore
@@ -238,6 +284,12 @@ function UnifiedTripMapInner({
 
   const [internalSelectedId, setInternalSelectedId] = useState(selectedId || null);
   const [isIsolated, setIsIsolated] = useState(Boolean(selectedId));
+  const [basemap, setBasemap] = useState(theme === "light" ? "light" : "dark");
+  const [selectedRouteId, setSelectedRouteId] = useState("express");
+
+  useEffect(() => {
+    setBasemap((prev) => (prev === "satellite" ? "satellite" : theme === "light" ? "light" : "dark"));
+  }, [theme]);
 
   useEffect(() => {
     if (selectedId !== undefined && selectedId !== null) {
@@ -264,6 +316,21 @@ function UnifiedTripMapInner({
 
   // When isolated, render ONLY the selected trip. Otherwise render all trips.
   const tripsToRender = isIsolated && selectedTrip ? [selectedTrip] : normalizedTrips;
+
+  const routeAlternatives = useMemo(() => {
+    if (!selectedTrip) return [];
+    return getRouteAlternatives(
+      selectedTrip.originCity,
+      selectedTrip.destCity,
+      selectedTrip.originCoords,
+      selectedTrip.destCoords
+    );
+  }, [selectedTrip]);
+
+  const activeRouteOption = useMemo(() => {
+    if (!routeAlternatives.length) return null;
+    return routeAlternatives.find((r) => r.id === selectedRouteId) || routeAlternatives[0];
+  }, [routeAlternatives, selectedRouteId]);
 
   // Anti-collision spacing pass: guarantees trucks never overlap on screen and are individually clickable
   const spacedTripsToRender = useMemo(() => {
@@ -366,6 +433,7 @@ function UnifiedTripMapInner({
     <div
       className={`cryoguard-unified-map theme-${theme}`}
       data-theme={theme}
+      data-basemap={basemap}
       style={{
         width: "100%",
         height: height,
@@ -378,11 +446,15 @@ function UnifiedTripMapInner({
       }}
     >
       <style>{`
-        .cryoguard-unified-map:not(.theme-light) .leaflet-tile-pane,
-        .cryoguard-unified-map.theme-dark .leaflet-tile-pane {
-          filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) !important;
+        @keyframes cryoPulse {
+          0%, 100% { transform: scale(1); opacity: 0.35; }
+          50% { transform: scale(1.18); opacity: 0.12; }
         }
-        .cryoguard-unified-map.theme-light .leaflet-tile-pane {
+        .cryoguard-unified-map[data-basemap="dark"] .leaflet-tile-pane {
+          filter: invert(1) hue-rotate(192deg) brightness(0.86) contrast(0.95) saturate(0.75) !important;
+        }
+        .cryoguard-unified-map[data-basemap="light"] .leaflet-tile-pane,
+        .cryoguard-unified-map[data-basemap="satellite"] .leaflet-tile-pane {
           filter: none !important;
         }
         .cryoguard-unified-map .leaflet-control-zoom {
@@ -428,18 +500,20 @@ function UnifiedTripMapInner({
       <div
         style={{
           position: "absolute",
-          top: "10px",
-          right: "12px",
+          top: "8px",
+          right: "8px",
           zIndex: 1000,
           display: "flex",
           alignItems: "center",
-          gap: "8px",
-          background: "rgba(11, 19, 41, 0.9)",
+          flexWrap: "wrap",
+          gap: "6px",
+          maxWidth: "calc(100% - 58px)",
+          background: "rgba(11, 19, 41, 0.92)",
           backdropFilter: "blur(6px)",
           border: "1px solid rgba(56, 189, 248, 0.3)",
           borderRadius: "8px",
-          padding: "5px 10px",
-          fontSize: "11px",
+          padding: "4px 8px",
+          fontSize: "10.5px",
           color: "#e2e8f0",
           boxShadow: "0 4px 14px rgba(0, 0, 0, 0.6)",
           pointerEvents: "auto",
@@ -447,18 +521,18 @@ function UnifiedTripMapInner({
       >
         {isIsolated && selectedTrip ? (
           <>
-            <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
               <span
                 style={{
-                  width: "8px",
-                  height: "8px",
+                  width: "7px",
+                  height: "7px",
                   borderRadius: "50%",
                   background: "#38bdf8",
                   boxShadow: "0 0 8px #38bdf8",
                   display: "inline-block",
                 }}
               />
-              <strong>{selectedTrip.vehicleId} Isolated</strong> ({selectedTrip.originCity} → {selectedTrip.destCity})
+              <strong>{selectedTrip.vehicleId}</strong> ({selectedTrip.originCity} → {selectedTrip.destCity})
             </span>
             <button
               type="button"
@@ -468,33 +542,112 @@ function UnifiedTripMapInner({
                 border: "1px solid rgba(56, 189, 248, 0.4)",
                 borderRadius: "5px",
                 color: "#38bdf8",
-                fontSize: "11px",
+                fontSize: "10.5px",
                 fontWeight: "700",
-                padding: "2px 8px",
+                padding: "2px 7px",
                 cursor: "pointer",
               }}
-              title="Click to view all vehicles across the fleet"
+              title={normalizedTrips.length > 1 ? "Click to view all vehicles across the fleet" : "Reset route focus"}
             >
-              Show All Fleet ({normalizedTrips.length}) ✕
+              {normalizedTrips.length > 1 ? `Show All (${normalizedTrips.length}) ✕` : "Reset View"}
             </button>
           </>
         ) : (
-          <span style={{ color: "#94a3b8", display: "flex", alignItems: "center", gap: "6px" }}>
-            <span>🚚</span> Showing All Vehicles ({normalizedTrips.length}) · Click any truck to isolate
+          <span style={{ color: "#94a3b8", display: "flex", alignItems: "center", gap: "5px" }}>
+            <Truck size={13} color="#38bdf8" /> All Vehicles ({normalizedTrips.length}) · Click truck to isolate
           </span>
         )}
+        <div style={{ display: "inline-flex", gap: "2px", marginLeft: "2px", paddingLeft: "6px", borderLeft: "1px solid rgba(56,189,248,0.25)" }}>
+          {Object.values(BASEMAPS).map((bm) => (
+            <button
+              key={bm.id}
+              type="button"
+              onClick={() => setBasemap(bm.id)}
+              style={{
+                background: basemap === bm.id ? "rgba(56, 189, 248, 0.22)" : "transparent",
+                border: basemap === bm.id ? "1px solid rgba(56, 189, 248, 0.5)" : "1px solid transparent",
+                borderRadius: "4px",
+                color: basemap === bm.id ? "#38bdf8" : "#94a3b8",
+                fontSize: "10px",
+                fontWeight: 700,
+                padding: "1px 5px",
+                cursor: "pointer",
+              }}
+              title={`Switch to ${bm.label} map`}
+            >
+              {bm.label}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {/* Route Options Selector (when a trip is isolated) */}
+      {isIsolated && selectedTrip && routeAlternatives.length > 0 && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: "8px",
+            left: "8px",
+            zIndex: 1000,
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "4px",
+            maxWidth: "calc(100% - 16px)",
+            background: "rgba(7, 13, 26, 0.92)",
+            backdropFilter: "blur(8px)",
+            border: "1px solid rgba(56, 189, 248, 0.28)",
+            borderRadius: "9px",
+            padding: "4px 6px",
+            boxShadow: "0 6px 18px rgba(0,0,0,0.6)",
+          }}
+        >
+          {routeAlternatives.map((opt) => {
+            const active = activeRouteOption?.id === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setSelectedRouteId(opt.id)}
+                title={opt.riskNote}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
+                  gap: "1px",
+                  padding: "3px 7px",
+                  borderRadius: "6px",
+                  border: active ? "1px solid #38bdf8" : "1px solid rgba(148, 163, 184, 0.2)",
+                  background: active ? "rgba(56, 189, 248, 0.16)" : "rgba(15, 23, 42, 0.6)",
+                  color: active ? "#f8fafc" : "#94a3b8",
+                  cursor: "pointer",
+                  fontSize: "10px",
+                  lineHeight: 1.2,
+                }}
+              >
+                <span style={{ fontWeight: 700, color: active ? "#38bdf8" : "#cbd5e1", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                  <Route size={11} color={active ? "#38bdf8" : "#94a3b8"} />
+                  {opt.label}
+                </span>
+                <span style={{ fontSize: "9px", color: "#94a3b8" }}>
+                  {opt.distanceKm} km · {opt.etaLabel}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <MapContainer
         center={defaultCenter}
         zoom={8}
         scrollWheelZoom={false}
-        style={{ width: "100%", height: "100%", background: "#0c1a2b" }}
+        style={{ width: "100%", height: "100%", background: basemap === "light" ? "#e2e8f0" : "#070d1a" }}
       >
-        {/* OpenStreetMap Tile Layer - 100% Reliable Worldwide */}
+        {/* Modern Vector-Style Basemap (CartoDB Dark Matter / Voyager / Esri Satellite) */}
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          key={basemap}
+          attribution={BASEMAPS[basemap].attribution}
+          url={BASEMAPS[basemap].url}
           maxZoom={19}
         />
 
@@ -506,20 +659,40 @@ function UnifiedTripMapInner({
         {/* Render Authentic Highway Route Lines for all trips being displayed */}
         {spacedTripsToRender.map((t) => {
           const isSelected = selectedTrip?.tripKey === t.tripKey;
-          const routePts = t.roadRoute;
+          const routePts = isSelected && activeRouteOption?.points ? activeRouteOption.points : t.roadRoute;
           if (!routePts || routePts.length < 2) return null;
 
           if (isSelected) {
             const { traversed, remaining } = splitRoadRoute(routePts, t.truckCoords);
             return (
               <React.Fragment key={`route-${t.tripKey || t.vehicleId}`}>
-                {/* Contrast underlay */}
+                {/* Preview alternate corridors behind active route */}
+                {routeAlternatives
+                  .filter((opt) => opt.id !== activeRouteOption?.id)
+                  .map((alt) => (
+                    <Polyline
+                      key={`alt-${alt.id}`}
+                      positions={alt.points}
+                      eventHandlers={{ click: () => setSelectedRouteId(alt.id) }}
+                      pathOptions={{
+                        color: "#64748b",
+                        weight: 3,
+                        dashArray: "4, 8",
+                        opacity: 0.45,
+                      }}
+                    >
+                      <Tooltip sticky>
+                        {alt.label} · {alt.distanceKm} km ({alt.etaLabel}) · Click to switch
+                      </Tooltip>
+                    </Polyline>
+                  ))}
+                {/* Contrast glow underlay */}
                 <Polyline
                   positions={routePts}
                   pathOptions={{
-                    color: "#030712",
-                    weight: 8,
-                    opacity: 0.7,
+                    color: "#020617",
+                    weight: 9,
+                    opacity: 0.72,
                   }}
                 />
                 {/* Traversed solid road route (Origin up to Truck) */}
@@ -555,6 +728,28 @@ function UnifiedTripMapInner({
                     }}
                   />
                 )}
+                {/* Directional midpoint badge along active route */}
+                {routePts.length >= 4 && (() => {
+                  const midIdx = Math.floor(routePts.length * 0.6);
+                  const p1 = routePts[midIdx - 1];
+                  const p2 = routePts[midIdx];
+                  if (!p1 || !p2) return null;
+                  const angle = Math.round((Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) * 180) / Math.PI - 90);
+                  const arrowColor =
+                    t.tempStatus === "critical"
+                      ? "#ef4444"
+                      : t.tempStatus === "warning"
+                      ? "#f59e0b"
+                      : "#38bdf8";
+                  return (
+                    <Marker
+                      position={p2}
+                      interactive={false}
+                      zIndexOffset={300}
+                      icon={createRouteDirectionIcon(angle, arrowColor)}
+                    />
+                  );
+                })()}
               </React.Fragment>
             );
           }
@@ -580,7 +775,7 @@ function UnifiedTripMapInner({
               }}
             >
               <Tooltip sticky>
-                🚚 {t.vehicleId}: {t.originCity} → {t.destCity} ({t.cargo}) · Click to isolate
+                {t.vehicleId}: {t.originCity} → {t.destCity} ({t.cargo}) · Click to isolate
               </Tooltip>
             </Polyline>
           );
@@ -592,31 +787,33 @@ function UnifiedTripMapInner({
             {/* Sender Pin */}
             <Marker
               position={selectedTrip.originCoords}
+              zIndexOffset={200}
               icon={createPortalPinIcon("sender", selectedTrip.originCity)}
             >
               <Popup>
                 <div style={{ color: "#f8fafc", fontSize: "12px", minWidth: "190px" }}>
-                  <div style={{ fontWeight: 800, color: "#10b981", fontSize: "13px", marginBottom: "6px" }}>
-                    🏢 Sender Portal (Dispatch)
+                  <div style={{ fontWeight: 800, color: "#10b981", fontSize: "13px", marginBottom: "6px", display: "flex", alignItems: "center", gap: "6px" }}>
+                    <Building2 size={14} /> Sender Hub (Dispatch)
                   </div>
                   <div><strong style={{ color: "#94a3b8" }}>Facility:</strong> {selectedTrip.sourceName}</div>
                   <div><strong style={{ color: "#94a3b8" }}>Origin:</strong> {selectedTrip.originCity}</div>
                 </div>
               </Popup>
               <Tooltip direction="top" offset={[0, -20]}>
-                🏢 Sender: {selectedTrip.sourceName} ({selectedTrip.originCity})
+                Origin: {selectedTrip.sourceName} ({selectedTrip.originCity})
               </Tooltip>
             </Marker>
 
             {/* Receiver Pin */}
             <Marker
               position={selectedTrip.destCoords}
+              zIndexOffset={200}
               icon={createPortalPinIcon("receiver", selectedTrip.destCity)}
             >
               <Popup>
                 <div style={{ color: "#f8fafc", fontSize: "12px", minWidth: "190px" }}>
-                  <div style={{ fontWeight: 800, color: "#38bdf8", fontSize: "13px", marginBottom: "6px" }}>
-                    🏥 Receiver Portal (Intake)
+                  <div style={{ fontWeight: 800, color: "#38bdf8", fontSize: "13px", marginBottom: "6px", display: "flex", alignItems: "center", gap: "6px" }}>
+                    <Hospital size={14} /> Receiver Dock (Intake)
                   </div>
                   <div><strong style={{ color: "#94a3b8" }}>Facility:</strong> {selectedTrip.facilityName}</div>
                   <div><strong style={{ color: "#94a3b8" }}>Destination:</strong> {selectedTrip.destCity}</div>
@@ -624,29 +821,30 @@ function UnifiedTripMapInner({
                 </div>
               </Popup>
               <Tooltip direction="top" offset={[0, -20]}>
-                🏥 Receiver: {selectedTrip.facilityName} ({selectedTrip.destCity})
+                Receiver: {selectedTrip.facilityName} ({selectedTrip.destCity})
               </Tooltip>
             </Marker>
           </>
         )}
 
-        {/* If no single trip is isolated, show the common Receiver Portal Pin (Pune) so destination is always visible */}
+        {/* If no single trip is isolated, show the common Receiver Portal Pin so destination is always visible */}
         {!selectedTrip && commonReceiver && (
           <Marker
             position={commonReceiver.destCoords}
+            zIndexOffset={200}
             icon={createPortalPinIcon("receiver", commonReceiver.destCity)}
           >
             <Popup>
               <div style={{ color: "#f8fafc", fontSize: "12px", minWidth: "190px" }}>
-                <div style={{ fontWeight: 800, color: "#38bdf8", fontSize: "13px", marginBottom: "6px" }}>
-                  🏥 Central Receiving Hub (Intake)
+                <div style={{ fontWeight: 800, color: "#38bdf8", fontSize: "13px", marginBottom: "6px", display: "flex", alignItems: "center", gap: "6px" }}>
+                  <Hospital size={14} /> Central Receiving Hub
                 </div>
                 <div><strong style={{ color: "#94a3b8" }}>Facility:</strong> {commonReceiver.facilityName}</div>
                 <div><strong style={{ color: "#94a3b8" }}>Destination Hub:</strong> {commonReceiver.destCity}</div>
               </div>
             </Popup>
             <Tooltip direction="top" offset={[0, -20]}>
-              🏥 Central Receiving: {commonReceiver.facilityName} ({commonReceiver.destCity})
+              Receiving Hub: {commonReceiver.facilityName} ({commonReceiver.destCity})
             </Tooltip>
           </Marker>
         )}
@@ -658,27 +856,28 @@ function UnifiedTripMapInner({
             <Marker
               key={t.tripKey || t.vehicleId}
               position={t.truckCoords}
-              zIndexOffset={isSelected ? 1000 : 200}
+              zIndexOffset={isSelected ? 1200 : 600}
               riseOnHover={true}
               icon={createTruckIcon(
                 t.tempStatus,
-                `${t.vehicleId} · ${t.currentTemp}°C`,
-                isSelected
+                t.vehicleId,
+                isSelected,
+                t.currentTemp
               )}
               eventHandlers={{
                 click: () => handleTruckClick(t),
               }}
             >
-              <Popup>
-                <div style={{ color: "#f8fafc", fontSize: "12px", minWidth: "220px" }}>
-                  <div style={{ fontWeight: 800, color: "#f8fafc", fontSize: "14px", borderBottom: "1px solid rgba(56, 189, 248, 0.25)", paddingBottom: "4px", marginBottom: "6px" }}>
-                    🚚 Vehicle {t.vehicleId}
+              <Popup autoPanPaddingTopLeft={[65, 65]} autoPanPaddingBottomRight={[25, 95]}>
+                <div style={{ color: "#f8fafc", fontSize: "12px", minWidth: "215px" }}>
+                  <div style={{ fontWeight: 800, color: "#f8fafc", fontSize: "14px", borderBottom: "1px solid rgba(56, 189, 248, 0.25)", paddingBottom: "4px", marginBottom: "6px", display: "flex", alignItems: "center", gap: "6px" }}>
+                    <Navigation size={14} color="#38bdf8" /> Vehicle {t.vehicleId}
                   </div>
                   <div><strong style={{ color: "#94a3b8" }}>Cargo:</strong> {t.cargo}</div>
                   <div><strong style={{ color: "#94a3b8" }}>Driver:</strong> {t.driver}</div>
                   <div><strong style={{ color: "#94a3b8" }}>Live Temperature:</strong> <span style={{ fontWeight: 700, color: t.tempStatus === "critical" ? "#ef4444" : t.tempStatus === "warning" ? "#f59e0b" : "#10b981" }}>{t.currentTemp}°C</span> (Band: {t.minTemp}°C to {t.maxTemp}°C)</div>
                   <div><strong style={{ color: "#94a3b8" }}>Route:</strong> {t.originCity} → {t.destCity}</div>
-                  <div><strong style={{ color: "#94a3b8" }}>Status:</strong> {t.eta}</div>
+                  <div><strong style={{ color: "#94a3b8" }}>Status:</strong> {t.status || t.displayStatus || "In Transit"} · <strong>ETA:</strong> {t.eta}</div>
                   <div style={{ marginTop: "6px", fontSize: "11px", color: "#38bdf8", fontWeight: 600 }}>
                     {isSelected ? "Route currently isolated on map" : "Click to isolate this truck & route"}
                   </div>
