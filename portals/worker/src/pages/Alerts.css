@@ -409,9 +409,9 @@
    Append at the bottom of Alerts.css
 ======================================== */
 
-/* Smooth page entrance */
+/* Smooth page entrance disabled to prevent mid-fade low-contrast capture */
 .alerts-page {
-  animation: alertsFadeIn 0.45s ease-out both;
+  opacity: 1;
 }
 
 @keyframes alertsFadeIn {

@@ -15,6 +15,7 @@ import LogoutButton from "../components/LogoutButton.jsx";
 import UnifiedTripMap from "../../../../src/components/UI/UnifiedTripMap.jsx";
 import AiPredictionCard from "../../../../src/components/AiPredictionCard.jsx";
 import { useWorker } from "../context/WorkerContext.jsx";
+import { useSettings } from "../context/SettingsContext.jsx";
 
 const getTemperatureStatus = (vehicle) => {
   if (!vehicle) return "Normal";
@@ -29,6 +30,8 @@ const getTemperatureStatus = (vehicle) => {
 const formatTemp = (value) => `${Number(value).toFixed(1)}°C`;
 
 function Monitoring() {
+  const { settings } = useSettings();
+  const mapTheme = settings?.darkMode === false ? "light" : "dark";
   const {
     worker,
     vehicle,
@@ -99,7 +102,7 @@ function Monitoring() {
   };
 
   return (
-    <main className="monitoring-page">
+    <div className="monitoring-page">
       <header className="monitoring-header">
         <div>
           <span className="monitoring-subtitle">Driver Route &amp; Live Vehicle Telemetry</span>
@@ -171,8 +174,8 @@ function Monitoring() {
 
           <section className="monitoring-grid" style={{ gridTemplateColumns: "1fr" }}>
             <div className="monitoring-map-panel">
-              <div className="panel-title-row">
-                <div>
+              <div className="panel-title-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "nowrap" }}>
+                <div style={{ minWidth: 0 }}>
                   <h2>
                     <MapPin size={18} /> Live Route Guidance — {vehicle.id}
                   </h2>
@@ -183,6 +186,7 @@ function Monitoring() {
                   </p>
                 </div>
                 <span
+                  style={{ whiteSpace: "nowrap", flexShrink: 0 }}
                   className={`monitoring-status ${
                     vehicleStatus === "Critical"
                       ? "danger"
@@ -205,6 +209,7 @@ function Monitoring() {
                   trips={driverMapTrips}
                   selectedId={vehicle.id}
                   height="420px"
+                  theme={mapTheme}
                   userRole="worker"
                 />
               </div>
@@ -217,6 +222,7 @@ function Monitoring() {
                 telemetry={vehicleTelemetry}
                 tempMax={vehicle.maxTemp ?? vehicle.maxTemperature ?? -18}
                 batchId={activeShipment?.id || vehicle.id}
+                theme={mapTheme}
               />
             </div>
 
@@ -281,7 +287,7 @@ function Monitoring() {
           </section>
         </>
       )}
-    </main>
+    </div>
   );
 }
 

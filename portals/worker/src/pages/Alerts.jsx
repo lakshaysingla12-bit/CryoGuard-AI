@@ -5,12 +5,15 @@ import StatusBadge from "../components/Alerts/StatusBadge.jsx";
 import "./Alerts.css";
 import LogoutButton from "../components/LogoutButton.jsx";
 import { useWorker } from "../context/WorkerContext.jsx";
+import { useSettings } from "../context/SettingsContext.jsx";
 import AiPredictionCard from "../../../../src/components/AiPredictionCard.jsx";
 import { postResource } from "../../../../src/api/cryoApi.js";
 
 const levels = ["All", "Critical", "Warning"];
 
 function WorkerAlerts() {
+  const { settings } = useSettings();
+  const activeTheme = settings?.darkMode === false ? "light" : "dark";
   const {
     worker,
     vehicle,
@@ -257,6 +260,7 @@ function WorkerAlerts() {
           telemetry={vehicleTelemetry}
           tempMax={vehicleTempMax}
           batchId={worker?.assignedShipmentId || assignedVehicleId}
+          theme={activeTheme}
         />
       </div>
 
