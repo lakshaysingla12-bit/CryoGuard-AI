@@ -162,7 +162,7 @@ function Dashboard() {
           <StatCard
             icon="bi-thermometer-high"
             color="primary"
-            value={vehicles.filter((vehicle) => vehicle.tempStatus === "warning" || vehicle.tempStatus === "critical").length}
+            value={vehicles.filter((vehicle) => ["warning", "critical"].includes(String(vehicle.tempStatus || "").toLowerCase())).length}
             label="Vehicles Need Attention"
             note="Based on current sensor readings"
           />
@@ -206,7 +206,10 @@ function Dashboard() {
                 }}
               >
                 <div>
-                  <span className="text-info fw-bold me-2">🚚 Isolated Vehicle:</span>
+                  <span className="text-info fw-bold me-2">
+                    <i className="bi bi-truck me-1" aria-hidden="true" />
+                    Isolated Vehicle:
+                  </span>
                   <span className="fw-bold text-light me-2">{selectedVehicle.id}</span>
                   <span className="text-secondary me-2">({selectedVehicle.cargo})</span>
                   <span className="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-50 me-2">
@@ -244,8 +247,8 @@ function Dashboard() {
               <div className="alert-row" key={a.id}>
                 <i className={"bi alert-icon " + alertIcon(a.level)}></i>
                 <div className="flex-grow-1">
-                  <div>{a.type}</div>
-                  <small className="text-secondary">{a.vehicleId} · {timeAgo(a.createdAt)}</small>
+                  <div>{a.type && a.type !== "Vehicle" ? a.type : a.message || "Fleet Alert"}</div>
+                  <small className="text-secondary">{a.vehicleId || a.shipmentId || a.companyId || "Fleet"} · {timeAgo(a.createdAt)}</small>
                 </div>
                 <span className={`badge ${a.resolved ? "bg-secondary" : a.level === "Critical" ? "bg-danger" : "bg-warning text-dark"}`}>
                   {a.resolved ? "Resolved" : a.level}

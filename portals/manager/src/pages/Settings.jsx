@@ -3,12 +3,14 @@ import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import PageHeader from "../components/PageHeader.jsx";
 import { useLive } from "../context/LiveContext.jsx";
+import { resetDemoDatabase } from "../../../../src/api/cryoApi.js";
 
 function Settings() {
   const { user } = useAuth();
-  const { showToast, setToastNotificationsEnabled } = useLive();
+  const { showToast, setToastNotificationsEnabled, refresh } = useLive();
   const [form, setForm] = useState(null);
   const [message, setMessage] = useState({ type: "", text: "" });
+  const [resetting, setResetting] = useState(false);
 
   const canEdit = user.role === "Manager";
 
@@ -86,12 +88,36 @@ function Settings() {
           </div>
         </fieldset>
 
-        <div className="mt-3 d-flex align-items-center gap-3">
+        <div className="mt-3 d-flex align-items-center gap-3 flex-wrap">
           {canEdit ? (
             <button type="submit" className="btn btn-info">Save changes</button>
           ) : (
             <span className="text-secondary">Only a Manager can change settings.</span>
           )}
+          <button
+            type="button"
+            className="btn btn-outline-warning"
+            disabled={resetting}
+            onClick={async () => {
+              setResetting(true);
+              try {
+                await resetDemoDatabase();
+                await refresh?.();
+                setMessage({ type: "success", text: "Demo data restored to defaults" });
+                showToast({
+                  title: "Demo data reset",
+                  message: "Shared demo database has been restored from db.json.",
+                  kind: "success",
+                });
+              } catch (err) {
+                setMessage({ type: "danger", text: err.message });
+              } finally {
+                setResetting(false);
+              }
+            }}
+          >
+            {resetting ? "Resetting..." : "Reset Demo Data"}
+          </button>
           {message.text && <span className={"text-" + message.type}>{message.text}</span>}
         </div>
       </form>

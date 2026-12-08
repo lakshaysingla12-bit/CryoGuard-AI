@@ -81,7 +81,7 @@ function Monitoring() {
       <div className="row g-3 mb-3">
         <div className="col-lg-8">
           <div className="card-box h-100">
-            <FleetMap vehicles={vehicles} selectedId={selected?.id} onSelect={setSelectedId} height={420} />
+            <FleetMap vehicles={onRoad} selectedId={selected?.id} onSelect={setSelectedId} height={420} />
           </div>
         </div>
 

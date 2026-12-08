@@ -1,6 +1,7 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { broadcastDataSync } from "../../../../src/api/cryoApi.js";
+import { smartApiRequest } from "../../../../src/api/fakeWebApi.js";
 
 function renderTable(doc, options) {
   if (typeof autoTable === "function") {
@@ -12,7 +13,6 @@ function renderTable(doc, options) {
   }
 }
 
-const API_BASE = "/api";
 const TOKEN_KEY = "cryoguard_token";
 const LEGACY_COMPANY_IDS = {
   "CMP-MUM-001": "MCPE-001", "CMP-PUN-002": "PBD-002", "CMP-DEL-003": "DFDC-003",
@@ -28,23 +28,12 @@ export const setToken = (token) => localStorage.setItem(TOKEN_KEY, token);
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers: {
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-      ...options.headers,
-    },
-    ...(options.body && typeof options.body !== "string"
-      ? { body: JSON.stringify(options.body) }
-      : {}),
+  return smartApiRequest(path, {
+    method: options.method || "GET",
+    body: options.body,
+    signal: options.signal,
+    headers: options.headers,
   });
-
-  if (!response.ok) {
-    const message = await response.text();
-    throw new Error(message || `Request failed (${response.status})`);
-  }
-  if (response.status === 204) return null;
-  return response.json();
 }
 
 function getDemoScope() {
