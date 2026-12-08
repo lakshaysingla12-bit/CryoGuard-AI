@@ -1,8 +1,16 @@
 import React, { useState, useCallback, useEffect, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import Sidebar from "./components/Sidebar";
-import TopBar from "./components/TopBar";
+import {
+  LayoutDashboard,
+  Radio,
+  ClipboardList,
+  FileCheck2,
+  UserRound,
+  Settings,
+  MessageSquare,
+} from "lucide-react";
+import PortalShell from "../../../src/components/PortalShell/PortalShell.jsx";
 import KPIStrip from "./components/KPIStrip";
 import ShipmentMap from "./components/ShipmentMap";
 import IntakeLedger from "./components/IntakeLedger";
@@ -604,44 +612,76 @@ export default function App() {
     );
   }
 
+  const [auditorSearch, setAuditorSearch] = useState("");
+  const unreadNotifs = useSelector((state) => (state.notifications?.items || []).filter((n) => n.unread).length);
+
+  const auditorNavItems = [
+    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, active: activeView === "dashboard" },
+    { id: "tracking", label: "Live Monitoring", icon: Radio, active: activeView === "tracking" },
+    { id: "ledger", label: "Intake Ledger", icon: ClipboardList, active: activeView === "ledger" },
+    { id: "reports", label: "GRN Reports", icon: FileCheck2, active: activeView === "reports" },
+    { id: "profile", label: "Auditor Profile", icon: UserRound, active: activeView === "profile" },
+    { id: "settings", label: "Settings", icon: Settings, active: activeView === "settings" },
+  ];
+
   return (
-    <div className={`app-layout ${isSidebarCollapsed ? "app-layout--sidebar-collapsed" : ""}`}>
+    <>
       <ToastContainer toasts={toasts} onDismiss={removeToast} />
-
-      <Sidebar
-        activeView={activeView}
-        onNavigate={handleNavigate}
-        onOpenMessages={() =>
-          setMessagingContext({
-            driverId: activeMonitoringConsignment?.workerId || "",
-            shipmentId: activeMonitoringConsignment?.id || "",
-          })
-        }
-        isCollapsed={isSidebarCollapsed}
+      <PortalShell
+        portalRole="auditor"
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        collapsed={isSidebarCollapsed}
         onToggleCollapsed={() => setIsSidebarCollapsed((collapsed) => !collapsed)}
-        profile={profile}
-      />
-
-      <main className="main-content">
-        <TopBar
-          firmName={profile?.firmName}
-          department={profile?.department}
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          onGlobalSearch={(q) => {
-            if (q) {
-              const match = consignments.find(
-                (c) =>
-                  c.id.toLowerCase().includes(q.toLowerCase()) ||
-                  c.drugName.toLowerCase().includes(q.toLowerCase()) ||
-                  c.vehicleId.toLowerCase().includes(q.toLowerCase()) ||
-                  c.carrierDriver.toLowerCase().includes(q.toLowerCase())
-              );
-              if (match) dispatch(setActiveId(match.id));
+        navItems={auditorNavItems}
+        onSelectNav={(item) => handleNavigate(item.id)}
+        extraSidebarAction={
+          <button
+            type="button"
+            className="cg-nav-item"
+            onClick={() =>
+              setMessagingContext({
+                driverId: activeMonitoringConsignment?.workerId || "",
+                shipmentId: activeMonitoringConsignment?.id || "",
+              })
             }
-          }}
-        />
-
+            title={isSidebarCollapsed ? "Driver Messages" : undefined}
+          >
+            <MessageSquare size={17} />
+            {!isSidebarCollapsed && <span className="cg-nav-label">Driver Messages</span>}
+          </button>
+        }
+        statusConnected={!dataError}
+        statusText={dataError ? "Sync warning" : "QA Ledger connected"}
+        contextLabel="FACILITY AUDITOR"
+        contextTitle={profile?.firmName || facilityId}
+        contextCode={facilityId}
+        alertCount={unreadNotifs}
+        onAlertClick={() => handleNavigate("tracking")}
+        userName={profile?.name || "Auditor"}
+        userSubtitle={profile?.designation || "Receiving Quality Auditor"}
+        onProfileClick={() => handleNavigate("profile")}
+        onLogout={() => {
+          localStorage.removeItem("cryoguard_demo_session");
+          localStorage.removeItem("cryoguard_token");
+          setIsSignedOut(true);
+        }}
+        searchPlaceholder="Search batch, vehicle, driver..."
+        searchValue={auditorSearch}
+        onSearchChange={(q) => {
+          setAuditorSearch(q);
+          if (q) {
+            const match = consignments.find(
+              (c) =>
+                c.id.toLowerCase().includes(q.toLowerCase()) ||
+                c.drugName.toLowerCase().includes(q.toLowerCase()) ||
+                c.vehicleId.toLowerCase().includes(q.toLowerCase()) ||
+                c.carrierDriver.toLowerCase().includes(q.toLowerCase())
+            );
+            if (match) dispatch(setActiveId(match.id));
+          }
+        }}
+      >
         <div className="main-content__body">
           {dataError && (
             <div className="alert alert-danger mb-3" role="alert">
@@ -792,7 +832,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>
-      </main>
+      </PortalShell>
 
       {/* ── MODALS ── */}
       {admitTarget && (
@@ -864,6 +904,6 @@ export default function App() {
           trips: consignments,
         }}
       />
-    </div>
+    </>
   );
 }

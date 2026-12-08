@@ -69,21 +69,21 @@
 }
 
 [data-theme="light"] {
-  /* Core Clinical Enterprise Light Surfaces — Warm Human Minimalism */
-  --bg-void:        #f8fafc;
+  /* Core Clinical Enterprise Light Surfaces — Aligned with Manager Portal */
+  --bg-void:        #f3f6fa;
   --bg-deep:        #ffffff;
   --bg-card:        #ffffff;
-  --bg-card-alt:    #f1f5f9;
-  --bg-elevated:    #e2e8f0;
+  --bg-card-alt:    #f8fafc;
+  --bg-elevated:    #eef4f8;
   --bg-sidebar:     #ffffff;
 
   /* Hairline Borders */
-  --border-subtle:  #e2e8f0;
+  --border-subtle:  #d9e2ec;
   --border-light:   #cbd5e1;
   --border-focus:   #0284c7;
 
   /* Typography */
-  --text-primary:   #0f172a;
+  --text-primary:   #172033;
   --text-secondary: #334155;
   --text-muted:     #64748b;
   --text-dim:       #94a3b8;
@@ -1113,14 +1113,6 @@ body {
 
 .leaflet-container {
   background: #030814 !important;
-}
-
-.leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
-}
-
-[data-theme="light"] .leaflet-tile-pane {
-  filter: none;
 }
 
 .custom-leaflet-marker {
@@ -6725,4 +6717,88 @@ body {
 [data-theme="light"] .modal-actions {
   border-top: 1px solid #e2e8f0 !important;
   background: #fafafa !important;
+}
+
+/* ==========================================================================
+   MANAGER DESIGN SYSTEM ALIGNMENT OVERRIDES
+   ========================================================================== */
+body {
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.95rem;
+  background: var(--bg-void);
+  color: var(--text-primary);
+}
+
+.main-content__body {
+  padding: 0 !important;
+}
+
+.dashboard-page-header {
+  margin-bottom: 1.25rem;
+}
+
+.dashboard-page-header h1,
+.account-page__heading h1,
+.view-header h1,
+.monitoring-header h1,
+.ledger-view-header h1,
+.reports-header h1 {
+  font-family: 'Manrope', sans-serif !important;
+  font-size: 25.6px !important;
+  font-weight: 700 !important;
+  letter-spacing: normal !important;
+  line-height: 1.2 !important;
+  color: var(--text-primary) !important;
+}
+
+.dashboard-page-header p,
+.account-page__heading p {
+  font-size: 0.92rem !important;
+  color: var(--text-muted) !important;
+}
+
+.kpi-card,
+.map-container,
+.ledger-table-wrap,
+.inspection-panel,
+.settings-card,
+.account-identity-card,
+.account-details-card,
+.monitoring-map-card,
+.monitoring-list-card,
+.monitoring-detail-panel {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 12px !important;
+}
+
+.kpi-card {
+  padding: 1.25rem !important;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--cyan) !important;
+}
+
+.ledger-table th {
+  color: var(--text-muted) !important;
+  font-weight: 500 !important;
+  font-size: 0.8rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+}
+
+[data-theme="light"] .cg-shell,
+[data-theme="light"] body {
+  background: #f3f6fa;
+  color: #172033;
+}
+
+[data-theme="light"] .account-details-card input,
+[data-theme="light"] .account-details-card select {
+  background: #f8fafc !important;
+  border-color: #d9e2ec !important;
+  color: #172033 !important;
 }
