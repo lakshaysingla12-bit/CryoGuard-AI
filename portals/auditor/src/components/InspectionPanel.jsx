@@ -179,7 +179,7 @@ export default function InspectionPanel({
                 {c.currentTemp > 0 ? "+" : ""}{c.currentTemp}°C
               </div>
               <div className="item-sub">
-                Target: {c.targetTempBand.min}° to {c.targetTempBand.max}°{c.targetTempBand.unit}
+                Target: {c.targetTempBand.min}° to {c.targetTempBand.max}{c.targetTempBand.unit || "°C"}
               </div>
             </div>
           </div>

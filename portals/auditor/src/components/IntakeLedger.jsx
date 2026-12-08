@@ -33,17 +33,17 @@ export default function IntakeLedger({
   return (
     <section className="ledger-section">
       <div className="ledger-table-wrap">
-        <div className="section-header-compact">
-          <div className="title-group">
+        <div className="section-header-compact" style={{ flexWrap: "wrap", gap: "8px" }}>
+          <div className="title-group" style={{ flexWrap: "wrap", gap: "8px" }}>
             <ClipboardList size={16} className="text-cyan" />
             <h2>Master Intake Ledger</h2>
-            <span className="today-badge">
+            <span className="today-badge" style={{ whiteSpace: "nowrap", flexShrink: 0 }}>
               <Calendar size={11} />
               Today's Cargos Only
             </span>
           </div>
 
-          <div className="compact-search">
+          <div className="compact-search" style={{ minWidth: 0, flex: "1 1 180px", maxWidth: "100%" }}>
             <Search size={14} className="text-muted" />
             <input
               type="text"
@@ -104,7 +104,7 @@ export default function IntakeLedger({
                         <div className="drug-cell">
                           <div className="name">{c.drugName}</div>
                           <div className="band mono">
-                            Target: {c.targetTempBand.min}° to {c.targetTempBand.max}°{c.targetTempBand.unit}
+                            Target: {c.targetTempBand.min}° to {c.targetTempBand.max}{c.targetTempBand.unit || "°C"}
                           </div>
                         </div>
                       </td>

@@ -272,12 +272,12 @@ export default function LiveTrackingView({
                         </span>
                       </div>
                     </div>
-                    <div className="vehicle-card__row-bottom">
-                      <span className="vehicle-card__cargo">
+                    <div className="vehicle-card__row-bottom" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px" }}>
+                      <span className="vehicle-card__cargo" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>
                         {c.drugName} · {c.carrierDriver}
                       </span>
-                      <span className="vehicle-card__loc-tag">
-                        {c.displayStatus || c.status}
+                      <span className="vehicle-card__loc-tag" style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
+                        {(c.originCity || String(c.origin || "").split(",")[0] || "").trim()} → {(c.destinationCity || "Pune").trim()}
                       </span>
                     </div>
                   </div>
@@ -464,8 +464,8 @@ export default function LiveTrackingView({
               marginTop: "14px",
               padding: "14px",
               borderRadius: "10px",
-              background: "rgba(3, 8, 20, 0.65)",
-              border: "1px solid #1e293b",
+              background: "var(--bg-card-alt)",
+              border: "1px solid var(--border-subtle)",
               display: "flex",
               flexDirection: "column",
               gap: "10px",
