@@ -1,12 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Bell, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { useWorker } from "../../context/WorkerContext";
-import LogoutButton from "../LogoutButton.jsx";
+
 function WorkerHeader() {
-
-  const navigate = useNavigate();
-
   const {
     worker,
     updateWorker,
@@ -60,47 +56,28 @@ const handleSave = () => {
 
   return (
     <>
-      <header className="worker-header">
-
+      <div className="worker-header" style={{ marginBottom: "16px" }}>
         <div className="worker-title">
-          <h2>
-            Worker Portal
-          </h2>
+          <h1 className="cg-page-title">Driver Cockpit</h1>
         </div>
 
         <div className="worker-profile">
-
           <button
-  onClick={() => navigate("/alerts")}
-  className="notification-button"
-  aria-label="Open alerts"
-  title="Alerts"
->
-  <Bell size={19} />
-</button>
-
-          
-
-          
-<button
-  className="profile-button"
-  aria-label={`Open My Profile for ${worker.name}`}
-  onClick={() => {
-    setEditName(worker.name);
-    setEditEmail(worker.email);
-    setEditPhone(worker.phone);
-    setErrors({});
-    setShowProfile(true);
-  }}
->
-  <UserRound size={18} aria-hidden="true" />
-  <span>{worker.name}</span>
-</button>
-          <LogoutButton />
-
+            className="profile-button"
+            aria-label={`Edit Driver Profile for ${worker.name}`}
+            onClick={() => {
+              setEditName(worker.name);
+              setEditEmail(worker.email);
+              setEditPhone(worker.phone);
+              setErrors({});
+              setShowProfile(true);
+            }}
+          >
+            <UserRound size={17} aria-hidden="true" />
+            <span>Edit Driver Profile</span>
+          </button>
         </div>
-
-      </header>
+      </div>
 
 
       {/* Profile Modal */}
