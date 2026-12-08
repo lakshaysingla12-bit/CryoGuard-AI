@@ -6,13 +6,17 @@ import {
   Moon,
   Save,
   Check,
+  RotateCcw,
 } from "lucide-react";
+import { useState } from "react";
 import { useSettings } from "../context/SettingsContext";
 import LogoutButton from "../components/LogoutButton.jsx";
+import { resetDemoDatabase } from "../../../../src/api/cryoApi.js";
 import "./Settings.css";
 
 function Settings() {
   const { settings, updateSetting, showToast } = useSettings();
+  const [resetting, setResetting] = useState(false);
 
   const handleSave = () => {
     // Settings are already saved automatically by SettingsContext.
@@ -135,10 +139,33 @@ function Settings() {
             <Check size={15} /> Preferences save automatically
           </span>
 
-          <button className="save-settings" onClick={handleSave}>
-            <Save size={16} />
-            Save Settings
-          </button>
+          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="save-settings"
+              style={{ background: "rgba(245, 158, 11, 0.14)", color: "#fbbf24", border: "1px solid rgba(245, 158, 11, 0.35)" }}
+              disabled={resetting}
+              onClick={async () => {
+                setResetting(true);
+                try {
+                  await resetDemoDatabase();
+                  showToast("Demo data restored to original defaults", "success");
+                } catch (err) {
+                  showToast(err?.message || "Failed to reset demo data", "warning");
+                } finally {
+                  setResetting(false);
+                }
+              }}
+            >
+              <RotateCcw size={16} />
+              {resetting ? "Resetting..." : "Reset Demo Data"}
+            </button>
+
+            <button className="save-settings" onClick={handleSave}>
+              <Save size={16} />
+              Save Settings
+            </button>
+          </div>
         </div>
       </div>
     </div>

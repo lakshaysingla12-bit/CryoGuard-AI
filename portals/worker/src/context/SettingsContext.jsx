@@ -12,7 +12,7 @@ const SettingsContext = createContext(null);
 const DEFAULT_SETTINGS = {
   notifications: true,
   alerts: true,
-  darkMode: false,
+  darkMode: true,
 };
 
 function getSavedSettings() {
