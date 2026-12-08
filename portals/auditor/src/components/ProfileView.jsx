@@ -40,6 +40,14 @@ export default function ProfileView({ profile: propProfile, onUpdateProfile, onT
     }
   };
 
+  const initials = (profile.name || "AU")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0] || "")
+    .join("")
+    .toUpperCase();
+
   return (
     <section className="account-page" aria-labelledby="profile-title">
       <header className="account-page__heading">
@@ -48,7 +56,7 @@ export default function ProfileView({ profile: propProfile, onUpdateProfile, onT
       </header>
 
       <div className="account-identity-card">
-        <div className="account-avatar">ER</div>
+        <div className="account-avatar">{initials}</div>
         <div className="account-identity-info">
           <div className="account-identity-name-row">
             <h2>{profile.name}</h2>

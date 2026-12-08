@@ -178,9 +178,9 @@ export default function DriverMessagingModal({
                       textAlign: "left",
                       padding: "9px 10px",
                       borderRadius: "8px",
-                      background: isSelected ? "rgba(56, 189, 248, 0.14)" : "rgba(15, 23, 42, 0.55)",
-                      border: isSelected ? "1px solid rgba(56, 189, 248, 0.45)" : "1px solid #1e293b",
-                      color: "var(--text-primary, #f1f5f9)",
+                      background: isSelected ? "var(--cyan-deep)" : "var(--bg-card-alt)",
+                      border: isSelected ? "1px solid var(--cyan)" : "1px solid var(--border-subtle)",
+                      color: "var(--text-primary)",
                       cursor: "pointer",
                     }}
                   >
@@ -213,8 +213,9 @@ export default function DriverMessagingModal({
                     alignItems: "center",
                     padding: "8px 12px",
                     borderRadius: "8px",
-                    background: "rgba(3, 8, 20, 0.7)",
-                    border: "1px solid #1e293b",
+                    background: "var(--bg-card-alt)",
+                    border: "1px solid var(--border-subtle)",
+                    color: "var(--text-primary)",
                   }}
                 >
                   <div>
@@ -238,8 +239,8 @@ export default function DriverMessagingModal({
                     overflowY: "auto",
                     padding: "10px",
                     borderRadius: "8px",
-                    background: "rgba(3, 8, 20, 0.55)",
-                    border: "1px solid #1e293b",
+                    background: "var(--bg-card-alt)",
+                    border: "1px solid var(--border-subtle)",
                     display: "flex",
                     flexDirection: "column",
                     gap: "8px",
@@ -268,11 +269,11 @@ export default function DriverMessagingModal({
                             padding: "8px 11px",
                             borderRadius: "10px",
                             background: isAuditor
-                              ? "rgba(56, 189, 248, 0.14)"
-                              : "rgba(15, 23, 42, 0.9)",
+                              ? "var(--cyan-deep)"
+                              : "var(--bg-card)",
                             border: isAuditor
-                              ? "1px solid rgba(56, 189, 248, 0.38)"
-                              : "1px solid #1e293b",
+                              ? "1px solid var(--cyan-badge-bdr)"
+                              : "1px solid var(--border-subtle)",
                           }}
                         >
                           <div style={{ display: "flex", justifyContent: "space-between", gap: "10px", fontSize: "0.7rem", color: "#38bdf8", marginBottom: "3px", fontWeight: 700 }}>
