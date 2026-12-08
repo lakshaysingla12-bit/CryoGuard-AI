@@ -5,17 +5,10 @@ import {
   ArrowRight,
   X,
   Building2,
-  Hospital,
   ShieldCheck,
   Truck,
   Eye,
   EyeOff,
-  User,
-  Mail,
-  Lock,
-  Phone,
-  MapPin,
-  CheckCircle2,
 } from "lucide-react";
 import { DEMO_CREDENTIALS } from "../../api/demoAuth";
 import { makeAccountEmail } from "../../utils/companyEmail";
@@ -57,6 +50,10 @@ export default function Signup({
     // Manager specific
     companyName: "",
     sourceName: "",
+    cargoCategory: "Pharmaceuticals & Vaccines",
+    // Worker specific
+    companyId: "MCPE-001",
+    vehicleId: "TRK-01",
     // Auditor specific
     facilityName: "",
     facilityType: "Hospital",
@@ -101,16 +98,18 @@ export default function Signup({
 
     setFormData((prev) => {
       const next = { ...prev, [name]: nextValue };
-      if (name === "companyName" && prev.role === "manager") {
-        next.email = makeAccountEmail(value, prev.location);
-      }
-      if (name === "facilityName" && prev.role === "auditor") {
-        next.email = makeAccountEmail(value, prev.location);
-      }
-      if (name === "role" && !isLogin) {
-        next.email = value === "manager"
-          ? makeAccountEmail(prev.companyName, prev.location)
-          : value === "auditor" ? makeAccountEmail(prev.facilityName, prev.location) : "";
+      if (!isLogin) {
+        if (name === "companyName" && prev.role === "manager") {
+          next.email = makeAccountEmail(value, prev.location);
+        }
+        if (name === "facilityName" && prev.role === "auditor") {
+          next.email = makeAccountEmail(value, prev.location);
+        }
+        if (name === "role") {
+          next.email = value === "manager"
+            ? makeAccountEmail(prev.companyName, prev.location)
+            : value === "auditor" ? makeAccountEmail(prev.facilityName, prev.location) : "";
+        }
       }
       return next;
     });
@@ -182,6 +181,13 @@ export default function Signup({
       if (formData.role === "manager") {
         if (!formData.companyName.trim()) {
           newErrors.companyName = "Company name is required for Managers.";
+        }
+      } else if (formData.role === "worker") {
+        if (!formData.companyId.trim()) {
+          newErrors.companyId = "Company / Fleet ID is required for Drivers.";
+        }
+        if (!formData.vehicleId.trim()) {
+          newErrors.vehicleId = "Assigned Vehicle ID is required (e.g. TRK-01).";
         }
       } else if (formData.role === "auditor") {
         if (!formData.facilityName.trim()) {
@@ -331,7 +337,13 @@ export default function Signup({
   const emailField = (
     <div className="auth-field">
       <label htmlFor="email">
-        {isLogin ? "Account ID or Email" : formData.role === "manager" ? "Company Account Email" : "Facility Account Email"}
+        {isLogin
+          ? "Account ID or Email"
+          : formData.role === "manager"
+            ? "Company Account Email"
+            : formData.role === "auditor"
+              ? "Facility Account Email"
+              : "Professional Email Address"}
       </label>
       <input
         type={isLogin ? "text" : "email"}
@@ -346,7 +358,9 @@ export default function Signup({
             : formData.role === "auditor"
               ? `${DEMO_CREDENTIALS.auditor.email} or ${DEMO_CREDENTIALS.auditor.id}`
               : `${DEMO_CREDENTIALS.manager.email} or ${DEMO_CREDENTIALS.manager.id}`
-          : "Generated from organization name and city"}
+          : formData.role === "worker"
+            ? "name@company.com"
+            : "Generated from organization name and city"}
         className={errors.email ? "auth-input-error" : ""}
       />
       {!isLogin && (formData.role === "manager" || formData.role === "auditor") && (
@@ -439,16 +453,16 @@ export default function Signup({
 
         {/* Quick Demo Selector for Sign In */}
         {isLogin && (
-          <div style={{ marginBottom: "18px" }}>
-            <div style={{ fontSize: "11px", fontWeight: 700, color: "var(--cyan)", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "8px" }}>
+          <div style={{ marginBottom: "10px" }}>
+            <div style={{ fontSize: "10.5px", fontWeight: 700, color: "var(--cyan)", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "6px" }}>
               Quick Demo Logins (Click to autofill)
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "6px" }}>
               <button
                 type="button"
                 onClick={() => handleQuickDemoSelect("manager")}
                 style={{
-                  padding: "8px 6px",
+                  padding: "6px 4px",
                   background: formData.role === "manager" && formData.email === DEMO_CREDENTIALS.manager.email ? "rgba(56, 189, 248, 0.2)" : "rgba(15, 23, 42, 0.8)",
                   border: formData.role === "manager" && formData.email === DEMO_CREDENTIALS.manager.email ? "1px solid #38bdf8" : "1px solid #334155",
                   borderRadius: "6px",
@@ -458,10 +472,10 @@ export default function Signup({
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
-                  gap: "4px",
+                  gap: "2px",
                 }}
               >
-                <Building2 size={15} color="#38bdf8" />
+                <Building2 size={14} color="#38bdf8" />
                 <span style={{ fontWeight: 600 }}>Manager</span>
                 <span style={{ fontSize: "9px", color: "#94a3b8" }}>Arvind (MCPE)</span>
               </button>
@@ -470,7 +484,7 @@ export default function Signup({
                 type="button"
                 onClick={() => handleQuickDemoSelect("worker")}
                 style={{
-                  padding: "8px 6px",
+                  padding: "6px 4px",
                   background: formData.role === "worker" && formData.email === DEMO_CREDENTIALS.worker.email ? "rgba(34, 197, 94, 0.2)" : "rgba(15, 23, 42, 0.8)",
                   border: formData.role === "worker" && formData.email === DEMO_CREDENTIALS.worker.email ? "1px solid #22c55e" : "1px solid #334155",
                   borderRadius: "6px",
@@ -480,10 +494,10 @@ export default function Signup({
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
-                  gap: "4px",
+                  gap: "2px",
                 }}
               >
-                <Truck size={15} color="#22c55e" />
+                <Truck size={14} color="#22c55e" />
                 <span style={{ fontWeight: 600 }}>Worker</span>
                 <span style={{ fontSize: "9px", color: "#94a3b8" }}>Priya · {DEMO_CREDENTIALS.worker.id}</span>
               </button>
@@ -492,7 +506,7 @@ export default function Signup({
                 type="button"
                 onClick={() => handleQuickDemoSelect("auditor")}
                 style={{
-                  padding: "8px 6px",
+                  padding: "6px 4px",
                   background: formData.role === "auditor" && formData.email === DEMO_CREDENTIALS.auditor.email ? "rgba(168, 85, 247, 0.2)" : "rgba(15, 23, 42, 0.8)",
                   border: formData.role === "auditor" && formData.email === DEMO_CREDENTIALS.auditor.email ? "1px solid #a855f7" : "1px solid #334155",
                   borderRadius: "6px",
@@ -502,10 +516,10 @@ export default function Signup({
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
-                  gap: "4px",
+                  gap: "2px",
                 }}
               >
-                <ShieldCheck size={15} color="#a855f7" />
+                <ShieldCheck size={14} color="#a855f7" />
                 <span style={{ fontWeight: 600 }}>Auditor</span>
                 <span style={{ fontSize: "9px", color: "#94a3b8" }}>Kabir (Pune Hub)</span>
               </button>
@@ -528,7 +542,7 @@ export default function Signup({
             >
               <option value="manager">Company Manager (Fleet & Operations)</option>
               <option value="auditor">Hospital / Facility Auditor (Quality & Intake)</option>
-              {isLogin && <option value="worker">Driver / Cold-Chain Worker</option>}
+              <option value="worker">Driver / Cold-Chain Worker</option>
             </select>
             {errors.role && <span className="auth-error">{errors.role}</span>}
           </div>
@@ -550,8 +564,8 @@ export default function Signup({
             </div>
           )}
 
-          {/* Login and auditor signup use an entered email; manager signup generates one below the company name. */}
-          {isLogin && emailField}
+          {/* Login and worker signup use an entered email; manager and auditor signup generate one from organization + city. */}
+          {(isLogin || formData.role === "worker") && emailField}
 
           {/* SIGN UP ONLY: Role Specific Details */}
           {!isLogin && formData.role === "manager" && (
@@ -573,10 +587,94 @@ export default function Signup({
               {emailField}
 
               <div className="auth-location-row">
+                <div className="auth-field">
+                  <label htmlFor="sourceName">Primary Dispatch Hub</label>
+                  <input
+                    type="text"
+                    id="sourceName"
+                    name="sourceName"
+                    value={formData.sourceName}
+                    onChange={handleChange}
+                    placeholder="e.g. Mumbai Cold Hub"
+                  />
+                </div>
+
+                <div className="auth-field">
+                  <label htmlFor="cargoCategory">Primary Cargo Type</label>
+                  <select
+                    id="cargoCategory"
+                    name="cargoCategory"
+                    value={formData.cargoCategory}
+                    onChange={handleChange}
+                  >
+                    <option value="Pharmaceuticals & Vaccines">Pharmaceuticals & Vaccines</option>
+                    <option value="Frozen Foods & Meat">Frozen Foods & Meat</option>
+                    <option value="Dairy & Ice Cream">Dairy & Ice Cream</option>
+                    <option value="Fresh Produce">Fresh Produce</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="auth-location-row">
                 {renderCityPicker("Headquarters / City")}
 
                 <div className="auth-field">
                   <label htmlFor="phone">Contact Phone</label>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    pattern="[0-9]{10}"
+                    maxLength={10}
+                    id="phone"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    placeholder="10-digit phone number"
+                    className={errors.phone ? "auth-input-error" : ""}
+                  />
+                  {errors.phone && <span className="auth-error">{errors.phone}</span>}
+                </div>
+              </div>
+            </>
+          )}
+
+          {!isLogin && formData.role === "worker" && (
+            <>
+              <div className="auth-location-row">
+                <div className="auth-field">
+                  <label htmlFor="companyId">Fleet / Company ID</label>
+                  <input
+                    type="text"
+                    id="companyId"
+                    name="companyId"
+                    value={formData.companyId}
+                    onChange={handleChange}
+                    placeholder="e.g. MCPE-001"
+                    className={errors.companyId ? "auth-input-error" : ""}
+                  />
+                  {errors.companyId && <span className="auth-error">{errors.companyId}</span>}
+                </div>
+
+                <div className="auth-field">
+                  <label htmlFor="vehicleId">Assigned Vehicle ID</label>
+                  <input
+                    type="text"
+                    id="vehicleId"
+                    name="vehicleId"
+                    value={formData.vehicleId}
+                    onChange={handleChange}
+                    placeholder="e.g. TRK-01"
+                    className={errors.vehicleId ? "auth-input-error" : ""}
+                  />
+                  {errors.vehicleId && <span className="auth-error">{errors.vehicleId}</span>}
+                </div>
+              </div>
+
+              <div className="auth-location-row">
+                {renderCityPicker("Base Hub / City")}
+
+                <div className="auth-field">
+                  <label htmlFor="phone">Driver Phone</label>
                   <input
                     type="tel"
                     inputMode="numeric"
@@ -722,7 +820,7 @@ export default function Signup({
                 ? "Connecting…"
                 : isLogin
                 ? `Enter ${formData.role === "manager" ? "Manager" : formData.role === "auditor" ? "Auditor" : "Worker"} Portal`
-                : `Register as ${formData.role === "manager" ? "Manager" : "Auditor"}`}
+                : `Register as ${formData.role === "manager" ? "Manager" : formData.role === "auditor" ? "Auditor" : "Worker"}`}
             </span>
             <ArrowRight size={17} />
           </button>
@@ -737,7 +835,7 @@ export default function Signup({
             className="auth-switch-btn"
             onClick={() => switchMode(!isLogin)}
           >
-            {isLogin ? "Sign Up as Manager / Auditor" : "Sign In to Portal"}
+            {isLogin ? "Create New Portal Account" : "Sign In to Portal"}
           </button>
         </div>
       </div>

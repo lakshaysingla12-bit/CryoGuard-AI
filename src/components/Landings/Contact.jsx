@@ -23,21 +23,21 @@ export default function Contact() {
           </a>
 
           <a
-            href="https://linkedin.com/in/YOUR_LINKEDIN"
+            href="https://github.com/lakshaysingla12-bit/CryoGuard-AI"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lp-contact-link"
+          >
+            GitHub
+          </a>
+
+          <a
+            href="https://www.linkedin.com/in/lakshay-singla-2942b/"
             target="_blank"
             rel="noopener noreferrer"
             className="lp-contact-link"
           >
             LinkedIn
-          </a>
-
-          <a
-            href="https://wa.me/YOUR_WHATSAPP_NUMBER"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="lp-contact-link"
-          >
-            WhatsApp
           </a>
 
           <a

@@ -6071,16 +6071,68 @@ BUTTON SHIMMER
   position: relative;
   width: 100%;
   max-width: 440px;
-  max-height: 90vh;
+  max-height: 95vh;
   overflow-y: auto;
-  background: rgba(10, 25, 43, 0.9);
+  overflow-x: hidden;
+  background: rgba(10, 25, 43, 0.94);
   border: 1px solid rgba(56, 189, 248, 0.25);
-  border-radius: 20px;
-  padding: 30px;
+  border-radius: 18px;
+  padding: 16px 22px;
   box-shadow:
     0 25px 60px rgba(0, 0, 0, 0.7),
     0 0 30px rgba(56, 189, 248, 0.12);
   animation: authCardScale 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.auth-overlay .auth-logo {
+  margin-bottom: 4px;
+}
+
+.auth-overlay .auth-mode-tabs {
+  margin: 6px 0 8px;
+}
+
+.auth-overlay .auth-heading {
+  margin-bottom: 8px;
+}
+
+.auth-overlay .auth-heading h1 {
+  font-size: 19px;
+  margin: 2px 0;
+}
+
+.auth-overlay .auth-heading p {
+  font-size: 12px;
+  margin: 0;
+}
+
+.auth-overlay .auth-form {
+  gap: 6px;
+}
+
+.auth-overlay .auth-field label {
+  font-size: 11.5px;
+  margin-bottom: 2px;
+}
+
+.auth-overlay .auth-field input,
+.auth-overlay .auth-field select {
+  padding: 8px 11px;
+  font-size: 12.5px;
+}
+
+.auth-overlay .auth-options {
+  margin: 2px 0;
+}
+
+.auth-overlay .auth-submit {
+  padding: 10px 14px;
+  margin-top: 2px;
+}
+
+.auth-overlay .auth-switch {
+  margin-top: 8px;
+  font-size: 12px;
 }
 
 /* Close Icon Button */
