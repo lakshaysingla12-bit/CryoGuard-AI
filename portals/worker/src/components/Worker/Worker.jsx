@@ -7,10 +7,12 @@ import Messages from "./Messages";
 import WorkerHeader from "./WorkerHeader";
 import { useNavigate } from "react-router-dom";
 import { useWorker } from "../../context/WorkerContext";
+import { useSettings } from "../../context/SettingsContext";
 import AiPredictionCard from "../../../../../src/components/AiPredictionCard";
 
 function Worker() {
   const [activeSection, setActiveSection] = useState("dashboard");
+  const { settings } = useSettings();
   const {
     pendingTasks,
     completedTasks,
@@ -28,7 +30,7 @@ function Worker() {
 
       <WorkerHeader />
 
-      <main className="worker-main">
+      <div className="worker-main">
 
         
         {/* Welcome + Worker Score */}
@@ -178,6 +180,7 @@ function Worker() {
             telemetry={vehicleTelemetry}
             tempMax={vehicleTempMax}
             batchId={worker?.assignedShipmentId || assignedVehicleId}
+            theme={settings?.darkMode === false ? "light" : "dark"}
           />
         </section>
 
@@ -194,7 +197,7 @@ function Worker() {
 
         </section>
 
-      </main>
+      </div>
 
     </div>
   );

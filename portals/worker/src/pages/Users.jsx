@@ -146,9 +146,9 @@ function ShipmentHistory() {
             onChange={(event) => setDispositionFilter(event.target.value)}
             aria-label="Filter by receiving disposition"
             style={{
-              background: "#0b1329",
-              color: "#e2e8f0",
-              border: "1px solid rgba(56, 189, 248, 0.28)",
+              background: "var(--w-panel-soft)",
+              color: "var(--w-text)",
+              border: "1px solid var(--w-border)",
               borderRadius: "8px",
               padding: "8px 12px",
             }}
