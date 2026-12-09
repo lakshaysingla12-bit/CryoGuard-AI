@@ -14,15 +14,10 @@ export default function IntakeLedger({
 
   const [localSearch, setLocalSearch] = useState("");
 
-  // MUST show ONLY today's cargos not the past ones
-  const todaysCargos = consignments.filter((c) => c.isToday !== false);
-
-  const filtered = todaysCargos.filter((c) => {
+  const filtered = consignments.filter((c) => {
+    const fields = [c.id, c.grnId, c.drugName, c.vehicleId, c.carrierDriver, c.companyName, c.status];
     const matchSearch =
-      c.id.toLowerCase().includes(localSearch.toLowerCase()) ||
-      c.drugName.toLowerCase().includes(localSearch.toLowerCase()) ||
-      c.vehicleId.toLowerCase().includes(localSearch.toLowerCase()) ||
-      c.carrierDriver.toLowerCase().includes(localSearch.toLowerCase());
+      fields.some((value) => String(value || "").toLowerCase().includes(localSearch.toLowerCase()));
 
     if (filterType === "ADMITTED") return matchSearch && c.receiverDisposition === "ADMITTED";
     if (filterType === "QUARANTINED") return matchSearch && c.receiverDisposition === "QUARANTINED";
@@ -39,7 +34,7 @@ export default function IntakeLedger({
             <h2>Master Intake Ledger</h2>
             <span className="today-badge" style={{ whiteSpace: "nowrap", flexShrink: 0 }}>
               <Calendar size={11} />
-              Today's Cargos Only
+              {consignments.length} shipment records
             </span>
           </div>
 
@@ -47,7 +42,7 @@ export default function IntakeLedger({
             <Search size={14} className="text-muted" />
             <input
               type="text"
-              placeholder="Search today's cargos..."
+              placeholder="Search GRN, shipment, supplier, vehicle..."
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
             />
@@ -58,27 +53,29 @@ export default function IntakeLedger({
           <table className="ledger-table">
             <thead>
               <tr>
-                <th>Batch / Lot</th>
+                <th>GRN / Shipment</th>
                 <th>Vehicle</th>
-                <th>Cargo Product</th>
-                <th>Live Temp</th>
+                <th>Arrival</th>
+                <th>Cargo / Supplier</th>
+                <th>Arrival Temp</th>
                 <th>Excursions</th>
-                <th>Disposition</th>
+                <th>Inspection Status</th>
+                <th>Assigned Auditor</th>
+                <th>Final Decision</th>
                 <th>Action</th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="empty-table-cell">
-                    No matching cargos received today.
+                  <td colSpan={10} className="empty-table-cell">
+                    No shipment records match this search.
                   </td>
                 </tr>
               ) : (
                 filtered.map((c) => {
                   const isInSpec =
-                    c.currentTemp >= c.targetTempBand.min &&
-                    c.currentTemp <= c.targetTempBand.max;
+                    Number.isFinite(c.currentTemp) && c.currentTemp >= c.targetTempBand.min && c.currentTemp <= c.targetTempBand.max;
                   const isActive = activeId === c.id;
                   const prediction = predictThermalBreach(
                     c.timeSeriesData,
@@ -92,20 +89,23 @@ export default function IntakeLedger({
                       onClick={() => onSelect(c.id)}
                     >
                       <td>
-                        <span className="batch-id mono">{c.id}</span>
+                        <span className="batch-id mono">{c.grnId || `GRN-${c.id}`}</span>
+                        <small className="ledger-subline mono">{c.id}</small>
                       </td>
                       <td>
                         <div className="vehicle-cell">
                           <div className="vid mono">{c.vehicleId}</div>
-                          <div className="origin">{c.origin}</div>
+                          <div className="origin">{c.carrierDriver}</div>
                         </div>
                       </td>
+                      <td><span className="mono">{c.date || "Date unavailable"}</span><small className="ledger-subline">{c.dockArrivalTime || c.tripStartTime || "Time unavailable"}</small></td>
                       <td>
                         <div className="drug-cell">
                           <div className="name">{c.drugName}</div>
                           <div className="band mono">
                             Target: {c.targetTempBand.min}° to {c.targetTempBand.max}{c.targetTempBand.unit || "°C"}
                           </div>
+                          <div className="origin">{c.companyName || c.origin}</div>
                         </div>
                       </td>
                       <td>
@@ -114,13 +114,12 @@ export default function IntakeLedger({
                             isInSpec ? "temp-value--safe" : "temp-value--breach"
                           }`}
                         >
-                          {c.currentTemp > 0 ? "+" : ""}
-                          {c.currentTemp}°C
+                          {Number.isFinite(c.currentTemp) ? `${c.currentTemp > 0 ? "+" : ""}${c.currentTemp}°C` : "No reading"}
                         </span>
                       </td>
                       <td>
                         <div style={{ display: "flex", flexDirection: "column", gap: "4px", alignItems: "flex-start" }}>
-                          {c.transitExcursionCount === 0 ? (
+                          {!c.transitExcursionCount ? (
                             <span className="badge badge--safe">Safe</span>
                           ) : (
                             <span className="badge badge--breach">
@@ -154,13 +153,11 @@ export default function IntakeLedger({
                         <span
                           className={`badge badge--${c.receiverDisposition.toLowerCase()}`}
                         >
-                          {c.receiverDisposition === "ADMITTED"
-                            ? "✓ Admitted"
-                            : c.receiverDisposition === "QUARANTINED"
-                            ? "✕ Quarantined"
-                            : "Pending"}
+                          {c.status || (c.isDocked ? "Under Inspection" : c.gateArrived ? "Arrived at Facility" : "In Transit")}
                         </span>
                       </td>
+                      <td>{c.auditor || "Unassigned"}</td>
+                      <td><span className={`badge badge--${c.receiverDisposition.toLowerCase()}`}>{c.receiverDisposition === "PENDING" ? "Pending Decision" : c.receiverDisposition}</span></td>
                       <td>
                         <button
                           className="btn-inspect"

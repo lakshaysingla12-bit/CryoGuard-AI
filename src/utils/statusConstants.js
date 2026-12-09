@@ -186,6 +186,7 @@ export function normalizeConsignmentFromDb(
 
   return {
     id: shipment.id,
+    grnId: shipment.grnId || shipment.grn || `GRN-${shipment.id}`,
     vehicleId: shipment.vehicleId || "—",
     workerId: shipment.workerId || vehicle?.driverId || "",
     drugName: shipment.cargo || shipment.category || "Cold-Chain Cargo",
@@ -244,6 +245,8 @@ export function normalizeConsignmentFromDb(
     carrierDriver: shipment.workerName || driver?.name || vehicle?.driver || "Assigned Driver",
     carrierPhone: driver?.phone || vehicle?.driverPhone || "+91 98765 10000",
     receiverDisposition,
+    inspectionObservations: shipment.inspectionObservations || report?.inspectionObservations || "",
+    shipmentHistory: shipment.shipmentHistory || report?.shipmentHistory || "",
     storageLocation: shipment.storageLocation || "",
     quarantineReason: shipment.quarantineReason || shipment.rejectionReason || "",
     capaCode: shipment.capaCode || "",

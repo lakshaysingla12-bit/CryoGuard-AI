@@ -722,7 +722,7 @@ export default function App() {
                     </div>
                     <div className="content-grid__ledger">
                       <IntakeLedger
-                        consignments={activeLiveConsignments}
+                        consignments={consignments}
                         activeId={activeDashboardConsignment?.id}
                         onSelect={handleSelect}
                         filterType={kpiFilter}

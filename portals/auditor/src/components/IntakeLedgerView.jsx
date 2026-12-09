@@ -25,11 +25,11 @@ export default function IntakeLedgerView({
   const reduxConsignments = useSelector((state) => state.consignments?.items);
   const consignments = propConsignments || reduxConsignments || [];
 
-  const todayISO = "2026-10-21";
-  const yesterdayISO = "2026-10-20";
+  const todayISO = new Date().toISOString().slice(0, 10);
+  const yesterdayISO = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
 
   // Date Filter State: "today" (default) | "yesterday" | "specific" | "all"
-  const [dateMode, setDateMode] = useState("today");
+  const [dateMode, setDateMode] = useState("all");
   const [startDate, setStartDate] = useState(todayISO);
   const [endDate, setEndDate] = useState(todayISO);
 
@@ -38,14 +38,9 @@ export default function IntakeLedgerView({
   const [sortField, setSortField] = useState("date");
   const [sortOrder, setSortOrder] = useState("desc");
 
-  // 1. FILTER ONLY COMPLETED / DOCKED TRIPS
+  // Include all facility assignments so intake, in-transit and completed records are visible.
   const completedTrips = useMemo(() => {
-    return consignments.filter(
-      (c) =>
-        c.isDocked ||
-        c.tripStatus === "COMPLETED" ||
-        (c.eta && (c.eta.startsWith("Docked") || c.eta.startsWith("Completed")))
-    );
+    return consignments;
   }, [consignments]);
 
   // 2. APPLY DATE / RANGE FILTER
@@ -84,8 +79,10 @@ export default function IntakeLedgerView({
           c.vehicleId.toLowerCase().includes(search.toLowerCase()) ||
           c.carrierDriver.toLowerCase().includes(search.toLowerCase());
 
-        const matchStatus =
-          statusFilter === "ALL" || c.receiverDisposition === statusFilter;
+        const matchStatus = statusFilter === "ALL" ||
+          (statusFilter === "REJECTED_QUARANTINED"
+            ? ["REJECTED", "QUARANTINED"].includes(c.receiverDisposition)
+            : c.receiverDisposition === statusFilter);
 
         return matchSearch && matchStatus;
       })
@@ -107,8 +104,8 @@ export default function IntakeLedgerView({
 
   // Date Range Label
   const dateRangeLabel = useMemo(() => {
-    if (dateMode === "today") return "Today (Oct 21, 2026)";
-    if (dateMode === "yesterday") return "Yesterday (Oct 20, 2026)";
+    if (dateMode === "today") return `Today (${todayISO})`;
+    if (dateMode === "yesterday") return `Yesterday (${yesterdayISO})`;
     if (dateMode === "specific") {
       const from = startDate && endDate && startDate > endDate ? endDate : startDate;
       const to = startDate && endDate && startDate > endDate ? startDate : endDate;
@@ -127,7 +124,7 @@ export default function IntakeLedgerView({
       onToast({
         type: "success",
         title: "Master Ledger Report Generated",
-        message: `Official GxP report downloaded for ${displayTrips.length} completed trips.`,
+        message: `Official GxP report downloaded for ${displayTrips.length} shipment records.`,
       });
     }
   };
@@ -135,18 +132,19 @@ export default function IntakeLedgerView({
   // Master Ledger CSV Export
   const handleExportCSV = () => {
     const rows = [
-      ["Batch ID", "Trip Date", "Vehicle", "Drug Product", "Category", "Dock Location", "Arrival Temp (°C)", "Excursion Count", "Disposition", "Carrier Driver"],
+      ["GRN", "Shipment ID", "Trip Date", "Vehicle", "Drug Product", "Supplier", "Arrival Temp (°C)", "Excursion Count", "Inspection Status", "Final Decision", "Assigned Auditor"],
       ...displayTrips.map((c) => [
+        c.grnId || `GRN-${c.id}`,
         c.id,
         c.date || "Today",
         c.vehicleId,
         c.drugName,
-        c.category,
-        c.dockLocation || "Terminal",
+        c.companyName,
         c.currentTemp,
         c.transitExcursionCount,
+        c.status || (c.isDocked ? "Docked" : c.gateArrived ? "Arrived at Facility" : "In Transit"),
         c.receiverDisposition,
-        c.carrierDriver,
+        c.auditor,
       ]),
     ];
     exportToCSV(`GxP_Ledger_Entries_${Date.now()}.csv`, rows);
@@ -188,7 +186,7 @@ export default function IntakeLedgerView({
         <div className="header-left">
           <h2>Master GxP Intake Ledger</h2>
           <p>
-            Official Hospital Receiving Ledger for Completed &amp; Docked Cargo Transports
+            Facility receiving ledger for all assigned shipments and inspection outcomes
           </p>
         </div>
 
@@ -362,13 +360,13 @@ export default function IntakeLedgerView({
             <option value="ALL">All Disposition States</option>
             <option value="PENDING">Pending Acceptance / Rejection</option>
             <option value="ADMITTED">Accepted &amp; Admitted</option>
-            <option value="QUARANTINED">Rejected &amp; Quarantined</option>
+            <option value="REJECTED_QUARANTINED">Rejected &amp; Quarantined</option>
           </select>
         </div>
 
         <div className="active-scope-badge">
           <Clock size={13} className="text-cyan" />
-          <span>Active Scope: <strong>{dateRangeLabel}</strong> ({displayTrips.length} completed trips)</span>
+          <span>Active Scope: <strong>{dateRangeLabel}</strong> ({displayTrips.length} shipment records)</span>
         </div>
       </div>
 
@@ -379,13 +377,13 @@ export default function IntakeLedgerView({
             <tr>
               <th onClick={() => handleSort("id")} className="sortable">
                 <div className="th-content">
-                  <span>Batch ID</span>
+                  <span>GRN / Shipment</span>
                   <ArrowUpDown size={12} />
                 </div>
               </th>
-              <th>Date</th>
+              <th>Arrival Date / Time</th>
               <th>Vehicle &amp; Dock</th>
-              <th>Pharmaceutical Product</th>
+              <th>Cargo / Supplier</th>
               <th onClick={() => handleSort("temp")} className="sortable">
                 <div className="th-content">
                   <span>Arrival Temp</span>
@@ -398,7 +396,8 @@ export default function IntakeLedgerView({
                   <ArrowUpDown size={12} />
                 </div>
               </th>
-              <th>Intake Disposition (Accept / Reject)</th>
+              <th>Inspection / Final Decision</th>
+              <th>Assigned Auditor</th>
               <th>Carrier Driver</th>
               <th style={{ textAlign: "right" }}>Whole Trip Actions</th>
             </tr>
@@ -406,15 +405,15 @@ export default function IntakeLedgerView({
           <tbody>
             {displayTrips.length === 0 ? (
               <tr>
-                <td colSpan={9} className="empty-table-cell">
+                <td colSpan={10} className="empty-table-cell">
                   <div className="empty-ledger-state">
-                    <p>No completed cargos found for <strong>{dateRangeLabel}</strong>.</p>
+                    <p>No shipment records found for <strong>{dateRangeLabel}</strong>.</p>
                     <div className="empty-actions">
                       <button
                         className="btn-secondary btn-sm"
                         onClick={() => setDateMode("today")}
                       >
-                        Switch to Today's Completed Cargos
+                        Switch to Today's Shipments
                       </button>
                       <button
                         className="btn-primary btn-sm btn-primary--cyan"
@@ -442,10 +441,12 @@ export default function IntakeLedgerView({
                     onClick={() => onSelect(c.id)}
                   >
                     <td>
-                      <span className="batch-id mono">{c.id}</span>
+                      <span className="batch-id mono">{c.grnId || `GRN-${c.id}`}</span>
+                      <small className="ledger-subline mono">{c.id}</small>
                     </td>
                     <td>
-                      <span className="text-secondary mono">{c.date || (c.isToday ? todayISO : yesterdayISO)}</span>
+                      <span className="text-secondary mono">{c.date || "Date unavailable"}</span>
+                      <small className="ledger-subline">{c.dockArrivalTime || c.tripStartTime || "Time unavailable"}</small>
                     </td>
                     <td>
                       <div className="vehicle-cell">
@@ -459,6 +460,7 @@ export default function IntakeLedgerView({
                         <div className="band mono">
                           Spec: {c.targetTempBand.min}° to {c.targetTempBand.max}°{c.targetTempBand.unit}
                         </div>
+                        <div className="origin">{c.companyName || c.origin}</div>
                       </div>
                     </td>
                     <td>
@@ -482,15 +484,15 @@ export default function IntakeLedgerView({
                     </td>
 
                     <td>
-                      {isLocked ? (
+                          {isLocked ? (
                         <span
                           className={`badge ${
                             isAdmitted ? "badge--admitted" : "badge--quarantined"
                           }`}
                         >
-                          {isAdmitted ? "✓ Accepted & Admitted" : "✕ Rejected & Quarantined"}
+                          {isAdmitted ? "✓ Admitted" : `✕ ${c.receiverDisposition}`}
                         </span>
-                      ) : (
+                      ) : c.isDocked ? (
                         <div className="intake-inline-actions" onClick={(e) => e.stopPropagation()}>
                           <button
                             className="btn-mark-accept"
@@ -509,8 +511,13 @@ export default function IntakeLedgerView({
                             <span>Reject</span>
                           </button>
                         </div>
+                      ) : (
+                        <span className="decision-gate-note">Decision available after docking</span>
                       )}
+                      {!isLocked && <small className="ledger-subline">{c.status || (c.isDocked ? "Under Inspection" : c.gateArrived ? "Arrived at Facility" : "In Transit")}</small>}
                     </td>
+
+                    <td>{c.auditor || "Unassigned"}</td>
 
                     <td>
                       <span className="text-secondary">{c.carrierDriver}</span>
