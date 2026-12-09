@@ -118,13 +118,13 @@ function App() {
   if (String(session?.role || "").toLowerCase() !== "worker") {
     session = {
       role: "worker",
-      accountId: "wrk-mcpe-001-01",
+      accountId: "DR-MCPE-001-01",
       user: {
-        id: "wrk-mcpe-001-01",
+        id: "DR-MCPE-001-01",
         name: "Priya Singh",
         email: "worker@example.com",
         phone: "+91 98765 10000",
-        role: "worker",
+        role: "Driver",
         companyId: "MCPE-001",
         companyName: "Mumbai Coastal Protein Exports",
         companyManagerId: "cmgr-001",
@@ -137,19 +137,19 @@ function App() {
     };
     try {
       localStorage.setItem("cryoguard_demo_session", JSON.stringify(session));
-      localStorage.setItem("cryoguard_token", "demo-token:wrk-mcpe-001-01:company:MCPE-001");
+      localStorage.setItem("cryoguard_token", "demo-token:DR-MCPE-001-01:company:MCPE-001");
     } catch {
       // ignore
     }
-  } else if (session.user?.id === "wrk-001") {
+  } else if (["DR-129", "DR-001", "wrk-mcpe-001-01"].includes(session.user?.id)) {
     session = {
       ...session,
-      accountId: "wrk-mcpe-001-01",
-      user: { ...session.user, id: "wrk-mcpe-001-01" },
+      accountId: "DR-MCPE-001-01",
+      user: { ...session.user, id: "DR-MCPE-001-01", accountId: "DR-MCPE-001-01", role: "Driver" },
     };
     try {
       localStorage.setItem("cryoguard_demo_session", JSON.stringify(session));
-      localStorage.setItem("cryoguard_token", `demo-token:${session.user.id}:company:${session.user.companyId || "MCPE-001"}`);
+      localStorage.setItem("cryoguard_token", `demo-token:DR-MCPE-001-01:company:${session.user.companyId || "MCPE-001"}`);
     } catch {
       // Keep this tab working even when storage is unavailable.
     }

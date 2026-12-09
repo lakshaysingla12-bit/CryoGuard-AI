@@ -94,7 +94,7 @@ const handleSave = () => {
                   My Profile
                 </h2>
 
-                <p>View and update your worker details.</p>
+                <p>View and update your driver details.</p>
               </div>
 
               <button

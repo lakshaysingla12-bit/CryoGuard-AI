@@ -34,31 +34,31 @@ function Worker() {
       <div className="worker-main">
 
         
-        {/* Welcome + Worker Score */}
+        {/* Welcome + Driver Score */}
 <section className="welcome-section">
 
   {/* Welcome Banner */}
   <div className="welcome-card">
 
     <div className="welcome-content">
-      <h1>Welcome back, {worker.name?.split(" ")[0] || "Worker"}! 👋</h1>
+      <h1>Welcome back, {worker.name?.split(" ")[0] || "Driver"}! 👋</h1>
       <p>Stay safe and keep the cold chain unbroken.</p>
     </div>
 
     <div className="welcome-image">
       <img
         src="/ChatGPT Image Sep 7, 2026, 05_43_28 PM.png"
-        alt="Cold chain worker"
+        alt="Cold chain driver"
       />
     </div>
 
   </div>
 
 
-  {/* Worker Score */}
+  {/* Driver Score */}
   <div className="score-card">
 
-    <h3>Worker Score</h3>
+    <h3>Driver Score</h3>
 
     <div className="score-circle">
       <div className="score">92%</div>

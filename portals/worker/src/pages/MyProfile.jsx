@@ -116,7 +116,7 @@ export default function MyProfile() {
 
           <label>
             <span>Role</span>
-            <input value="Worker / In-Cab Driver" readOnly />
+            <input value="Driver" readOnly />
           </label>
 
           <label>

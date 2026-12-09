@@ -28,7 +28,7 @@ function Settings() {
       <div className="settings-header">
         <div>
           <h1>Settings</h1>
-          <p>Manage your Worker Dashboard preferences.</p>
+          <p>Manage your Driver Dashboard preferences.</p>
         </div>
 
         <div className="settings-header-actions">

@@ -20,11 +20,11 @@ export function WorkerProvider({ children }) {
       // Keep local preview profile when storage is unavailable
     }
     return {
-      id: "wrk-mcpe-001-01",
+      id: "DR-MCPE-001-01",
       name: "Priya Singh",
       email: "worker@example.com",
       phone: "+91 98765 10000",
-      role: "worker",
+      role: "Driver",
       companyId: "MCPE-001",
       companyName: "Mumbai Coastal Protein Exports",
       companyManagerId: "cmgr-001",

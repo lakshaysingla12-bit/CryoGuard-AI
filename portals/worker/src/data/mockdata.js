@@ -107,11 +107,13 @@ export const SYSTEM_USERS = [
     status: "Active",
   },
   {
-    id: "USR-02",
-    name: "Aman Sharma",
-    email: "worker@example.com",
-    role: "Worker",
+    id: "DR-MCPE-001-01",
+    name: "Priya Singh",
+    email: "mcpe@gmail.com",
+    role: "Driver",
     status: "Active",
+    companyId: "MCPE-001",
+    accountId: "DR-MCPE-001-01",
   },
   {
     id: "USR-03",
