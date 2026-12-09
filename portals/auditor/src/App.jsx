@@ -29,6 +29,7 @@ import ProfileView from "./components/ProfileView";
 import SettingsView from "./components/SettingsView";
 import CryoChatBot from "../../../src/components/CryoChatBot";
 import { predictThermalBreach } from "../../../src/utils/aiPredictor";
+import { clearDemoSession } from "../../../src/api/demoAuth.js";
 import {
   isShipmentActiveForReceiving,
   normalizeConsignmentFromDb,
@@ -590,6 +591,46 @@ export default function App() {
     }
   };
 
+  const handleUpdateProfile = async (updatedProfile) => {
+    const accountId = authSession?.user?.id;
+    if (!accountId) throw new Error("Your auditor session has expired. Sign in again to update your profile.");
+    const [users, managers] = await Promise.all([
+      fetchCollection("users"),
+      fetchCollection("companyManagers"),
+    ]);
+    const existing = (Array.isArray(users) ? users : []).find((user) => String(user.id) === String(accountId));
+    if (!existing) throw new Error("The auditor account record could not be found.");
+    const duplicate = [...(Array.isArray(users) ? users : []), ...(Array.isArray(managers) ? managers : [])].some((user) =>
+      String(user.id) !== String(accountId) && String(user.email || "").toLowerCase() === updatedProfile.email.toLowerCase()
+    );
+    if (duplicate) throw new Error("That email address is already used by another account.");
+    const changes = {
+      name: updatedProfile.name,
+      email: updatedProfile.email,
+      phone: updatedProfile.contactNo,
+      designation: updatedProfile.designation,
+      department: updatedProfile.department,
+      avatarDataUrl: updatedProfile.avatarDataUrl || "",
+    };
+    await patchResource("users", accountId, changes, "users");
+    const nextUser = { ...authSession.user, ...changes };
+    try {
+      const nextSession = { ...authSession, user: nextUser, accountId };
+      localStorage.setItem("cryoguard_demo_session", JSON.stringify(nextSession));
+      localStorage.setItem("cryoguard_token", `demo-token:${accountId}:facility:${nextUser.facilityId || facilityId}`);
+      const registered = JSON.parse(localStorage.getItem("cryoguard_registered_accounts") || "[]");
+      localStorage.setItem("cryoguard_registered_accounts", JSON.stringify(registered.map((user) => String(user.id) === String(accountId) ? { ...user, ...nextUser } : user)));
+    } catch { /* the user record remains persisted in the shared API */ }
+    dispatch(updateProfile({ ...updatedProfile, userId: accountId }));
+  };
+
+  const handleLogout = () => {
+    try {
+      clearDemoSession();
+    } catch { /* storage may be unavailable */ }
+    setIsSignedOut(true);
+  };
+
   // Dashboard Live Telemetry shows ONLY active/pending receiving assignments (A1)
   const activeLiveConsignments = useMemo(
     () => consignments.filter((c) => isShipmentActiveForReceiving(c)),
@@ -833,7 +874,7 @@ export default function App() {
               element={
                 <ProfileView
                   profile={profile}
-                  onUpdateProfile={(p) => dispatch(updateProfile(p))}
+                  onUpdateProfile={handleUpdateProfile}
                   onToast={addToast}
                   onAddAuditLog={logAudit}
                 />

@@ -116,12 +116,12 @@ try {
 
 const defaultProfile = {
   name: portalUser?.name || "Kabir Anand",
-  designation: portalUser ? `${portalUser.facilityType || "Facility"} Quality Auditor` : "Lead Quality Assurance Auditor",
+  designation: portalUser?.designation || (portalUser ? `${portalUser.facilityType || "Facility"} Quality Auditor` : "Lead Quality Assurance Auditor"),
   username: portalUser?.email?.split("@")[0] || "kabir_anand",
   userId: portalUser?.id || portalUser?.facilityId || "aud-001",
   facilityId: portalUser?.facilityId || "FAC-PUN-001",
   firmName: portalUser?.facilityName || "Pune Frozen Foods Distribution Hub",
-  department: "Quality Assurance & Inward Cold-Chain Verification",
+  department: portalUser?.department || "Quality Assurance & Inward Cold-Chain Verification",
   hospitalAddress:
     [portalUser?.location, portalUser?.facilityName].filter(Boolean).join(" · ") ||
     "Plot 42, Hinjawadi Phase II, Pune, Maharashtra 411057",
@@ -130,6 +130,7 @@ const defaultProfile = {
   email: portalUser?.email || "auditor@cryoguard.demo",
   licenseNo: portalUser?.facilityId ? `LIC-${portalUser.facilityId}` : "LIC-MH-PUN-001 (FSSAI/GxP Certified)",
   terminalId: portalUser?.facilityId ? `${portalUser.facilityId}-TERM-01` : "FAC-PUN-001-TERM-01",
+  avatarDataUrl: portalUser?.avatarDataUrl || "",
 };
 
 // ── Profile Slice ──

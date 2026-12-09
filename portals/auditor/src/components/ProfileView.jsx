@@ -1,136 +1,89 @@
-import React, { useState, useEffect } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { Save, Building2, ShieldCheck } from "lucide-react";
-import { updateProfile } from "../store";
+import React, { useEffect, useState } from "react";
+import { Building2, Camera, Pencil, Save, ShieldCheck, X } from "lucide-react";
 
-export default function ProfileView({ profile: propProfile, onUpdateProfile, onToast, onAddAuditLog }) {
-  const dispatch = useDispatch();
-  const reduxProfile = useSelector((state) => state.profile);
-  const profile = propProfile || reduxProfile || {};
-
-  const [firmName, setFirmName] = useState(profile.firmName || "Metro General Hospital");
-  const [email, setEmail] = useState(profile.email || "");
-  const [contactNo, setContactNo] = useState(profile.contactNo || "");
+export default function ProfileView({ profile = {}, onUpdateProfile, onToast, onAddAuditLog }) {
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [form, setForm] = useState({});
 
   useEffect(() => {
-    if (profile.firmName) setFirmName(profile.firmName);
-    if (profile.email) setEmail(profile.email);
-    if (profile.contactNo) setContactNo(profile.contactNo);
-  }, [profile.firmName, profile.email, profile.contactNo]);
+    setForm({
+      name: profile.name || "",
+      email: profile.email || "",
+      contactNo: profile.contactNo || "",
+      designation: profile.designation || "",
+      department: profile.department || "",
+      avatarDataUrl: profile.avatarDataUrl || "",
+    });
+  }, [profile]);
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const updated = { ...profile, firmName, email, contactNo };
-    dispatch(updateProfile(updated));
-    if (onUpdateProfile) onUpdateProfile(updated);
+  const update = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
 
-    if (onAddAuditLog) {
-      onAddAuditLog(
-        "OFFICER_PROFILE_UPDATED",
-        profile.userId,
-        `Hospital & Officer profile updated for ${profile.name} (Hospital/Firm: ${firmName}, Phone: ${contactNo}, Email: ${email}).`
-      );
-    }
-    if (onToast) {
-      onToast({
-        type: "success",
-        title: "Profile updated",
-        message: "Hospital and contact details have been successfully saved.",
-      });
-    }
+  const handleImage = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { setError("Choose an image file."); return; }
+    if (file.size > 1024 * 1024) { setError("Profile images must be 1 MB or smaller."); return; }
+    const reader = new FileReader();
+    reader.onload = () => { setForm((current) => ({ ...current, avatarDataUrl: String(reader.result || "") })); setError(""); };
+    reader.onerror = () => setError("Could not read this image.");
+    reader.readAsDataURL(file);
   };
 
-  const initials = (profile.name || "AU")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0] || "")
-    .join("")
-    .toUpperCase();
+  const cancel = () => {
+    setForm({ name: profile.name || "", email: profile.email || "", contactNo: profile.contactNo || "", designation: profile.designation || "", department: profile.department || "", avatarDataUrl: profile.avatarDataUrl || "" });
+    setError("");
+    setEditing(false);
+  };
+
+  const save = async (event) => {
+    event.preventDefault();
+    const name = form.name.trim();
+    const email = form.email.trim().toLowerCase();
+    const phone = form.contactNo.trim();
+    if (name.length < 2) { setError("Enter a full name with at least 2 characters."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError("Enter a valid email address."); return; }
+    if (phone && !/^[+\d][\d\s().-]{6,19}$/.test(phone)) { setError("Enter a valid phone number."); return; }
+    setSaving(true);
+    setError("");
+    try {
+      const updated = { ...profile, ...form, name, email, contactNo: phone };
+      await onUpdateProfile?.(updated);
+      onAddAuditLog?.("OFFICER_PROFILE_UPDATED", profile.userId, "Auditor profile contact and professional details updated.");
+      onToast?.({ type: "success", title: "Profile updated", message: "Your changes have been saved to your account." });
+      setEditing(false);
+    } catch (err) {
+      setError(err?.message || "Could not save profile changes.");
+      onToast?.({ type: "error", title: "Profile not saved", message: err?.message || "Could not save profile changes." });
+    } finally { setSaving(false); }
+  };
+
+  const initials = (profile.name || "AU").trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
 
   return (
     <section className="account-page" aria-labelledby="profile-title">
-      <header className="account-page__heading">
-        <h1 id="profile-title">My Profile</h1>
-        <p>View and manage officer credentials, hospital facility details, and contact information</p>
-      </header>
-
+      <header className="account-page__heading"><h1 id="profile-title">My Profile</h1><p>Manage your auditor contact and professional details.</p></header>
       <div className="account-identity-card">
-        <div className="account-avatar">{initials}</div>
+        <div className="account-avatar" style={profile.avatarDataUrl ? { backgroundImage: `url(${profile.avatarDataUrl})`, backgroundSize: "cover", color: "transparent" } : undefined}>{initials}</div>
         <div className="account-identity-info">
-          <div className="account-identity-name-row">
-            <h2>{profile.name}</h2>
-            <span className="account-verified-tag">
-              <ShieldCheck size={13} />
-              GxP Authorized Officer
-            </span>
-          </div>
+          <div className="account-identity-name-row"><h2>{profile.name}</h2><span className="account-verified-tag"><ShieldCheck size={13} /> GxP Authorized Officer</span></div>
           <p className="account-role-text">{profile.designation}</p>
-          <div className="account-hospital-badge">
-            <Building2 size={16} className="text-cyan" />
-            <div className="account-hospital-badge__text">
-              <span className="account-hospital-badge__label">HOSPITAL / ORGANIZATION</span>
-              <span className="account-hospital-badge__name">{firmName || profile.firmName || "Metro General Hospital"}</span>
-            </div>
-          </div>
+          <div className="account-hospital-badge"><Building2 size={16} className="text-cyan" /><div className="account-hospital-badge__text"><span className="account-hospital-badge__label">HOSPITAL / ORGANIZATION</span><span className="account-hospital-badge__name">{profile.firmName || "Facility"}</span></div></div>
         </div>
+        {!editing && <button type="button" className="account-save-btn" onClick={() => setEditing(true)}><Pencil size={16} /> Edit Profile</button>}
       </div>
-
-      <form className="account-details-card" onSubmit={handleSubmit}>
+      <form className="account-details-card" onSubmit={save}>
         <h2>Profile details</h2>
         <div className="account-form-grid">
-          <label>
-            <span>Full name</span>
-            <input value={profile.name || ""} readOnly />
-          </label>
-          <label className="form-field-hospital">
-            <span className="field-label-with-icon">
-              <Building2 size={14} className="text-cyan" />
-              Hospital or firm name
-            </span>
-            <input
-              type="text"
-              value={firmName}
-              onChange={(event) => setFirmName(event.target.value)}
-              placeholder="e.g. Metro General Hospital"
-              className="input-hospital-name"
-            />
-          </label>
-          <label>
-            <span>Role / Designation</span>
-            <input value={profile.designation || ""} readOnly />
-          </label>
-          <label>
-            <span>Department</span>
-            <input value={profile.department || ""} readOnly />
-          </label>
-          <label className="account-form-grid__full">
-            <span>Location / Physical address</span>
-            <input value={profile.hospitalAddress || ""} readOnly />
-          </label>
-          <label>
-            <span>Phone</span>
-            <input
-              type="tel"
-              value={contactNo}
-              onChange={(event) => setContactNo(event.target.value)}
-              placeholder="+1 (212) 555-0194"
-            />
-          </label>
-          <label>
-            <span>Email address</span>
-            <input
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="e.rostova@metrogeneral.health"
-            />
-          </label>
+          {[
+            ["name", "Full name", "text"], ["email", "Email address", "email"], ["contactNo", "Phone number", "tel"], ["designation", "Designation", "text"], ["department", "Department", "text"],
+          ].map(([name, label, type]) => <label key={name}><span>{label}</span><input name={name} type={type} value={form[name] || ""} onChange={update} readOnly={!editing} required={name === "name" || name === "email"} /></label>)}
+          <label className="account-form-grid__full"><span>Facility</span><input value={profile.firmName || ""} readOnly /></label>
+          {editing && <label className="account-form-grid__full"><span><Camera size={14} /> Profile image (up to 1 MB)</span><input type="file" accept="image/*" onChange={handleImage} /><small>Image data is saved to your auditor account.</small></label>}
         </div>
-        <button type="submit" className="account-save-btn">
-          <Save size={16} />
-          Save profile
-        </button>
+        {error && <p role="alert" className="profile-form-error">{error}</p>}
+        {editing && <div className="account-edit-actions"><button type="button" className="btn-secondary" onClick={cancel} disabled={saving}><X size={15} /> Cancel</button><button type="submit" className="account-save-btn" disabled={saving}><Save size={16} /> {saving ? "Saving…" : "Save Changes"}</button></div>}
       </form>
     </section>
   );
