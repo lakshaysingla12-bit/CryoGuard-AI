@@ -164,7 +164,7 @@ export default function MyProfile() {
           </label>
 
           <label>
-            Email address
+            Company email address
             <input
               className="form-control"
               type="email"
@@ -195,15 +195,10 @@ export default function MyProfile() {
             />
           </label>
 
-          {form.companyId && <label>
-            Company ID
-            <input className="form-control" value={form.companyId} readOnly />
-          </label>}
-
-          {form.managerId && <label>
-            Manager ID
-            <input className="form-control" value={form.managerId} readOnly />
-          </label>}
+          <label>
+            Company ID / Login Account ID
+            <input className="form-control" value={form.companyId || form.accountId || user?.accountId || user?.id || "—"} readOnly />
+          </label>
 
           <label>
             Location
