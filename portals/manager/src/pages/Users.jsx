@@ -86,7 +86,7 @@ export default function Users() {
       if (name === "name" && currentUser.companyId && current.role === "Worker" && !editingId) {
         const suffix = currentUser.companyId.toLowerCase();
         const localName = value.toLowerCase().trim().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "");
-        return { ...current, name: value, email: localName ? `${localName}.${suffix}@cryoguard.demo` : "" };
+        return { ...current, name: value, email: localName ? `${localName}.${suffix}@example.com` : "" };
       }
       return { ...current, [name]: value };
     });
