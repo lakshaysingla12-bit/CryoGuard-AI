@@ -64,6 +64,113 @@ function writeRawStore(db) {
   }
 }
 
+function migrateStoredAccountData(db) {
+  let changed = false;
+  const companyEmailById = {
+    "MCPE-001": "mcpe@gmail.com", "PBD-002": "pbd@yahoo.com", "DFDC-003": "dfdc@outlook.com",
+    "CGHP-004": "cghp@gmail.com", "AFF-005": "aff@yahoo.com", "SVL-006": "svl@outlook.com",
+    "HDPU-007": "hdpu@gmail.com", "BFFP-008": "bffp@yahoo.com", "JFFS-009": "jffs@outlook.com",
+    "LPCC-010": "lpcc@gmail.com", "IDC-011": "idc@yahoo.com", "NFPC-012": "nfpc@outlook.com",
+    "CMP-MXGG01RR": "ff@gmail.com", "CMP-MXGGD8XW": "ffu@yahoo.com",
+  };
+  const facilityEmailById = {
+    "HSP-KUM-001": "kh@gmail.com", "HSP-AIM-002": "aiims@yahoo.com", "HSP-CITY-003": "citycare@outlook.com",
+    "FAC-PUN-001": "pffd@gmail.com", "FAC-HYD-002": "hvcc@yahoo.com", "FAC-NAG-003": "ndpc@outlook.com",
+    "FAC-AHM-004": "afpd@gmail.com", "FAC-LKO-005": "lffd@yahoo.com", "FAC-BLR-006": "bdcs@outlook.com",
+    "FAC-MUM-007": "mfpc@gmail.com", "FAC-SUR-008": "sffd@yahoo.com", "FAC-IDR-009": "ivcs@outlook.com",
+    "FAC-CHD-010": "cdcc@gmail.com", "FAC-JAI-011": "jfpd@yahoo.com",
+  };
+  const visit = (value) => {
+    if (Array.isArray(value)) {
+      for (let index = 0; index < value.length; index += 1) {
+        const item = value[index];
+        if (typeof item === "string" && item.includes("@cryoguard.demo")) {
+          value[index] = item.replaceAll("@cryoguard.demo", "@example.com");
+          changed = true;
+        } else {
+          visit(item);
+        }
+      }
+    } else if (value && typeof value === "object") {
+      for (const [key, item] of Object.entries(value)) {
+        if (typeof item === "string" && item.includes("@cryoguard.demo")) {
+          value[key] = item.replaceAll("@cryoguard.demo", "@example.com");
+          changed = true;
+        } else {
+          visit(item);
+        }
+      }
+    }
+  };
+  visit(db);
+
+  for (const collection of ["users", "companyManagers", "myProfile"]) {
+    for (const record of db[collection] || []) {
+      if (["Manager", "Company Manager"].includes(record.role) && record.companyId) {
+        if (record.managerId) {
+          delete record.managerId;
+          changed = true;
+        }
+        if (record.accountId !== record.companyId) {
+          record.accountId = record.companyId;
+          changed = true;
+        }
+        const organizationEmail = companyEmailById[record.companyId];
+        if (organizationEmail && record.email !== organizationEmail) {
+          record.email = organizationEmail;
+          changed = true;
+        }
+        if (record.id === "cmgr-001" || record.userId === "cmgr-001") {
+          if (record.email !== "mcpe@gmail.com") {
+            record.email = "mcpe@gmail.com";
+            changed = true;
+          }
+          if (collection === "companyManagers" && record.aliasEmails) {
+            delete record.aliasEmails;
+            changed = true;
+          }
+        }
+      }
+    }
+  }
+
+  for (const collection of ["companies", "sources", "settings"]) {
+    for (const record of db[collection] || []) {
+      if (record.managerId) {
+        record.companyManagerId = record.managerId;
+        delete record.managerId;
+        changed = true;
+      }
+      if (collection === "companies" && record.id) {
+        if (record.accountId !== record.id) {
+          record.accountId = record.id;
+          changed = true;
+        }
+        if (companyEmailById[record.id] && record.email !== companyEmailById[record.id]) {
+          record.email = companyEmailById[record.id];
+          changed = true;
+        }
+      }
+    }
+  }
+
+  for (const auditor of db.users || []) {
+    const organizationEmail = facilityEmailById[auditor.facilityId];
+    if (auditor.role === "Auditor" && organizationEmail && auditor.email !== organizationEmail) {
+      auditor.email = organizationEmail;
+      changed = true;
+    }
+  }
+  for (const facility of db.facilities || []) {
+    if (facilityEmailById[facility.id] && facility.email !== facilityEmailById[facility.id]) {
+      facility.email = facilityEmailById[facility.id];
+      changed = true;
+    }
+  }
+
+  return changed;
+}
+
 async function fetchSeedData() {
   const response = await fetch(`${SEED_URL}?_=${Date.now()}`, { cache: "no-store" });
   if (!response.ok) {
@@ -83,6 +190,7 @@ async function fetchSeedData() {
 export async function ensureFakeDbSeeded() {
   const existing = readRawStore();
   if (existing) {
+    if (migrateStoredAccountData(existing)) writeRawStore(existing);
     memoryDbFallback = existing;
     return existing;
   }

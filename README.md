@@ -201,10 +201,10 @@ All pre-configured accounts use the password: **`password123`** *(Quick-fill sho
 
 | Role | Portal Focus | Email / ID | Password | Representative | Facility / Fleet | Assigned Route / Scope |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Fleet Manager** | **Manager Portal** *(Akshita)* | `manager@cryoguard.demo`<br>*(or `cmgr-001`)* | `password123` | **Arvind Kapoor** | Mumbai Coastal Protein Exports (`MCPE-001`) | Mumbai Regional Hub; full fleet oversight & corridor tracking |
-| **Ground Worker** | **Worker Portal** *(Yashika)* | `worker@cryoguard.demo`<br>*(or `wrk-001`)* | `password123` | **Priya Singh** | Reefer Vehicle `TRK-01` | Mumbai → Pune Corridor (NH48); in-cab navigation & tasks |
-| **Receiving Auditor** | **Auditor Portal** *(Lakshay)* | `auditor@cryoguard.demo`<br>*(or `aud-001`)* | `password123` | **Kabir Anand** | Pune Frozen Foods Distribution Hub (`FAC-PUN-001`) | Receiving Bay Dock; inbound radar, ledger inspection & GRN |
-| **Clinical Auditor** | **Auditor Portal** *(Lakshay)* | `auditor2@cryoguard.demo`<br>*(or `HSP-AIM-002`)* | `password123` | **Dr. R. Sharma** | AIIMS Super-Specialty Medical Center | Pharmaceutical & Vaccine cold-chain verification |
+| **Fleet Manager** | **Manager Portal** *(Akshita)* | `mcpe@gmail.com`<br>*(or `cmgr-001`)* | `password123` | **Arvind Kapoor** | Mumbai Coastal Protein Exports (`MCPE-001`) | Mumbai Regional Hub; full fleet oversight & corridor tracking |
+| **Ground Worker** | **Worker Portal** *(Yashika)* | `worker@example.com`<br>*(or `wrk-001`)* | `password123` | **Priya Singh** | Reefer Vehicle `TRK-01` | Mumbai → Pune Corridor (NH48); in-cab navigation & tasks |
+| **Receiving Auditor** | **Auditor Portal** *(Lakshay)* | `pffd@gmail.com`<br>*(or `aud-001`)* | `password123` | **Kabir Anand** | Pune Frozen Foods Distribution Hub (`FAC-PUN-001`) | Receiving Bay Dock; inbound radar, ledger inspection & GRN |
+| **Clinical Auditor** | **Auditor Portal** *(Lakshay)* | `auditor2@example.com`<br>*(or `HSP-AIM-002`)* | `password123` | **Dr. R. Sharma** | AIIMS Super-Specialty Medical Center | Pharmaceutical & Vaccine cold-chain verification |
 
 ---
 

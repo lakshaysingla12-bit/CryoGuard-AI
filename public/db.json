@@ -9997,19 +9997,20 @@
     {
       "id": "cmgr-001",
       "name": "Arvind Kapoor",
-      "email": "manager@cryoguard.demo",
+      "email": "mcpe@gmail.com",
       "role": "Manager",
       "team": "Operations",
       "status": "Active",
       "location": "Mumbai",
       "password": "password123",
       "companyId": "MCPE-001",
-      "companyName": "Mumbai Coastal Protein Exports"
+      "companyName": "Mumbai Coastal Protein Exports",
+      "accountId": "MCPE-001"
     },
     {
       "id": "wrk-mcpe-001-01",
       "name": "Priya Singh",
-      "email": "worker@cryoguard.demo",
+      "email": "mcpe@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Inactive",
@@ -10025,15 +10026,15 @@
       "vehicleId": "TRK-01",
       "assignedShipmentId": "SHP-1021",
       "aliasEmails": [
-        "priya.singh.mcpe-001@cryoguard.demo",
-        "wrk-001@cryoguard.demo"
+        "priya.singh.mcpe-001@example.com",
+        "wrk-001@example.com"
       ],
       "facilityId": ""
     },
     {
       "id": "wrk-pbd-002-01",
       "name": "Rohan Mehta",
-      "email": "rohan.mehta.pbd-002@cryoguard.demo",
+      "email": "pbd@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10049,7 +10050,7 @@
     {
       "id": "wrk-dfdc-003-01",
       "name": "Amit Verma",
-      "email": "amit.verma.dfdc-003@cryoguard.demo",
+      "email": "dfdc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10065,7 +10066,7 @@
     {
       "id": "wrk-cghp-004-01",
       "name": "Neha Kapoor",
-      "email": "neha.kapoor.cghp-004@cryoguard.demo",
+      "email": "cghp@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10081,7 +10082,7 @@
     {
       "id": "wrk-aff-005-01",
       "name": "Vikram Rao",
-      "email": "vikram.rao.aff-005@cryoguard.demo",
+      "email": "aff@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10097,7 +10098,7 @@
     {
       "id": "wrk-svl-006-01",
       "name": "Sana Khan",
-      "email": "sana.khan.svl-006@cryoguard.demo",
+      "email": "svl@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10113,7 +10114,7 @@
     {
       "id": "wrk-hdpu-007-01",
       "name": "Arjun Patel",
-      "email": "arjun.patel.hdpu-007@cryoguard.demo",
+      "email": "hdpu@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10129,7 +10130,7 @@
     {
       "id": "wrk-bffp-008-01",
       "name": "Kavya Nair",
-      "email": "kavya.nair.bffp-008@cryoguard.demo",
+      "email": "bffp@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10145,7 +10146,7 @@
     {
       "id": "HSP-KUM-001",
       "name": "Meera Joshi",
-      "email": "auditor1@cryoguard.demo",
+      "email": "kh@gmail.com",
       "role": "Auditor",
       "team": "Quality Assurance",
       "status": "Active",
@@ -10160,7 +10161,7 @@
     {
       "id": "HSP-AIM-002",
       "name": "Dev Malhotra",
-      "email": "auditor2@cryoguard.demo",
+      "email": "aiims@yahoo.com",
       "role": "Auditor",
       "team": "Quality Assurance",
       "status": "Active",
@@ -10176,7 +10177,7 @@
     {
       "id": "HSP-CITY-003",
       "name": "Ishita Roy",
-      "email": "auditor3@cryoguard.demo",
+      "email": "ch@outlook.com",
       "role": "Auditor",
       "team": "Quality Assurance",
       "status": "Active",
@@ -10191,7 +10192,7 @@
     {
       "id": "FAC-PUN-001",
       "name": "Kabir Anand",
-      "email": "auditor@cryoguard.demo",
+      "email": "pffd@gmail.com",
       "role": "Auditor",
       "team": "Quality Assurance",
       "status": "Active",
@@ -10204,14 +10205,14 @@
       "hospitalName": "",
       "password": "password123",
       "aliasEmails": [
-        "auditor.pune@cryoguard.demo",
-        "aud-001@cryoguard.demo"
+        "auditor.pune@example.com",
+        "aud-001@example.com"
       ]
     },
     {
       "id": "FAC-HYD-002",
       "name": "Ananya Rao",
-      "email": "auditor.hyderabad@cryoguard.demo",
+      "email": "hvcc@yahoo.com",
       "role": "Auditor",
       "team": "Quality Assurance",
       "status": "Active",
@@ -10226,7 +10227,7 @@
     {
       "id": "FAC-NAG-003",
       "name": "Ritu Desai",
-      "email": "auditor.nagpur@cryoguard.demo",
+      "email": "ndpc@outlook.com",
       "role": "Auditor",
       "team": "Quality Assurance",
       "status": "Active",
@@ -10241,7 +10242,7 @@
     {
       "id": "FAC-AHM-004",
       "name": "Aarav Shah",
-      "email": "auditor.ahmedabad@cryoguard.demo",
+      "email": "afpd@gmail.com",
       "role": "Auditor",
       "team": "Quality Assurance",
       "status": "Active",
@@ -10256,7 +10257,7 @@
     {
       "id": "FAC-LKO-005",
       "name": "Sana Verma",
-      "email": "auditor.lucknow@cryoguard.demo",
+      "email": "lffd@yahoo.com",
       "role": "Auditor",
       "team": "Quality Assurance",
       "status": "Active",
@@ -10271,7 +10272,7 @@
     {
       "id": "FAC-BLR-006",
       "name": "Karthik Nair",
-      "email": "auditor.bengaluru@cryoguard.demo",
+      "email": "bdcs@outlook.com",
       "role": "Auditor",
       "team": "Quality Assurance",
       "status": "Active",
@@ -10286,7 +10287,7 @@
     {
       "id": "FAC-MUM-007",
       "name": "Zoya Merchant",
-      "email": "auditor.mumbai@cryoguard.demo",
+      "email": "mfpc@gmail.com",
       "role": "Auditor",
       "team": "Quality Assurance",
       "status": "Active",
@@ -10301,7 +10302,7 @@
     {
       "id": "FAC-SUR-008",
       "name": "Arjun Patel",
-      "email": "auditor.surat@cryoguard.demo",
+      "email": "sffd@yahoo.com",
       "role": "Auditor",
       "team": "Quality Assurance",
       "status": "Active",
@@ -10316,7 +10317,7 @@
     {
       "id": "FAC-IDR-009",
       "name": "Neha Kapoor",
-      "email": "auditor.indore@cryoguard.demo",
+      "email": "ivcs@outlook.com",
       "role": "Auditor",
       "team": "Quality Assurance",
       "status": "Active",
@@ -10331,7 +10332,7 @@
     {
       "id": "FAC-CHD-010",
       "name": "Harleen Kaur",
-      "email": "auditor.chandigarh@cryoguard.demo",
+      "email": "cdcc@gmail.com",
       "role": "Auditor",
       "team": "Quality Assurance",
       "status": "Active",
@@ -10346,7 +10347,7 @@
     {
       "id": "FAC-JAI-011",
       "name": "Vikram Sethi",
-      "email": "auditor.jaipur@cryoguard.demo",
+      "email": "jfpd@yahoo.com",
       "role": "Auditor",
       "team": "Quality Assurance",
       "status": "Active",
@@ -10361,7 +10362,7 @@
     {
       "id": "wrk-jffs-009-01",
       "name": "Deepak Yadav",
-      "email": "deepak.yadav.jffs-009@cryoguard.demo",
+      "email": "jffs@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10377,7 +10378,7 @@
     {
       "id": "wrk-lpcc-010-01",
       "name": "Pooja Mishra",
-      "email": "pooja.mishra.lpcc-010@cryoguard.demo",
+      "email": "lpcc@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10393,7 +10394,7 @@
     {
       "id": "wrk-idc-011-01",
       "name": "Ritika Shah",
-      "email": "ritika.shah.idc-011@cryoguard.demo",
+      "email": "idc@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10409,7 +10410,7 @@
     {
       "id": "wrk-nfpc-012-01",
       "name": "Kabir Sethi",
-      "email": "kabir.sethi.nfpc-012@cryoguard.demo",
+      "email": "nfpc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10425,7 +10426,7 @@
     {
       "id": "wrk-mcpe-001-02",
       "name": "Kunal Bhatia",
-      "email": "kunal.bhatia.mcpe-001@cryoguard.demo",
+      "email": "mcpe@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10441,7 +10442,7 @@
     {
       "id": "wrk-pbd-002-02",
       "name": "Leena Iyer",
-      "email": "leena.iyer.pbd-002@cryoguard.demo",
+      "email": "pbd@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10457,7 +10458,7 @@
     {
       "id": "wrk-dfdc-003-02",
       "name": "Farah Khan",
-      "email": "farah.khan.dfdc-003@cryoguard.demo",
+      "email": "dfdc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10473,7 +10474,7 @@
     {
       "id": "wrk-cghp-004-02",
       "name": "Mohit Gill",
-      "email": "mohit.gill.cghp-004@cryoguard.demo",
+      "email": "cghp@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10489,7 +10490,7 @@
     {
       "id": "wrk-aff-005-02",
       "name": "Simran Shah",
-      "email": "simran.shah.aff-005@cryoguard.demo",
+      "email": "aff@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10505,7 +10506,7 @@
     {
       "id": "wrk-svl-006-02",
       "name": "Harish Desai",
-      "email": "harish.desai.svl-006@cryoguard.demo",
+      "email": "svl@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10521,7 +10522,7 @@
     {
       "id": "wrk-hdpu-007-02",
       "name": "Kavitha Reddy",
-      "email": "kavitha.reddy.hdpu-007@cryoguard.demo",
+      "email": "hdpu@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10537,7 +10538,7 @@
     {
       "id": "wrk-bffp-008-02",
       "name": "Nitin Rao",
-      "email": "nitin.rao.bffp-008@cryoguard.demo",
+      "email": "bffp@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10553,7 +10554,7 @@
     {
       "id": "wrk-jffs-009-02",
       "name": "Meenal Rathore",
-      "email": "meenal.rathore.jffs-009@cryoguard.demo",
+      "email": "jffs@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10569,7 +10570,7 @@
     {
       "id": "wrk-lpcc-010-02",
       "name": "Aditya Verma",
-      "email": "aditya.verma.lpcc-010@cryoguard.demo",
+      "email": "lpcc@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10585,7 +10586,7 @@
     {
       "id": "wrk-idc-011-02",
       "name": "Shreya Jain",
-      "email": "shreya.jain.idc-011@cryoguard.demo",
+      "email": "idc@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10601,7 +10602,7 @@
     {
       "id": "wrk-nfpc-012-02",
       "name": "Aakash Deshmukh",
-      "email": "aakash.deshmukh.nfpc-012@cryoguard.demo",
+      "email": "nfpc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10617,7 +10618,7 @@
     {
       "id": "wrk-mcpe-001-03",
       "name": "Kabir Anand",
-      "email": "kabir.anand.mcpe-001@cryoguard.demo",
+      "email": "mcpe@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10633,7 +10634,7 @@
     {
       "id": "wrk-mcpe-001-04",
       "name": "Ananya Iyer",
-      "email": "ananya.iyer.mcpe-001@cryoguard.demo",
+      "email": "mcpe@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10649,7 +10650,7 @@
     {
       "id": "wrk-mcpe-001-05",
       "name": "Siddharth Rao",
-      "email": "siddharth.rao.mcpe-001@cryoguard.demo",
+      "email": "mcpe@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10665,7 +10666,7 @@
     {
       "id": "wrk-pbd-002-03",
       "name": "Sana Khan",
-      "email": "sana.khan.pbd-002@cryoguard.demo",
+      "email": "pbd@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10681,7 +10682,7 @@
     {
       "id": "wrk-pbd-002-04",
       "name": "Dev Patel",
-      "email": "dev.patel.pbd-002@cryoguard.demo",
+      "email": "pbd@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10697,7 +10698,7 @@
     {
       "id": "wrk-pbd-002-05",
       "name": "Mira Nair",
-      "email": "mira.nair.pbd-002@cryoguard.demo",
+      "email": "pbd@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10713,7 +10714,7 @@
     {
       "id": "wrk-dfdc-003-03",
       "name": "Ishaan Gupta",
-      "email": "ishaan.gupta.dfdc-003@cryoguard.demo",
+      "email": "dfdc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10729,7 +10730,7 @@
     {
       "id": "wrk-dfdc-003-04",
       "name": "Tara Malhotra",
-      "email": "tara.malhotra.dfdc-003@cryoguard.demo",
+      "email": "dfdc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10745,7 +10746,7 @@
     {
       "id": "wrk-dfdc-003-05",
       "name": "Kavya Das",
-      "email": "kavya.das.dfdc-003@cryoguard.demo",
+      "email": "dfdc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10761,7 +10762,7 @@
     {
       "id": "wrk-cghp-004-03",
       "name": "Arjun Nair",
-      "email": "arjun.nair.cghp-004@cryoguard.demo",
+      "email": "cghp@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10777,7 +10778,7 @@
     {
       "id": "wrk-cghp-004-04",
       "name": "Pooja Menon",
-      "email": "pooja.menon.cghp-004@cryoguard.demo",
+      "email": "cghp@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10793,7 +10794,7 @@
     {
       "id": "wrk-cghp-004-05",
       "name": "Rahul Sethi",
-      "email": "rahul.sethi.cghp-004@cryoguard.demo",
+      "email": "cghp@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10809,7 +10810,7 @@
     {
       "id": "wrk-aff-005-03",
       "name": "Diya Shah",
-      "email": "diya.shah.aff-005@cryoguard.demo",
+      "email": "aff@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10825,7 +10826,7 @@
     {
       "id": "wrk-aff-005-04",
       "name": "Manav Joshi",
-      "email": "manav.joshi.aff-005@cryoguard.demo",
+      "email": "aff@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10841,7 +10842,7 @@
     {
       "id": "wrk-aff-005-05",
       "name": "Ritika Bose",
-      "email": "ritika.bose.aff-005@cryoguard.demo",
+      "email": "aff@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10857,7 +10858,7 @@
     {
       "id": "wrk-svl-006-03",
       "name": "Kunal Desai",
-      "email": "kunal.desai.svl-006@cryoguard.demo",
+      "email": "svl@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10873,7 +10874,7 @@
     {
       "id": "wrk-svl-006-04",
       "name": "Ayesha Khan",
-      "email": "ayesha.khan.svl-006@cryoguard.demo",
+      "email": "svl@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10889,7 +10890,7 @@
     {
       "id": "wrk-svl-006-05",
       "name": "Nikhil Roy",
-      "email": "nikhil.roy.svl-006@cryoguard.demo",
+      "email": "svl@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10905,7 +10906,7 @@
     {
       "id": "wrk-hdpu-007-03",
       "name": "Riya Reddy",
-      "email": "riya.reddy.hdpu-007@cryoguard.demo",
+      "email": "hdpu@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10921,7 +10922,7 @@
     {
       "id": "wrk-hdpu-007-04",
       "name": "Aditya Rao",
-      "email": "aditya.rao.hdpu-007@cryoguard.demo",
+      "email": "hdpu@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10937,7 +10938,7 @@
     {
       "id": "wrk-hdpu-007-05",
       "name": "Sneha Kulkarni",
-      "email": "sneha.kulkarni.hdpu-007@cryoguard.demo",
+      "email": "hdpu@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10953,7 +10954,7 @@
     {
       "id": "wrk-bffp-008-03",
       "name": "Varun Shetty",
-      "email": "varun.shetty.bffp-008@cryoguard.demo",
+      "email": "bffp@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10969,7 +10970,7 @@
     {
       "id": "wrk-bffp-008-04",
       "name": "Ira Kapoor",
-      "email": "ira.kapoor.bffp-008@cryoguard.demo",
+      "email": "bffp@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -10985,7 +10986,7 @@
     {
       "id": "wrk-bffp-008-05",
       "name": "Neel Bhat",
-      "email": "neel.bhat.bffp-008@cryoguard.demo",
+      "email": "bffp@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11001,7 +11002,7 @@
     {
       "id": "wrk-jffs-009-03",
       "name": "Maya Jain",
-      "email": "maya.jain.jffs-009@cryoguard.demo",
+      "email": "jffs@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11017,7 +11018,7 @@
     {
       "id": "wrk-jffs-009-04",
       "name": "Aarush Mehta",
-      "email": "aarush.mehta.jffs-009@cryoguard.demo",
+      "email": "jffs@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11033,7 +11034,7 @@
     {
       "id": "wrk-jffs-009-05",
       "name": "Simran Gill",
-      "email": "simran.gill.jffs-009@cryoguard.demo",
+      "email": "jffs@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11049,7 +11050,7 @@
     {
       "id": "wrk-lpcc-010-03",
       "name": "Vihaan Verma",
-      "email": "vihaan.verma.lpcc-010@cryoguard.demo",
+      "email": "lpcc@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11065,7 +11066,7 @@
     {
       "id": "wrk-lpcc-010-04",
       "name": "Aditi Sinha",
-      "email": "aditi.sinha.lpcc-010@cryoguard.demo",
+      "email": "lpcc@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11081,7 +11082,7 @@
     {
       "id": "wrk-lpcc-010-05",
       "name": "Yash Tiwari",
-      "email": "yash.tiwari.lpcc-010@cryoguard.demo",
+      "email": "lpcc@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11097,7 +11098,7 @@
     {
       "id": "wrk-idc-011-03",
       "name": "Anika Kulkarni",
-      "email": "anika.kulkarni.idc-011@cryoguard.demo",
+      "email": "idc@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11113,7 +11114,7 @@
     {
       "id": "wrk-idc-011-04",
       "name": "Rehan Ali",
-      "email": "rehan.ali.idc-011@cryoguard.demo",
+      "email": "idc@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11129,7 +11130,7 @@
     {
       "id": "wrk-idc-011-05",
       "name": "Nandita Rao",
-      "email": "nandita.rao.idc-011@cryoguard.demo",
+      "email": "idc@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11145,7 +11146,7 @@
     {
       "id": "wrk-nfpc-012-03",
       "name": "Pranav Bhat",
-      "email": "pranav.bhat.nfpc-012@cryoguard.demo",
+      "email": "nfpc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11161,7 +11162,7 @@
     {
       "id": "wrk-nfpc-012-04",
       "name": "Myra Deshmukh",
-      "email": "myra.deshmukh.nfpc-012@cryoguard.demo",
+      "email": "nfpc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11177,7 +11178,7 @@
     {
       "id": "wrk-nfpc-012-05",
       "name": "Keshav Patil",
-      "email": "keshav.patil.nfpc-012@cryoguard.demo",
+      "email": "nfpc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11193,7 +11194,7 @@
     {
       "id": "wrk-mcpe-001-06",
       "name": "Kabir Malhotra",
-      "email": "kabir.malhotra.mcpe-001@cryoguard.demo",
+      "email": "mcpe@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11209,7 +11210,7 @@
     {
       "id": "wrk-mcpe-001-07",
       "name": "Isha Rao",
-      "email": "isha.rao.mcpe-001@cryoguard.demo",
+      "email": "mcpe@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11225,7 +11226,7 @@
     {
       "id": "wrk-mcpe-001-08",
       "name": "Aditya Nair",
-      "email": "aditya.nair.mcpe-001@cryoguard.demo",
+      "email": "mcpe@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11241,7 +11242,7 @@
     {
       "id": "wrk-mcpe-001-09",
       "name": "Pooja Das",
-      "email": "pooja.das.mcpe-001@cryoguard.demo",
+      "email": "mcpe@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11257,7 +11258,7 @@
     {
       "id": "wrk-mcpe-001-10",
       "name": "Farhan Ali",
-      "email": "farhan.ali.mcpe-001@cryoguard.demo",
+      "email": "mcpe@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11273,7 +11274,7 @@
     {
       "id": "wrk-pbd-002-06",
       "name": "Ananya Joshi",
-      "email": "ananya.joshi.pbd-002@cryoguard.demo",
+      "email": "pbd@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11289,7 +11290,7 @@
     {
       "id": "wrk-pbd-002-07",
       "name": "Rahul Menon",
-      "email": "rahul.menon.pbd-002@cryoguard.demo",
+      "email": "pbd@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11305,7 +11306,7 @@
     {
       "id": "wrk-pbd-002-08",
       "name": "Meera Shah",
-      "email": "meera.shah.pbd-002@cryoguard.demo",
+      "email": "pbd@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11321,7 +11322,7 @@
     {
       "id": "wrk-pbd-002-09",
       "name": "Kunal Bhat",
-      "email": "kunal.bhat.pbd-002@cryoguard.demo",
+      "email": "pbd@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11337,7 +11338,7 @@
     {
       "id": "wrk-pbd-002-10",
       "name": "Tara Iyer",
-      "email": "tara.iyer.pbd-002@cryoguard.demo",
+      "email": "pbd@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11353,7 +11354,7 @@
     {
       "id": "wrk-dfdc-003-06",
       "name": "Siddharth Jain",
-      "email": "siddharth.jain.dfdc-003@cryoguard.demo",
+      "email": "dfdc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11369,7 +11370,7 @@
     {
       "id": "wrk-dfdc-003-07",
       "name": "Kavya Pillai",
-      "email": "kavya.pillai.dfdc-003@cryoguard.demo",
+      "email": "dfdc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11385,7 +11386,7 @@
     {
       "id": "wrk-dfdc-003-08",
       "name": "Manav Sood",
-      "email": "manav.sood.dfdc-003@cryoguard.demo",
+      "email": "dfdc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11401,7 +11402,7 @@
     {
       "id": "wrk-dfdc-003-09",
       "name": "Ritu Chawla",
-      "email": "ritu.chawla.dfdc-003@cryoguard.demo",
+      "email": "dfdc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11417,7 +11418,7 @@
     {
       "id": "wrk-dfdc-003-10",
       "name": "Zoya Khan",
-      "email": "zoya.khan.dfdc-003@cryoguard.demo",
+      "email": "dfdc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11433,7 +11434,7 @@
     {
       "id": "wrk-cghp-004-06",
       "name": "Arjun Gill",
-      "email": "arjun.gill.cghp-004@cryoguard.demo",
+      "email": "cghp@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11449,7 +11450,7 @@
     {
       "id": "wrk-cghp-004-07",
       "name": "Simran Kaur",
-      "email": "simran.kaur.cghp-004@cryoguard.demo",
+      "email": "cghp@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11465,7 +11466,7 @@
     {
       "id": "wrk-cghp-004-08",
       "name": "Nitin Arora",
-      "email": "nitin.arora.cghp-004@cryoguard.demo",
+      "email": "cghp@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11481,7 +11482,7 @@
     {
       "id": "wrk-cghp-004-09",
       "name": "Ayesha Mir",
-      "email": "ayesha.mir.cghp-004@cryoguard.demo",
+      "email": "cghp@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11497,7 +11498,7 @@
     {
       "id": "wrk-cghp-004-10",
       "name": "Harpreet Singh",
-      "email": "harpreet.singh.cghp-004@cryoguard.demo",
+      "email": "cghp@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11513,7 +11514,7 @@
     {
       "id": "wrk-aff-005-06",
       "name": "Ishaan Desai",
-      "email": "ishaan.desai.aff-005@cryoguard.demo",
+      "email": "aff@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11529,7 +11530,7 @@
     {
       "id": "wrk-aff-005-07",
       "name": "Diya Shah",
-      "email": "diya.shah.aff-005@cryoguard.demo",
+      "email": "aff@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11545,7 +11546,7 @@
     {
       "id": "wrk-aff-005-08",
       "name": "Parth Trivedi",
-      "email": "parth.trivedi.aff-005@cryoguard.demo",
+      "email": "aff@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11561,7 +11562,7 @@
     {
       "id": "wrk-aff-005-09",
       "name": "Nisha Patel",
-      "email": "nisha.patel.aff-005@cryoguard.demo",
+      "email": "aff@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11577,7 +11578,7 @@
     {
       "id": "wrk-aff-005-10",
       "name": "Rohan Vyas",
-      "email": "rohan.vyas.aff-005@cryoguard.demo",
+      "email": "aff@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11593,7 +11594,7 @@
     {
       "id": "wrk-svl-006-06",
       "name": "Maya Thomas",
-      "email": "maya.thomas.svl-006@cryoguard.demo",
+      "email": "svl@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11609,7 +11610,7 @@
     {
       "id": "wrk-svl-006-07",
       "name": "Aarav Nair",
-      "email": "aarav.nair.svl-006@cryoguard.demo",
+      "email": "svl@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11625,7 +11626,7 @@
     {
       "id": "wrk-svl-006-08",
       "name": "Kriti Shah",
-      "email": "kriti.shah.svl-006@cryoguard.demo",
+      "email": "svl@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11641,7 +11642,7 @@
     {
       "id": "wrk-svl-006-09",
       "name": "Sameer Dutta",
-      "email": "sameer.dutta.svl-006@cryoguard.demo",
+      "email": "svl@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11657,7 +11658,7 @@
     {
       "id": "wrk-svl-006-10",
       "name": "Jhanvi Rao",
-      "email": "jhanvi.rao.svl-006@cryoguard.demo",
+      "email": "svl@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11673,7 +11674,7 @@
     {
       "id": "wrk-hdpu-007-06",
       "name": "Vivek Reddy",
-      "email": "vivek.reddy.hdpu-007@cryoguard.demo",
+      "email": "hdpu@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11689,7 +11690,7 @@
     {
       "id": "wrk-hdpu-007-07",
       "name": "Sanjana Rao",
-      "email": "sanjana.rao.hdpu-007@cryoguard.demo",
+      "email": "hdpu@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11705,7 +11706,7 @@
     {
       "id": "wrk-hdpu-007-08",
       "name": "Karthik Iyer",
-      "email": "karthik.iyer.hdpu-007@cryoguard.demo",
+      "email": "hdpu@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11721,7 +11722,7 @@
     {
       "id": "wrk-hdpu-007-09",
       "name": "Pallavi Das",
-      "email": "pallavi.das.hdpu-007@cryoguard.demo",
+      "email": "hdpu@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11737,7 +11738,7 @@
     {
       "id": "wrk-hdpu-007-10",
       "name": "Imran Khan",
-      "email": "imran.khan.hdpu-007@cryoguard.demo",
+      "email": "hdpu@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11753,7 +11754,7 @@
     {
       "id": "wrk-bffp-008-06",
       "name": "Aditi Shetty",
-      "email": "aditi.shetty.bffp-008@cryoguard.demo",
+      "email": "bffp@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11769,7 +11770,7 @@
     {
       "id": "wrk-bffp-008-07",
       "name": "Rahul Kumar",
-      "email": "rahul.kumar.bffp-008@cryoguard.demo",
+      "email": "bffp@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11785,7 +11786,7 @@
     {
       "id": "wrk-bffp-008-08",
       "name": "Naveen Rao",
-      "email": "naveen.rao.bffp-008@cryoguard.demo",
+      "email": "bffp@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11801,7 +11802,7 @@
     {
       "id": "wrk-bffp-008-09",
       "name": "Sonal Bhat",
-      "email": "sonal.bhat.bffp-008@cryoguard.demo",
+      "email": "bffp@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11817,7 +11818,7 @@
     {
       "id": "wrk-bffp-008-10",
       "name": "Devika Nair",
-      "email": "devika.nair.bffp-008@cryoguard.demo",
+      "email": "bffp@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11833,7 +11834,7 @@
     {
       "id": "wrk-jffs-009-06",
       "name": "Yash Sharma",
-      "email": "yash.sharma.jffs-009@cryoguard.demo",
+      "email": "jffs@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11849,7 +11850,7 @@
     {
       "id": "wrk-jffs-009-07",
       "name": "Rhea Kapoor",
-      "email": "rhea.kapoor.jffs-009@cryoguard.demo",
+      "email": "jffs@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11865,7 +11866,7 @@
     {
       "id": "wrk-jffs-009-08",
       "name": "Mohit Saini",
-      "email": "mohit.saini.jffs-009@cryoguard.demo",
+      "email": "jffs@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11881,7 +11882,7 @@
     {
       "id": "wrk-jffs-009-09",
       "name": "Tanya Mehta",
-      "email": "tanya.mehta.jffs-009@cryoguard.demo",
+      "email": "jffs@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11897,7 +11898,7 @@
     {
       "id": "wrk-jffs-009-10",
       "name": "Armaan Khan",
-      "email": "armaan.khan.jffs-009@cryoguard.demo",
+      "email": "jffs@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11913,7 +11914,7 @@
     {
       "id": "wrk-lpcc-010-06",
       "name": "Sakshi Verma",
-      "email": "sakshi.verma.lpcc-010@cryoguard.demo",
+      "email": "lpcc@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11929,7 +11930,7 @@
     {
       "id": "wrk-lpcc-010-07",
       "name": "Anil Yadav",
-      "email": "anil.yadav.lpcc-010@cryoguard.demo",
+      "email": "lpcc@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11945,7 +11946,7 @@
     {
       "id": "wrk-lpcc-010-08",
       "name": "Ira Saxena",
-      "email": "ira.saxena.lpcc-010@cryoguard.demo",
+      "email": "lpcc@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11961,7 +11962,7 @@
     {
       "id": "wrk-lpcc-010-09",
       "name": "Rajat Kapoor",
-      "email": "rajat.kapoor.lpcc-010@cryoguard.demo",
+      "email": "lpcc@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11977,7 +11978,7 @@
     {
       "id": "wrk-lpcc-010-10",
       "name": "Naina Ali",
-      "email": "naina.ali.lpcc-010@cryoguard.demo",
+      "email": "lpcc@gmail.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -11993,7 +11994,7 @@
     {
       "id": "wrk-idc-011-06",
       "name": "Aman Jain",
-      "email": "aman.jain.idc-011@cryoguard.demo",
+      "email": "idc@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -12009,7 +12010,7 @@
     {
       "id": "wrk-idc-011-07",
       "name": "Priti Sharma",
-      "email": "priti.sharma.idc-011@cryoguard.demo",
+      "email": "idc@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -12025,7 +12026,7 @@
     {
       "id": "wrk-idc-011-08",
       "name": "Vikas Patel",
-      "email": "vikas.patel.idc-011@cryoguard.demo",
+      "email": "idc@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -12041,7 +12042,7 @@
     {
       "id": "wrk-idc-011-09",
       "name": "Shreya Kulkarni",
-      "email": "shreya.kulkarni.idc-011@cryoguard.demo",
+      "email": "idc@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -12057,7 +12058,7 @@
     {
       "id": "wrk-idc-011-10",
       "name": "Akhil Rao",
-      "email": "akhil.rao.idc-011@cryoguard.demo",
+      "email": "idc@yahoo.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -12073,7 +12074,7 @@
     {
       "id": "wrk-nfpc-012-06",
       "name": "Nikhil Joshi",
-      "email": "nikhil.joshi.nfpc-012@cryoguard.demo",
+      "email": "nfpc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -12089,7 +12090,7 @@
     {
       "id": "wrk-nfpc-012-07",
       "name": "Rashi Deshmukh",
-      "email": "rashi.deshmukh.nfpc-012@cryoguard.demo",
+      "email": "nfpc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -12105,7 +12106,7 @@
     {
       "id": "wrk-nfpc-012-08",
       "name": "Omkar Patil",
-      "email": "omkar.patil.nfpc-012@cryoguard.demo",
+      "email": "nfpc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -12121,7 +12122,7 @@
     {
       "id": "wrk-nfpc-012-09",
       "name": "Sneha Kulkarni",
-      "email": "sneha.kulkarni.nfpc-012@cryoguard.demo",
+      "email": "nfpc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -12137,7 +12138,7 @@
     {
       "id": "wrk-nfpc-012-10",
       "name": "Faiz Qureshi",
-      "email": "faiz.qureshi.nfpc-012@cryoguard.demo",
+      "email": "nfpc@outlook.com",
       "role": "Worker",
       "team": "Cold Chain Operations",
       "status": "Active",
@@ -12152,7 +12153,7 @@
     },
     {
       "name": "lakshay",
-      "email": "lakshay.cmp-mxdavjjt@cryoguard.demo",
+      "email": "lakshay.cmp-mxdavjjt@example.com",
       "role": "Worker",
       "team": "",
       "status": "Active",
@@ -19974,8 +19975,8 @@
       "emailAlerts": true,
       "smsAlerts": false,
       "companyId": "MCPE-001",
-      "managerId": "cmgr-001",
-      "toastNotifications": true
+      "toastNotifications": true,
+      "companyManagerId": "cmgr-001"
     },
     {
       "id": "settings-cmgr-002",
@@ -19986,7 +19987,7 @@
       "emailAlerts": true,
       "smsAlerts": false,
       "companyId": "PBD-002",
-      "managerId": "cmgr-002"
+      "companyManagerId": "cmgr-002"
     },
     {
       "id": "settings-cmgr-003",
@@ -19997,7 +19998,7 @@
       "emailAlerts": true,
       "smsAlerts": false,
       "companyId": "DFDC-003",
-      "managerId": "cmgr-003"
+      "companyManagerId": "cmgr-003"
     },
     {
       "id": "settings-cmgr-004",
@@ -20008,7 +20009,7 @@
       "emailAlerts": true,
       "smsAlerts": false,
       "companyId": "CGHP-004",
-      "managerId": "cmgr-004"
+      "companyManagerId": "cmgr-004"
     },
     {
       "id": "settings-cmgr-005",
@@ -20019,7 +20020,7 @@
       "emailAlerts": true,
       "smsAlerts": false,
       "companyId": "AFF-005",
-      "managerId": "cmgr-005"
+      "companyManagerId": "cmgr-005"
     },
     {
       "id": "settings-cmgr-006",
@@ -20030,7 +20031,7 @@
       "emailAlerts": true,
       "smsAlerts": false,
       "companyId": "SVL-006",
-      "managerId": "cmgr-006"
+      "companyManagerId": "cmgr-006"
     },
     {
       "id": "settings-cmgr-007",
@@ -20041,7 +20042,7 @@
       "emailAlerts": true,
       "smsAlerts": false,
       "companyId": "HDPU-007",
-      "managerId": "cmgr-007"
+      "companyManagerId": "cmgr-007"
     },
     {
       "id": "settings-cmgr-008",
@@ -20052,7 +20053,7 @@
       "emailAlerts": true,
       "smsAlerts": false,
       "companyId": "BFFP-008",
-      "managerId": "cmgr-008"
+      "companyManagerId": "cmgr-008"
     },
     {
       "id": "settings-cmgr-009",
@@ -20063,7 +20064,7 @@
       "emailAlerts": true,
       "smsAlerts": false,
       "companyId": "JFFS-009",
-      "managerId": "cmgr-009"
+      "companyManagerId": "cmgr-009"
     },
     {
       "id": "settings-cmgr-010",
@@ -20074,7 +20075,7 @@
       "emailAlerts": true,
       "smsAlerts": false,
       "companyId": "LPCC-010",
-      "managerId": "cmgr-010"
+      "companyManagerId": "cmgr-010"
     },
     {
       "id": "settings-cmgr-011",
@@ -20085,7 +20086,7 @@
       "emailAlerts": true,
       "smsAlerts": false,
       "companyId": "IDC-011",
-      "managerId": "cmgr-011"
+      "companyManagerId": "cmgr-011"
     },
     {
       "id": "settings-cmgr-012",
@@ -20096,7 +20097,7 @@
       "emailAlerts": true,
       "smsAlerts": false,
       "companyId": "NFPC-012",
-      "managerId": "cmgr-012"
+      "companyManagerId": "cmgr-012"
     }
   ],
   "myProfile": [
@@ -20104,7 +20105,7 @@
       "id": "profile-cmgr-001",
       "userId": "cmgr-001",
       "name": "Arvind Kapoor",
-      "email": "arvind.kapoor.mcpe-001@cryoguard.demo",
+      "email": "mcpe@gmail.com",
       "role": "Manager",
       "team": "Mumbai Coastal Protein Exports",
       "status": "Active",
@@ -20113,13 +20114,13 @@
       "avatar": "A K",
       "companyId": "MCPE-001",
       "companyName": "Mumbai Coastal Protein Exports",
-      "managerId": "cmgr-001"
+      "accountId": "MCPE-001"
     },
     {
       "id": "profile-cmgr-002",
       "userId": "cmgr-002",
       "name": "Nisha Menon",
-      "email": "nisha.menon.pbd-002@cryoguard.demo",
+      "email": "pbd@yahoo.com",
       "role": "Manager",
       "team": "Pune BioPharma Distributors",
       "status": "Active",
@@ -20128,13 +20129,13 @@
       "avatar": "N M",
       "companyId": "PBD-002",
       "companyName": "Pune BioPharma Distributors",
-      "managerId": "cmgr-002"
+      "accountId": "PBD-002"
     },
     {
       "id": "profile-cmgr-003",
       "userId": "cmgr-003",
       "name": "Vikram Bansal",
-      "email": "vikram.bansal.dfdc-003@cryoguard.demo",
+      "email": "dfdc@outlook.com",
       "role": "Manager",
       "team": "Delhi Fresh Dairy Cooperative",
       "status": "Active",
@@ -20143,13 +20144,13 @@
       "avatar": "V B",
       "companyId": "DFDC-003",
       "companyName": "Delhi Fresh Dairy Cooperative",
-      "managerId": "cmgr-003"
+      "accountId": "DFDC-003"
     },
     {
       "id": "profile-cmgr-004",
       "userId": "cmgr-004",
       "name": "Priya Sethi",
-      "email": "priya.sethi.cghp-004@cryoguard.demo",
+      "email": "cghp@gmail.com",
       "role": "Manager",
       "team": "Chandigarh Green Harvest Produce Co.",
       "status": "Active",
@@ -20158,13 +20159,13 @@
       "avatar": "P S",
       "companyId": "CGHP-004",
       "companyName": "Chandigarh Green Harvest Produce Co.",
-      "managerId": "cmgr-004"
+      "accountId": "CGHP-004"
     },
     {
       "id": "profile-cmgr-005",
       "userId": "cmgr-005",
       "name": "Karan Shah",
-      "email": "karan.shah.aff-005@cryoguard.demo",
+      "email": "aff@yahoo.com",
       "role": "Manager",
       "team": "Ahmedabad Frozen Foods Pvt. Ltd.",
       "status": "Active",
@@ -20173,13 +20174,13 @@
       "avatar": "K S",
       "companyId": "AFF-005",
       "companyName": "Ahmedabad Frozen Foods Pvt. Ltd.",
-      "managerId": "cmgr-005"
+      "accountId": "AFF-005"
     },
     {
       "id": "profile-cmgr-006",
       "userId": "cmgr-006",
       "name": "Aditi Desai",
-      "email": "aditi.desai.svl-006@cryoguard.demo",
+      "email": "svl@outlook.com",
       "role": "Manager",
       "team": "Surat Vaccine Logistics Ltd.",
       "status": "Active",
@@ -20188,13 +20189,13 @@
       "avatar": "A D",
       "companyId": "SVL-006",
       "companyName": "Surat Vaccine Logistics Ltd.",
-      "managerId": "cmgr-006"
+      "accountId": "SVL-006"
     },
     {
       "id": "profile-cmgr-007",
       "userId": "cmgr-007",
       "name": "Rahul Reddy",
-      "email": "rahul.reddy.hdpu-007@cryoguard.demo",
+      "email": "hdpu@gmail.com",
       "role": "Manager",
       "team": "Hyderabad Dairy Producers Union",
       "status": "Active",
@@ -20203,13 +20204,13 @@
       "avatar": "R R",
       "companyId": "HDPU-007",
       "companyName": "Hyderabad Dairy Producers Union",
-      "managerId": "cmgr-007"
+      "accountId": "HDPU-007"
     },
     {
       "id": "profile-cmgr-008",
       "userId": "cmgr-008",
       "name": "Meera Rao",
-      "email": "meera.rao.bffp-008@cryoguard.demo",
+      "email": "bffp@yahoo.com",
       "role": "Manager",
       "team": "Bengaluru Fresh Farms Produce",
       "status": "Active",
@@ -20218,13 +20219,13 @@
       "avatar": "M R",
       "companyId": "BFFP-008",
       "companyName": "Bengaluru Fresh Farms Produce",
-      "managerId": "cmgr-008"
+      "accountId": "BFFP-008"
     },
     {
       "id": "profile-cmgr-009",
       "userId": "cmgr-009",
       "name": "Suresh Rathore",
-      "email": "suresh.rathore.jffs-009@cryoguard.demo",
+      "email": "jffs@outlook.com",
       "role": "Manager",
       "team": "Jaipur Frozen Foods Suppliers",
       "status": "Active",
@@ -20233,13 +20234,13 @@
       "avatar": "S R",
       "companyId": "JFFS-009",
       "companyName": "Jaipur Frozen Foods Suppliers",
-      "managerId": "cmgr-009"
+      "accountId": "JFFS-009"
     },
     {
       "id": "profile-cmgr-010",
       "userId": "cmgr-010",
       "name": "Ananya Srivastava",
-      "email": "ananya.srivastava.lpcc-010@cryoguard.demo",
+      "email": "lpcc@gmail.com",
       "role": "Manager",
       "team": "Lucknow Pharma Cold Chain Ltd.",
       "status": "Active",
@@ -20248,13 +20249,13 @@
       "avatar": "A S",
       "companyId": "LPCC-010",
       "companyName": "Lucknow Pharma Cold Chain Ltd.",
-      "managerId": "cmgr-010"
+      "accountId": "LPCC-010"
     },
     {
       "id": "profile-cmgr-011",
       "userId": "cmgr-011",
       "name": "Devika Jain",
-      "email": "devika.jain.idc-011@cryoguard.demo",
+      "email": "idc@yahoo.com",
       "role": "Manager",
       "team": "Indore Dairy & Creamery Co.",
       "status": "Active",
@@ -20263,13 +20264,13 @@
       "avatar": "D J",
       "companyId": "IDC-011",
       "companyName": "Indore Dairy & Creamery Co.",
-      "managerId": "cmgr-011"
+      "accountId": "IDC-011"
     },
     {
       "id": "profile-cmgr-012",
       "userId": "cmgr-012",
       "name": "Rohan Deshmukh",
-      "email": "rohan.deshmukh.nfpc-012@cryoguard.demo",
+      "email": "nfpc@outlook.com",
       "role": "Manager",
       "team": "Nagpur Fresh Produce Collective",
       "status": "Active",
@@ -20278,7 +20279,7 @@
       "avatar": "R D",
       "companyId": "NFPC-012",
       "companyName": "Nagpur Fresh Produce Collective",
-      "managerId": "cmgr-012"
+      "accountId": "NFPC-012"
     }
   ],
   "cargoTypes": [
@@ -20500,7 +20501,8 @@
       "organizationId": "HSP-KUM-001",
       "organizationName": "Kumar Hospital",
       "organizationType": "Hospital",
-      "description": "Receives cold-chain medical shipments."
+      "description": "Receives cold-chain medical shipments.",
+      "email": "kh@gmail.com"
     },
     {
       "id": "HSP-AIM-002",
@@ -20517,7 +20519,8 @@
       "cargoType": "Pharmaceuticals & Vaccines",
       "organizationName": "AIIMS Hospital",
       "organizationType": "Hospital",
-      "description": "Receives cold-chain medical shipments."
+      "description": "Receives cold-chain medical shipments.",
+      "email": "aiims@yahoo.com"
     },
     {
       "id": "HSP-CITY-003",
@@ -20533,7 +20536,8 @@
       "organizationId": "HSP-CITY-003",
       "organizationName": "CityCare Hospital",
       "organizationType": "Hospital",
-      "description": "Receives cold-chain medical shipments."
+      "description": "Receives cold-chain medical shipments.",
+      "email": "ch@outlook.com"
     },
     {
       "id": "FAC-PUN-001",
@@ -20550,7 +20554,8 @@
       "status": "Active",
       "organizationName": "Pune Frozen Foods Distribution Hub",
       "organizationType": "Cold-chain receiving facility",
-      "description": "Receives frozen foods & meat shipments."
+      "description": "Receives frozen foods & meat shipments.",
+      "email": "pffd@gmail.com"
     },
     {
       "id": "FAC-HYD-002",
@@ -20567,7 +20572,8 @@
       "status": "Active",
       "organizationName": "Hyderabad Vaccine Cold Chain Center",
       "organizationType": "Pharmaceutical receiving facility",
-      "description": "Receives pharmaceuticals & vaccines shipments."
+      "description": "Receives pharmaceuticals & vaccines shipments.",
+      "email": "hvcc@yahoo.com"
     },
     {
       "id": "FAC-NAG-003",
@@ -20584,7 +20590,8 @@
       "status": "Active",
       "organizationName": "Nagpur Dairy Processing & Cold Store",
       "organizationType": "Dairy receiving facility",
-      "description": "Receives dairy & ice cream shipments."
+      "description": "Receives dairy & ice cream shipments.",
+      "email": "ndpc@outlook.com"
     },
     {
       "id": "FAC-AHM-004",
@@ -20601,7 +20608,8 @@
       "status": "Active",
       "organizationName": "Ahmedabad Fresh Produce Distribution Center",
       "organizationType": "Produce receiving facility",
-      "description": "Receives fresh produce & berries shipments."
+      "description": "Receives fresh produce & berries shipments.",
+      "email": "afpd@gmail.com"
     },
     {
       "id": "FAC-LKO-005",
@@ -20618,7 +20626,8 @@
       "status": "Active",
       "organizationName": "Lucknow Frozen Foods Depot",
       "organizationType": "Cold-chain receiving facility",
-      "description": "Receives frozen foods & meat shipments."
+      "description": "Receives frozen foods & meat shipments.",
+      "email": "lffd@yahoo.com"
     },
     {
       "id": "FAC-BLR-006",
@@ -20635,7 +20644,8 @@
       "status": "Active",
       "organizationName": "Bengaluru Dairy Cold Store",
       "organizationType": "Dairy receiving facility",
-      "description": "Receives dairy & ice cream shipments."
+      "description": "Receives dairy & ice cream shipments.",
+      "email": "bdcs@outlook.com"
     },
     {
       "id": "FAC-MUM-007",
@@ -20652,7 +20662,8 @@
       "status": "Active",
       "organizationName": "Mumbai Fresh Produce Cold Store",
       "organizationType": "Produce receiving facility",
-      "description": "Receives fresh produce & berries shipments."
+      "description": "Receives fresh produce & berries shipments.",
+      "email": "mfpc@gmail.com"
     },
     {
       "id": "FAC-SUR-008",
@@ -20669,7 +20680,8 @@
       "status": "Active",
       "organizationName": "Surat Frozen Foods Distribution Hub",
       "organizationType": "Cold-chain receiving facility",
-      "description": "Receives frozen foods & meat shipments."
+      "description": "Receives frozen foods & meat shipments.",
+      "email": "sffd@yahoo.com"
     },
     {
       "id": "FAC-IDR-009",
@@ -20686,7 +20698,8 @@
       "status": "Active",
       "organizationName": "Indore Vaccine Cold Store",
       "organizationType": "Pharmaceutical receiving facility",
-      "description": "Receives pharmaceuticals & vaccines shipments."
+      "description": "Receives pharmaceuticals & vaccines shipments.",
+      "email": "ivcs@outlook.com"
     },
     {
       "id": "FAC-CHD-010",
@@ -20703,7 +20716,8 @@
       "status": "Active",
       "organizationName": "Chandigarh Dairy Cooperative Cold Store",
       "organizationType": "Dairy receiving facility",
-      "description": "Receives dairy & ice cream shipments."
+      "description": "Receives dairy & ice cream shipments.",
+      "email": "cdcc@gmail.com"
     },
     {
       "id": "FAC-JAI-011",
@@ -20720,7 +20734,8 @@
       "status": "Active",
       "organizationName": "Jaipur Fresh Produce Distribution Hub",
       "organizationType": "Produce receiving facility",
-      "description": "Receives fresh produce & berries shipments."
+      "description": "Receives fresh produce & berries shipments.",
+      "email": "jfpd@yahoo.com"
     }
   ],
   "sources": [
@@ -20734,8 +20749,8 @@
       "locationId": "route-loc-01",
       "cargoCategory": "Frozen Foods & Meat",
       "status": "Active",
-      "managerId": "cmgr-001",
-      "managerName": "Arvind Kapoor"
+      "managerName": "Arvind Kapoor",
+      "companyManagerId": "cmgr-001"
     },
     {
       "id": "PBD-002",
@@ -20747,8 +20762,8 @@
       "locationId": "route-loc-02",
       "cargoCategory": "Pharmaceuticals & Vaccines",
       "status": "Active",
-      "managerId": "cmgr-002",
-      "managerName": "Nisha Menon"
+      "managerName": "Nisha Menon",
+      "companyManagerId": "cmgr-002"
     },
     {
       "id": "DFDC-003",
@@ -20760,8 +20775,8 @@
       "locationId": "route-loc-03",
       "cargoCategory": "Dairy & Ice Cream",
       "status": "Active",
-      "managerId": "cmgr-003",
-      "managerName": "Vikram Bansal"
+      "managerName": "Vikram Bansal",
+      "companyManagerId": "cmgr-003"
     },
     {
       "id": "CGHP-004",
@@ -20773,8 +20788,8 @@
       "locationId": "route-loc-04",
       "cargoCategory": "Fresh Produce & Berries",
       "status": "Active",
-      "managerId": "cmgr-004",
-      "managerName": "Priya Sethi"
+      "managerName": "Priya Sethi",
+      "companyManagerId": "cmgr-004"
     },
     {
       "id": "AFF-005",
@@ -20786,8 +20801,8 @@
       "locationId": "route-loc-05",
       "cargoCategory": "Frozen Foods & Meat",
       "status": "Active",
-      "managerId": "cmgr-005",
-      "managerName": "Karan Shah"
+      "managerName": "Karan Shah",
+      "companyManagerId": "cmgr-005"
     },
     {
       "id": "SVL-006",
@@ -20799,8 +20814,8 @@
       "locationId": "route-loc-06",
       "cargoCategory": "Pharmaceuticals & Vaccines",
       "status": "Active",
-      "managerId": "cmgr-006",
-      "managerName": "Aditi Desai"
+      "managerName": "Aditi Desai",
+      "companyManagerId": "cmgr-006"
     },
     {
       "id": "HDPU-007",
@@ -20812,8 +20827,8 @@
       "locationId": "route-loc-07",
       "cargoCategory": "Dairy & Ice Cream",
       "status": "Active",
-      "managerId": "cmgr-007",
-      "managerName": "Rahul Reddy"
+      "managerName": "Rahul Reddy",
+      "companyManagerId": "cmgr-007"
     },
     {
       "id": "BFFP-008",
@@ -20825,8 +20840,8 @@
       "locationId": "route-loc-08",
       "cargoCategory": "Fresh Produce & Berries",
       "status": "Active",
-      "managerId": "cmgr-008",
-      "managerName": "Meera Rao"
+      "managerName": "Meera Rao",
+      "companyManagerId": "cmgr-008"
     },
     {
       "id": "JFFS-009",
@@ -20838,8 +20853,8 @@
       "locationId": "route-loc-09",
       "cargoCategory": "Frozen Foods & Meat",
       "status": "Active",
-      "managerId": "cmgr-009",
-      "managerName": "Suresh Rathore"
+      "managerName": "Suresh Rathore",
+      "companyManagerId": "cmgr-009"
     },
     {
       "id": "LPCC-010",
@@ -20851,8 +20866,8 @@
       "locationId": "route-loc-10",
       "cargoCategory": "Pharmaceuticals & Vaccines",
       "status": "Active",
-      "managerId": "cmgr-010",
-      "managerName": "Ananya Srivastava"
+      "managerName": "Ananya Srivastava",
+      "companyManagerId": "cmgr-010"
     },
     {
       "id": "IDC-011",
@@ -20864,8 +20879,8 @@
       "locationId": "route-loc-11",
       "cargoCategory": "Dairy & Ice Cream",
       "status": "Active",
-      "managerId": "cmgr-011",
-      "managerName": "Devika Jain"
+      "managerName": "Devika Jain",
+      "companyManagerId": "cmgr-011"
     },
     {
       "id": "NFPC-012",
@@ -20877,8 +20892,8 @@
       "locationId": "route-loc-12",
       "cargoCategory": "Fresh Produce & Berries",
       "status": "Active",
-      "managerId": "cmgr-012",
-      "managerName": "Rohan Deshmukh"
+      "managerName": "Rohan Deshmukh",
+      "companyManagerId": "cmgr-012"
     }
   ],
   "companies": [
@@ -20891,10 +20906,12 @@
       "sourceLocation": "Mumbai",
       "locationId": "route-loc-01",
       "cargoCategory": "Frozen Foods & Meat",
-      "managerId": "cmgr-001",
       "managerName": "Arvind Kapoor",
       "status": "Active",
-      "description": "Cold-chain frozen foods & meat supplier based in Mumbai."
+      "description": "Cold-chain frozen foods & meat supplier based in Mumbai.",
+      "companyManagerId": "cmgr-001",
+      "accountId": "MCPE-001",
+      "email": "mcpe@gmail.com"
     },
     {
       "id": "PBD-002",
@@ -20905,10 +20922,12 @@
       "sourceLocation": "Pune",
       "locationId": "route-loc-02",
       "cargoCategory": "Pharmaceuticals & Vaccines",
-      "managerId": "cmgr-002",
       "managerName": "Nisha Menon",
       "status": "Active",
-      "description": "Cold-chain pharmaceuticals & vaccines supplier based in Pune."
+      "description": "Cold-chain pharmaceuticals & vaccines supplier based in Pune.",
+      "companyManagerId": "cmgr-002",
+      "accountId": "PBD-002",
+      "email": "pbd@yahoo.com"
     },
     {
       "id": "DFDC-003",
@@ -20919,10 +20938,12 @@
       "sourceLocation": "Delhi",
       "locationId": "route-loc-03",
       "cargoCategory": "Dairy & Ice Cream",
-      "managerId": "cmgr-003",
       "managerName": "Vikram Bansal",
       "status": "Active",
-      "description": "Cold-chain dairy & ice cream supplier based in Delhi."
+      "description": "Cold-chain dairy & ice cream supplier based in Delhi.",
+      "companyManagerId": "cmgr-003",
+      "accountId": "DFDC-003",
+      "email": "dfdc@outlook.com"
     },
     {
       "id": "CGHP-004",
@@ -20933,10 +20954,12 @@
       "sourceLocation": "Chandigarh",
       "locationId": "route-loc-04",
       "cargoCategory": "Fresh Produce & Berries",
-      "managerId": "cmgr-004",
       "managerName": "Priya Sethi",
       "status": "Active",
-      "description": "Cold-chain fresh produce & berries supplier based in Chandigarh."
+      "description": "Cold-chain fresh produce & berries supplier based in Chandigarh.",
+      "companyManagerId": "cmgr-004",
+      "accountId": "CGHP-004",
+      "email": "cghp@gmail.com"
     },
     {
       "id": "AFF-005",
@@ -20947,10 +20970,12 @@
       "sourceLocation": "Ahmedabad",
       "locationId": "route-loc-05",
       "cargoCategory": "Frozen Foods & Meat",
-      "managerId": "cmgr-005",
       "managerName": "Karan Shah",
       "status": "Active",
-      "description": "Cold-chain frozen foods & meat supplier based in Ahmedabad."
+      "description": "Cold-chain frozen foods & meat supplier based in Ahmedabad.",
+      "companyManagerId": "cmgr-005",
+      "accountId": "AFF-005",
+      "email": "aff@yahoo.com"
     },
     {
       "id": "SVL-006",
@@ -20961,10 +20986,12 @@
       "sourceLocation": "Surat",
       "locationId": "route-loc-06",
       "cargoCategory": "Pharmaceuticals & Vaccines",
-      "managerId": "cmgr-006",
       "managerName": "Aditi Desai",
       "status": "Active",
-      "description": "Cold-chain pharmaceuticals & vaccines supplier based in Surat."
+      "description": "Cold-chain pharmaceuticals & vaccines supplier based in Surat.",
+      "companyManagerId": "cmgr-006",
+      "accountId": "SVL-006",
+      "email": "svl@outlook.com"
     },
     {
       "id": "HDPU-007",
@@ -20975,10 +21002,12 @@
       "sourceLocation": "Hyderabad",
       "locationId": "route-loc-07",
       "cargoCategory": "Dairy & Ice Cream",
-      "managerId": "cmgr-007",
       "managerName": "Rahul Reddy",
       "status": "Active",
-      "description": "Cold-chain dairy & ice cream supplier based in Hyderabad."
+      "description": "Cold-chain dairy & ice cream supplier based in Hyderabad.",
+      "companyManagerId": "cmgr-007",
+      "accountId": "HDPU-007",
+      "email": "hdpu@gmail.com"
     },
     {
       "id": "BFFP-008",
@@ -20989,10 +21018,12 @@
       "sourceLocation": "Bengaluru",
       "locationId": "route-loc-08",
       "cargoCategory": "Fresh Produce & Berries",
-      "managerId": "cmgr-008",
       "managerName": "Meera Rao",
       "status": "Active",
-      "description": "Cold-chain fresh produce & berries supplier based in Bengaluru."
+      "description": "Cold-chain fresh produce & berries supplier based in Bengaluru.",
+      "companyManagerId": "cmgr-008",
+      "accountId": "BFFP-008",
+      "email": "bffp@yahoo.com"
     },
     {
       "id": "JFFS-009",
@@ -21003,10 +21034,12 @@
       "sourceLocation": "Jaipur",
       "locationId": "route-loc-09",
       "cargoCategory": "Frozen Foods & Meat",
-      "managerId": "cmgr-009",
       "managerName": "Suresh Rathore",
       "status": "Active",
-      "description": "Cold-chain frozen foods & meat supplier based in Jaipur."
+      "description": "Cold-chain frozen foods & meat supplier based in Jaipur.",
+      "companyManagerId": "cmgr-009",
+      "accountId": "JFFS-009",
+      "email": "jffs@outlook.com"
     },
     {
       "id": "LPCC-010",
@@ -21017,10 +21050,12 @@
       "sourceLocation": "Lucknow",
       "locationId": "route-loc-10",
       "cargoCategory": "Pharmaceuticals & Vaccines",
-      "managerId": "cmgr-010",
       "managerName": "Ananya Srivastava",
       "status": "Active",
-      "description": "Cold-chain pharmaceuticals & vaccines supplier based in Lucknow."
+      "description": "Cold-chain pharmaceuticals & vaccines supplier based in Lucknow.",
+      "companyManagerId": "cmgr-010",
+      "accountId": "LPCC-010",
+      "email": "lpcc@gmail.com"
     },
     {
       "id": "IDC-011",
@@ -21031,10 +21066,12 @@
       "sourceLocation": "Indore",
       "locationId": "route-loc-11",
       "cargoCategory": "Dairy & Ice Cream",
-      "managerId": "cmgr-011",
       "managerName": "Devika Jain",
       "status": "Active",
-      "description": "Cold-chain dairy & ice cream supplier based in Indore."
+      "description": "Cold-chain dairy & ice cream supplier based in Indore.",
+      "companyManagerId": "cmgr-011",
+      "accountId": "IDC-011",
+      "email": "idc@yahoo.com"
     },
     {
       "id": "NFPC-012",
@@ -21045,18 +21082,19 @@
       "sourceLocation": "Nagpur",
       "locationId": "route-loc-12",
       "cargoCategory": "Fresh Produce & Berries",
-      "managerId": "cmgr-012",
       "managerName": "Rohan Deshmukh",
       "status": "Active",
-      "description": "Cold-chain fresh produce & berries supplier based in Nagpur."
+      "description": "Cold-chain fresh produce & berries supplier based in Nagpur.",
+      "companyManagerId": "cmgr-012",
+      "accountId": "NFPC-012",
+      "email": "nfpc@outlook.com"
     }
   ],
   "companyManagers": [
     {
       "id": "cmgr-001",
-      "managerId": "cmgr-001",
       "name": "Arvind Kapoor",
-      "email": "manager@cryoguard.demo",
+      "email": "mcpe@gmail.com",
       "role": "Company Manager",
       "companyId": "MCPE-001",
       "companyName": "Mumbai Coastal Protein Exports",
@@ -21066,16 +21104,12 @@
       "status": "Active",
       "managerName": "Arvind Kapoor",
       "password": "password123",
-      "aliasEmails": [
-        "arvind.kapoor.mcpe-001@cryoguard.demo",
-        "cmgr-001@cryoguard.demo"
-      ]
+      "accountId": "MCPE-001"
     },
     {
       "id": "cmgr-002",
-      "managerId": "cmgr-002",
       "name": "Nisha Menon",
-      "email": "nisha.menon.pbd-002@cryoguard.demo",
+      "email": "pbd@yahoo.com",
       "role": "Company Manager",
       "companyId": "PBD-002",
       "companyName": "Pune BioPharma Distributors",
@@ -21083,13 +21117,13 @@
       "location": "Pune",
       "locationId": "route-loc-02",
       "status": "Active",
-      "managerName": "Nisha Menon"
+      "managerName": "Nisha Menon",
+      "accountId": "PBD-002"
     },
     {
       "id": "cmgr-003",
-      "managerId": "cmgr-003",
       "name": "Vikram Bansal",
-      "email": "vikram.bansal.dfdc-003@cryoguard.demo",
+      "email": "dfdc@outlook.com",
       "role": "Company Manager",
       "companyId": "DFDC-003",
       "companyName": "Delhi Fresh Dairy Cooperative",
@@ -21097,13 +21131,13 @@
       "location": "Delhi",
       "locationId": "route-loc-03",
       "status": "Active",
-      "managerName": "Vikram Bansal"
+      "managerName": "Vikram Bansal",
+      "accountId": "DFDC-003"
     },
     {
       "id": "cmgr-004",
-      "managerId": "cmgr-004",
       "name": "Priya Sethi",
-      "email": "priya.sethi.cghp-004@cryoguard.demo",
+      "email": "cghp@gmail.com",
       "role": "Company Manager",
       "companyId": "CGHP-004",
       "companyName": "Chandigarh Green Harvest Produce Co.",
@@ -21111,13 +21145,13 @@
       "location": "Chandigarh",
       "locationId": "route-loc-04",
       "status": "Active",
-      "managerName": "Priya Sethi"
+      "managerName": "Priya Sethi",
+      "accountId": "CGHP-004"
     },
     {
       "id": "cmgr-005",
-      "managerId": "cmgr-005",
       "name": "Karan Shah",
-      "email": "karan.shah.aff-005@cryoguard.demo",
+      "email": "aff@yahoo.com",
       "role": "Company Manager",
       "companyId": "AFF-005",
       "companyName": "Ahmedabad Frozen Foods Pvt. Ltd.",
@@ -21125,13 +21159,13 @@
       "location": "Ahmedabad",
       "locationId": "route-loc-05",
       "status": "Active",
-      "managerName": "Karan Shah"
+      "managerName": "Karan Shah",
+      "accountId": "AFF-005"
     },
     {
       "id": "cmgr-006",
-      "managerId": "cmgr-006",
       "name": "Aditi Desai",
-      "email": "aditi.desai.svl-006@cryoguard.demo",
+      "email": "svl@outlook.com",
       "role": "Company Manager",
       "companyId": "SVL-006",
       "companyName": "Surat Vaccine Logistics Ltd.",
@@ -21139,13 +21173,13 @@
       "location": "Surat",
       "locationId": "route-loc-06",
       "status": "Active",
-      "managerName": "Aditi Desai"
+      "managerName": "Aditi Desai",
+      "accountId": "SVL-006"
     },
     {
       "id": "cmgr-007",
-      "managerId": "cmgr-007",
       "name": "Rahul Reddy",
-      "email": "rahul.reddy.hdpu-007@cryoguard.demo",
+      "email": "hdpu@gmail.com",
       "role": "Company Manager",
       "companyId": "HDPU-007",
       "companyName": "Hyderabad Dairy Producers Union",
@@ -21153,13 +21187,13 @@
       "location": "Hyderabad",
       "locationId": "route-loc-07",
       "status": "Active",
-      "managerName": "Rahul Reddy"
+      "managerName": "Rahul Reddy",
+      "accountId": "HDPU-007"
     },
     {
       "id": "cmgr-008",
-      "managerId": "cmgr-008",
       "name": "Meera Rao",
-      "email": "meera.rao.bffp-008@cryoguard.demo",
+      "email": "bffp@yahoo.com",
       "role": "Company Manager",
       "companyId": "BFFP-008",
       "companyName": "Bengaluru Fresh Farms Produce",
@@ -21167,13 +21201,13 @@
       "location": "Bengaluru",
       "locationId": "route-loc-08",
       "status": "Active",
-      "managerName": "Meera Rao"
+      "managerName": "Meera Rao",
+      "accountId": "BFFP-008"
     },
     {
       "id": "cmgr-009",
-      "managerId": "cmgr-009",
       "name": "Suresh Rathore",
-      "email": "suresh.rathore.jffs-009@cryoguard.demo",
+      "email": "jffs@outlook.com",
       "role": "Company Manager",
       "companyId": "JFFS-009",
       "companyName": "Jaipur Frozen Foods Suppliers",
@@ -21181,13 +21215,13 @@
       "location": "Jaipur",
       "locationId": "route-loc-09",
       "status": "Active",
-      "managerName": "Suresh Rathore"
+      "managerName": "Suresh Rathore",
+      "accountId": "JFFS-009"
     },
     {
       "id": "cmgr-010",
-      "managerId": "cmgr-010",
       "name": "Ananya Srivastava",
-      "email": "ananya.srivastava.lpcc-010@cryoguard.demo",
+      "email": "lpcc@gmail.com",
       "role": "Company Manager",
       "companyId": "LPCC-010",
       "companyName": "Lucknow Pharma Cold Chain Ltd.",
@@ -21195,13 +21229,13 @@
       "location": "Lucknow",
       "locationId": "route-loc-10",
       "status": "Active",
-      "managerName": "Ananya Srivastava"
+      "managerName": "Ananya Srivastava",
+      "accountId": "LPCC-010"
     },
     {
       "id": "cmgr-011",
-      "managerId": "cmgr-011",
       "name": "Devika Jain",
-      "email": "devika.jain.idc-011@cryoguard.demo",
+      "email": "idc@yahoo.com",
       "role": "Company Manager",
       "companyId": "IDC-011",
       "companyName": "Indore Dairy & Creamery Co.",
@@ -21209,13 +21243,13 @@
       "location": "Indore",
       "locationId": "route-loc-11",
       "status": "Active",
-      "managerName": "Devika Jain"
+      "managerName": "Devika Jain",
+      "accountId": "IDC-011"
     },
     {
       "id": "cmgr-012",
-      "managerId": "cmgr-012",
       "name": "Rohan Deshmukh",
-      "email": "rohan.deshmukh.nfpc-012@cryoguard.demo",
+      "email": "nfpc@outlook.com",
       "role": "Company Manager",
       "companyId": "NFPC-012",
       "companyName": "Nagpur Fresh Produce Collective",
@@ -21223,11 +21257,11 @@
       "location": "Nagpur",
       "locationId": "route-loc-12",
       "status": "Active",
-      "managerName": "Rohan Deshmukh"
+      "managerName": "Rohan Deshmukh",
+      "accountId": "NFPC-012"
     },
     {
       "id": "cmgr-reg-mxdavjjt",
-      "managerId": "cmgr-reg-mxdavjjt",
       "name": "Lakshay Singla",
       "email": "hello@company.com",
       "password": "Lakshay@12",
@@ -21239,7 +21273,8 @@
       "cargoCategory": "Pharmaceuticals & Vaccines",
       "status": "Active",
       "phone": "+91 98765 00000",
-      "createdAt": "2026-12-07T13:22:35.321Z"
+      "createdAt": "2026-12-07T13:22:35.321Z",
+      "accountId": "CMP-MXDAVJJT"
     }
   ]
 }

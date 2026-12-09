@@ -6,7 +6,8 @@ const AuthContext = createContext(null);
 const DEFAULT_COMPANY_MANAGER = {
   id: "cmgr-001",
   name: "Arvind Kapoor",
-  email: "arvind.kapoor.mcpe-001@cryoguard.demo",
+  email: "mcpe@gmail.com",
+  accountId: "MCPE-001",
   role: "Manager",
   accountType: "Company Manager",
   companyId: "MCPE-001",

@@ -74,7 +74,7 @@ function Topbar() {
           <div className="avatar">{initials}</div>
           <div className="lh-sm d-none d-md-block">
             <div className="fw-semibold">{displayName}</div>
-            <small className="text-secondary">{user?.companyId ? `Manager · ${user.id}` : "My Profile"}</small>
+            <small className="text-secondary">{user?.companyId ? `Manager · ${user.accountId || user.companyId}` : "My Profile"}</small>
           </div>
         </Link>
 

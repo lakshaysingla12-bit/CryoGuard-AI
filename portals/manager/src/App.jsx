@@ -24,11 +24,11 @@ function App() {
   if (String(session?.role || "").toLowerCase() !== "manager") {
     session = {
       role: "manager",
-      accountId: "cmgr-001",
+      accountId: "MCPE-001",
       user: {
         id: "cmgr-001",
         name: "Arvind Kapoor",
-        email: "manager@cryoguard.demo",
+        email: "mcpe@gmail.com",
         role: "manager",
         companyId: "MCPE-001",
         companyName: "Mumbai Coastal Protein Exports",

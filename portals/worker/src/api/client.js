@@ -142,7 +142,7 @@ export async function api(path, { method = "GET", body } = {}) {
       id: "USR-01",
       name: "Vikram Malhotra",
       role: "Manager",
-      email: body?.email || "manager@cryoguard.demo",
+      email: body?.email || "mcpe@gmail.com",
     };
 
     setToken("demo-token");
@@ -154,7 +154,7 @@ export async function api(path, { method = "GET", body } = {}) {
       id: "USR-01",
       name: "Vikram Malhotra",
       role: "Manager",
-      email: "manager@cryoguard.demo",
+      email: "mcpe@gmail.com",
     };
   }
 const telemetryMatch = route.match(/^\/vehicles\/([^/]+)\/telemetry$/);
