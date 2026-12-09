@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { CheckCircle2, ShieldCheck, X } from "lucide-react";
 import confetti from "canvas-confetti";
+import DecisionSuggestion from "./DecisionSuggestion";
+import { buildDecisionSuggestion, isAssignmentDocked } from "../utils/decisionSupport";
 
 export default function AdmitModal({ consignment, onClose, onConfirm }) {
   if (!consignment) return null;
@@ -20,6 +22,9 @@ export default function AdmitModal({ consignment, onClose, onConfirm }) {
     tempVerified: true,
     inspectionPassed: true,
   });
+  const [overrideReason, setOverrideReason] = useState("");
+  const decisionSuggestion = buildDecisionSuggestion(consignment);
+  const isOverride = decisionSuggestion.recommendation !== "ADMIT" && decisionSuggestion.recommendation !== "MANUAL REVIEW";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -27,11 +32,19 @@ export default function AdmitModal({ consignment, onClose, onConfirm }) {
       setError("Please certify all compliance verifications before proceeding.");
       return;
     }
+    if (!isAssignmentDocked(consignment)) {
+      setError("This assignment must be docked and still awaiting a decision before admission.");
+      return;
+    }
+    if (isOverride && !overrideReason.trim()) {
+      setError("Add a justification to override the AI suggestion.");
+      return;
+    }
 
     setSubmitting(true);
     setError("");
     try {
-      await onConfirm(consignment.id, defaultLocation, notes);
+      await onConfirm(consignment.id, defaultLocation, notes, { decisionSuggestion, overrideReason });
       try {
         confetti({
           particleCount: 50,
@@ -94,6 +107,8 @@ export default function AdmitModal({ consignment, onClose, onConfirm }) {
             </div>
           </div>
 
+          <DecisionSuggestion consignment={consignment} decision="ADMITTED" overrideReason={overrideReason} onOverrideReasonChange={setOverrideReason} />
+
           <div className="form-group">
             <label className="form-label">Pharmacist Intake Notes / Batch Log</label>
             <textarea
@@ -142,7 +157,7 @@ export default function AdmitModal({ consignment, onClose, onConfirm }) {
             <button type="button" className="btn-secondary" onClick={onClose} disabled={submitting}>
               Cancel
             </button>
-            <button type="submit" className="btn-primary btn-primary--emerald" disabled={submitting}>
+            <button type="submit" className="btn-primary btn-primary--emerald" disabled={submitting || !isAssignmentDocked(consignment)}>
               <CheckCircle2 size={16} />
               {submitting ? "Persisting…" : "Confirm & Admit Product"}
             </button>

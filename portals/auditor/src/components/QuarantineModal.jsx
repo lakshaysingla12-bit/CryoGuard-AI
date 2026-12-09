@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { AlertOctagon, ShieldAlert, X, FileWarning } from "lucide-react";
+import DecisionSuggestion from "./DecisionSuggestion";
+import { buildDecisionSuggestion, isAssignmentDocked } from "../utils/decisionSupport";
 
 export default function QuarantineModal({
   consignment,
@@ -29,15 +31,27 @@ export default function QuarantineModal({
       ? "Incoming inspection failed. Batch rejected at receiving bay and returned/held."
       : "Visual inspection revealed non-conformance. Batch segregated for QA investigation."
   );
+  const [overrideReason, setOverrideReason] = useState("");
+  const decisionSuggestion = buildDecisionSuggestion(consignment);
+  const decision = isRejectMode ? "REJECTED" : "QUARANTINED";
+  const isOverride = decisionSuggestion.recommendation !== "MANUAL REVIEW" && decisionSuggestion.recommendation !== decision;
 
   if (!consignment) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!isAssignmentDocked(consignment)) {
+      setError("This assignment must be docked and still awaiting a decision before disposition.");
+      return;
+    }
+    if (isOverride && !overrideReason.trim()) {
+      setError("Add a justification to override the AI suggestion.");
+      return;
+    }
     setSubmitting(true);
     setError("");
     try {
-      await onConfirm(consignment.id, reason, capaCode, quarantineBay, notes, notifyQA, mode);
+      await onConfirm(consignment.id, reason, capaCode, quarantineBay, notes, notifyQA, mode, { decisionSuggestion, overrideReason });
       onClose();
     } catch (err) {
       setError(err?.message || "Could not record receiving decision.");
@@ -61,6 +75,7 @@ export default function QuarantineModal({
               </p>
             </div>
           </div>
+
           <button className="modal-close-btn" onClick={onClose}>
             <X size={18} />
           </button>
@@ -87,6 +102,8 @@ export default function QuarantineModal({
               <span className="value">{consignment.carrierDriver} ({consignment.vehicleId})</span>
             </div>
           </div>
+
+          <DecisionSuggestion consignment={consignment} decision={decision} overrideReason={overrideReason} onOverrideReasonChange={setOverrideReason} />
 
           <div className="form-group">
             <label className="form-label">
@@ -184,7 +201,7 @@ export default function QuarantineModal({
             <button type="button" className="btn-secondary" onClick={onClose} disabled={submitting}>
               Dismiss
             </button>
-            <button type="submit" className="btn-primary btn-primary--rose" disabled={submitting}>
+            <button type="submit" className="btn-primary btn-primary--rose" disabled={submitting || !isAssignmentDocked(consignment)}>
               <AlertOctagon size={16} />
               {submitting
                 ? "Persisting…"

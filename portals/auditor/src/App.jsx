@@ -268,7 +268,7 @@ export default function App() {
     [dispatch]
   );
 
-  const handleConfirmAdmit = async (id, storageLocation, notes) => {
+  const handleConfirmAdmit = async (id, storageLocation, notes, decisionMeta = {}) => {
     const target = consignments.find((c) => c.id === id);
     if (!target) throw new Error("Shipment not found.");
     if ((target.facilityId || "") !== facilityId) {
@@ -300,6 +300,8 @@ export default function App() {
         auditedAt,
         auditorId: profile?.userId || facilityId,
         auditorName,
+        aiDecisionSuggestion: decisionMeta.decisionSuggestion,
+        decisionOverrideReason: decisionMeta.overrideReason || "",
       },
       "shipments"
     );
@@ -330,6 +332,8 @@ export default function App() {
         qualityCondition: "Good",
         packagingCondition: "Intact",
         auditNotes: notes,
+        aiDecisionSuggestion: decisionMeta.decisionSuggestion,
+        decisionOverrideReason: decisionMeta.overrideReason || "",
       },
       "reports"
     );
@@ -351,7 +355,8 @@ export default function App() {
     quarantineBay,
     notes,
     _notifyQA,
-    mode = "QUARANTINED"
+    mode = "QUARANTINED",
+    decisionMeta = {}
   ) => {
     const target = consignments.find((c) => c.id === id);
     if (!target) throw new Error("Shipment not found.");
@@ -386,6 +391,8 @@ export default function App() {
         auditedAt,
         auditorId: profile?.userId || facilityId,
         auditorName,
+        aiDecisionSuggestion: decisionMeta.decisionSuggestion,
+        decisionOverrideReason: decisionMeta.overrideReason || "",
       },
       "shipments"
     );
@@ -415,6 +422,8 @@ export default function App() {
         qualityCondition: disposition === "REJECTED" ? "Rejected" : "Quarantined",
         packagingCondition: "Non-conformance flagged",
         auditNotes: `${capaCode}: ${reason}. ${notes}`,
+        aiDecisionSuggestion: decisionMeta.decisionSuggestion,
+        decisionOverrideReason: decisionMeta.overrideReason || "",
       },
       "reports"
     );
