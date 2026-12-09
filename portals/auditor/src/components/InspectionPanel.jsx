@@ -13,6 +13,7 @@ import {
   FlaskConical
 } from "lucide-react";
 import AiPredictionCard from "../../../../src/components/AiPredictionCard";
+import { useTheme } from "../context/ThemeContext";
 import { isAssignmentDocked } from "../utils/decisionSupport";
 
 export default function InspectionPanel({
@@ -23,6 +24,7 @@ export default function InspectionPanel({
   onPreviewGRN,
   onAddAuditNote,
 }) {
+  const { theme } = useTheme();
   const [noteText, setNoteText] = useState("");
   const [showNoteInput, setShowNoteInput] = useState(false);
 
@@ -126,6 +128,7 @@ export default function InspectionPanel({
         </div>
 
         <AiPredictionCard
+          theme={theme}
           telemetry={c.timeSeriesData}
           tempMax={c.targetTempBand?.max}
           batchId={c.id}

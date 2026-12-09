@@ -454,6 +454,7 @@ export default function LiveTrackingView({
           </div>
 
           <AiPredictionCard
+            theme={contextTheme}
             telemetry={activeConsignment.timeSeriesData}
             tempMax={activeConsignment.targetTempBand?.max}
             batchId={activeConsignment.id}
