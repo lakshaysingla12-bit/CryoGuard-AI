@@ -122,7 +122,7 @@ function App() {
       user: {
         id: "wrk-mcpe-001-01",
         name: "Priya Singh",
-        email: "worker@cryoguard.demo",
+        email: "worker@example.com",
         phone: "+91 98765 10000",
         role: "worker",
         companyId: "MCPE-001",

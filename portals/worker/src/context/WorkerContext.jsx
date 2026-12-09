@@ -22,7 +22,7 @@ export function WorkerProvider({ children }) {
     return {
       id: "wrk-mcpe-001-01",
       name: "Priya Singh",
-      email: "worker@cryoguard.demo",
+      email: "worker@example.com",
       phone: "+91 98765 10000",
       role: "worker",
       companyId: "MCPE-001",
@@ -150,11 +150,11 @@ export function WorkerProvider({ children }) {
     };
   }, [loadDriverData]);
 
-  function updateWorker(details) {
-    setWorker((previous) => ({
-      ...previous,
-      ...details,
-    }));
+  async function updateWorker(details) {
+    if (!worker?.id) throw new Error("Your driver account could not be found.");
+    const saved = await patchResource("users", worker.id, details, "users");
+    const updatedWorker = { ...worker, ...saved, ...details };
+    setWorker(updatedWorker);
     try {
       const session = JSON.parse(localStorage.getItem("cryoguard_demo_session") || "null");
       if (String(session?.role || "").toLowerCase() === "worker") {
@@ -162,13 +162,14 @@ export function WorkerProvider({ children }) {
           "cryoguard_demo_session",
           JSON.stringify({
             ...session,
-            user: { ...session.user, ...details },
+            user: updatedWorker,
           })
         );
       }
     } catch {
-      // Profile changes still apply in memory if storage is unavailable
+      // The shared user record is already saved.
     }
+    return updatedWorker;
   }
 
   async function setAssignmentStatus(id, status) {

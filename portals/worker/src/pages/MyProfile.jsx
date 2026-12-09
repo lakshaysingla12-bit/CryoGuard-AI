@@ -15,6 +15,7 @@ export default function MyProfile() {
   });
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     setForm({
@@ -32,7 +33,7 @@ export default function MyProfile() {
     setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const cleanName = form.name.trim();
     const cleanEmail = form.email.trim();
@@ -47,14 +48,21 @@ export default function MyProfile() {
       return;
     }
 
-    updateWorker({
-      name: cleanName,
-      email: cleanEmail,
-      phone: cleanPhone,
-      location: form.location.trim(),
-    });
-    setSaved(true);
-    showToast?.("Your driver profile has been updated.", "success");
+    setSaving(true);
+    try {
+      await updateWorker({
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        location: form.location.trim(),
+      });
+      setSaved(true);
+      showToast?.("Your driver profile has been updated.", "success");
+    } catch (saveError) {
+      setError(saveError.message || "Your driver profile could not be saved.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const initials = (form.name || "DR")
@@ -116,6 +124,11 @@ export default function MyProfile() {
             <input value={worker?.companyName || "Mumbai Coastal Protein Exports"} readOnly />
           </label>
 
+          <label>
+            <span>Login Account ID</span>
+            <input value={worker?.accountId || worker?.id || "—"} readOnly />
+          </label>
+
           {worker?.companyId && (
             <label>
               <span>Company ID</span>
@@ -146,8 +159,8 @@ export default function MyProfile() {
         )}
 
         <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginTop: "1.25rem" }}>
-          <button type="submit" className="worker-primary-btn">
-            Save profile
+          <button type="submit" className="worker-primary-btn" disabled={saving}>
+            {saving ? "Saving…" : "Save profile"}
           </button>
           {saved && (
             <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", color: "#4ade80", fontSize: "0.85rem" }}>
