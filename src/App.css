@@ -6633,9 +6633,10 @@ header.lp-nav {
 }
 
 .auth-overlay .auth-login-card {
-  height: fit-content !important;
+  height: auto !important;
   min-height: 0 !important;
   flex: none !important;
+  align-self: center;
   padding-bottom: 24px !important;
 }
 
@@ -6643,7 +6644,7 @@ header.lp-nav {
   box-sizing: border-box;
   min-width: 0;
   min-height: 0 !important;
-  height: fit-content !important;
+  height: auto !important;
   flex: 0 0 auto;
   animation: none;
   transform: none;

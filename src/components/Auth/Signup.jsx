@@ -145,7 +145,7 @@ export default function Signup({
     setFormData((prev) => ({
       ...prev,
       role: demo.role,
-      email: demo.email,
+      email: roleKey === "worker" ? demo.phone : demo.email,
       password: demo.password,
     }));
     setErrors({});
@@ -161,7 +161,11 @@ export default function Signup({
 
     if (isLogin) {
       if (!formData.email.trim()) {
-        newErrors.email = "Account ID or email is required.";
+        newErrors.email = formData.role === "worker"
+          ? "Account ID or mobile number is required."
+          : "Account ID or email is required.";
+      } else if (formData.role === "worker" && /^[+\d\s().-]+$/.test(formData.email.trim()) && formData.email.replace(/\D/g, "").length < 10) {
+        newErrors.email = "Enter a valid 10-digit mobile number or driver account ID.";
       }
       if (!formData.password) {
         newErrors.password = "Password is required.";
@@ -206,9 +210,12 @@ export default function Signup({
         if (!formData.vehicleId.trim()) {
           newErrors.vehicleId = "Assigned Vehicle ID is required (e.g. TRK-01).";
         }
+        if (!/^\d{10}$/.test(formData.phone)) {
+          newErrors.phone = "Enter a 10-digit mobile number for driver sign-in.";
+        }
       } else if (formData.role === "auditor") {
         if (!formData.facilityName.trim()) {
-          newErrors.facilityName = "Receiving facility or hospital name is required for Auditors.";
+          newErrors.facilityName = "Receiving facility name is required for Auditors.";
         }
       }
     }
@@ -265,6 +272,7 @@ export default function Signup({
     setGeneralError("");
     setFormData((prev) => ({
       ...prev,
+      role: !loginState && prev.role === "worker" ? "manager" : prev.role,
       email: !loginState && prev.role === "auditor"
           ? makeAccountEmail(prev.facilityName, prev.location)
           : "",
@@ -375,7 +383,7 @@ export default function Signup({
     <div className="auth-field">
       <label htmlFor="email">
         {isLogin
-          ? "Account ID or Email"
+          ? formData.role === "worker" ? "Account ID or Mobile Number" : "Account ID or Email"
           : formData.role === "manager"
             ? "Company Email Address"
             : formData.role === "auditor"
@@ -391,10 +399,10 @@ export default function Signup({
         readOnly={!isLogin && formData.role === "auditor"}
         placeholder={isLogin
           ? formData.role === "worker"
-            ? `${DEMO_CREDENTIALS.worker.email} or ${DEMO_CREDENTIALS.worker.id}`
+            ? `10-digit mobile number or ${DEMO_CREDENTIALS.worker.id}`
             : formData.role === "auditor"
-              ? `${DEMO_CREDENTIALS.auditor.email} or ${DEMO_CREDENTIALS.auditor.id}`
-              : `${DEMO_CREDENTIALS.manager.email} or ${DEMO_CREDENTIALS.manager.id}`
+              ? "Enter your generated account ID or facility email"
+              : "Enter your generated account ID or company email"
           : formData.role === "worker"
             ? "name@company.com"
             : formData.role === "manager" ? "name@company.com" : "Generated from facility name and city"}
@@ -522,8 +530,8 @@ export default function Signup({
                 onClick={() => handleQuickDemoSelect("worker")}
                 style={{
                   padding: "6px 4px",
-                  background: formData.role === "worker" && formData.email === DEMO_CREDENTIALS.worker.email ? "rgba(34, 197, 94, 0.2)" : "rgba(15, 23, 42, 0.8)",
-                  border: formData.role === "worker" && formData.email === DEMO_CREDENTIALS.worker.email ? "1px solid #22c55e" : "1px solid #334155",
+                  background: formData.role === "worker" && formData.email === DEMO_CREDENTIALS.worker.phone ? "rgba(34, 197, 94, 0.2)" : "rgba(15, 23, 42, 0.8)",
+                  border: formData.role === "worker" && formData.email === DEMO_CREDENTIALS.worker.phone ? "1px solid #22c55e" : "1px solid #334155",
                   borderRadius: "6px",
                   color: "#e2e8f0",
                   cursor: "pointer",
@@ -535,8 +543,8 @@ export default function Signup({
                 }}
               >
                 <Truck size={14} color="#22c55e" />
-                <span style={{ fontWeight: 600 }}>Worker</span>
-                <span style={{ fontSize: "9px", color: "#94a3b8" }}>Priya · {DEMO_CREDENTIALS.worker.id}</span>
+                <span style={{ fontWeight: 600 }}>Driver</span>
+                <span style={{ fontSize: "9px", color: "#94a3b8" }}>Priya · {DEMO_CREDENTIALS.worker.phone}</span>
               </button>
 
               <button
@@ -578,8 +586,8 @@ export default function Signup({
               className={errors.role ? "auth-input-error" : ""}
             >
               <option value="manager">Company Manager (Fleet & Operations)</option>
-              <option value="auditor">Hospital / Facility Auditor (Quality & Intake)</option>
-              <option value="worker">Driver / Cold-Chain Worker</option>
+              <option value="auditor">Receiving Facility Auditor (Quality & Intake)</option>
+              {isLogin && <option value="worker">Driver</option>}
             </select>
             {errors.role && <span className="auth-error">{errors.role}</span>}
           </div>
@@ -731,14 +739,14 @@ export default function Signup({
           {!isLogin && formData.role === "auditor" && (
             <>
               <div className="auth-field">
-                <label htmlFor="facilityName">Destination Hospital / Receiving Facility</label>
+                <label htmlFor="facilityName">Receiving Facility</label>
                 <input
                   type="text"
                   id="facilityName"
                   name="facilityName"
                   value={formData.facilityName}
                   onChange={handleChange}
-                  placeholder="e.g. AIIMS Hospital or Pune Vaccine Distribution Hub"
+                  placeholder="e.g. AIIMS or Pune Vaccine Distribution Hub"
                   className={errors.facilityName ? "auth-input-error" : ""}
                 />
                 {errors.facilityName && <span className="auth-error">{errors.facilityName}</span>}
@@ -854,8 +862,8 @@ export default function Signup({
               {loading
                 ? "Connecting…"
                 : isLogin
-                ? `Enter ${formData.role === "manager" ? "Manager" : formData.role === "auditor" ? "Auditor" : "Worker"} Portal`
-                : `Register as ${formData.role === "manager" ? "Manager" : formData.role === "auditor" ? "Auditor" : "Worker"}`}
+                ? `Enter ${formData.role === "manager" ? "Manager" : formData.role === "auditor" ? "Auditor" : "Driver"} Portal`
+                : `Register as ${formData.role === "manager" ? "Manager" : "Auditor"}`}
             </span>
             <ArrowRight size={17} />
           </button>

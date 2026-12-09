@@ -74,11 +74,11 @@ const LANDING_PLATFORM_CONTEXT = {
   ],
   portals: [
     "Fleet Manager Portal: Live fleet tracking map, route isolation, reefer health, alert resolution, AI predictions, inventory, and compliance reports.",
-    "Worker Cockpit: In-cab dark cockpit, worker performance score, digital tasks, live turn-by-turn route monitoring, assigned shipments, and issue reporting.",
+    "Driver Cockpit: In-cab dark cockpit, driver performance score, digital tasks, live turn-by-turn route monitoring, assigned shipments, and issue reporting.",
     "Auditor Portal: Inbound transport radar, 9-checkpoint telemetry inspection, 1-click Admit or Quarantine decisions, Intake Ledger, and Goods Receiving Notes (GRN) PDFs.",
   ],
   demoAccountsAvailable:
-    "Click Sign In on the navigation bar to use 1-click demo credentials for Fleet Manager (Arvind Kapoor, manager@cryoguard.demo), Ground Worker (Priya Singh, worker@cryoguard.demo), or Receiving Auditor (Kabir Anand, auditor@cryoguard.demo), all using password123.",
+    "Click Sign In on the navigation bar to use 1-click demo credentials for Fleet Manager (Arvind Kapoor), Driver (Priya Singh, mobile 9876510000), or Receiving Auditor (Kabir Anand), all using password123.",
   whyCryoGuard: [
     "Prevent problems, don't just report them: focuses on what is likely to happen next instead of only reporting past failures.",
     "Complete operational visibility: temperature, location, shipment status, and alerts in one interface.",
@@ -132,6 +132,10 @@ export default function Landing() {
   const handleAuthenticate = async (payload) => {
     if (payload.isSignup) {
       const res = await registerNewAccount(payload);
+      if (res.user?.accountId) {
+        const roleName = payload.role === "manager" ? "Manager" : "Auditor";
+        window.alert(`${roleName} account created.\nYour account ID is ${res.user.accountId}.\nSave this ID to sign in again.`);
+      }
       window.location.assign(res.portalPath);
     } else {
       const portalPath = await loginWithDemoAccount(payload);

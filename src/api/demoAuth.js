@@ -22,6 +22,7 @@ export const DEMO_CREDENTIALS = {
     role: "worker",
     email: "worker@cryoguard.demo",
     id: "wrk-mcpe-001-01",
+    phone: "9876510000",
     password: "password123",
     name: "Priya Singh",
     companyId: "MCPE-001",
@@ -73,10 +74,38 @@ async function readCollection(name) {
 }
 
 const normalize = (value) => String(value || "").trim().toLowerCase();
+const normalizePhone = (value) => String(value || "").replace(/\D/g, "").slice(-10);
+const matchesPhone = (phone, identifier) =>
+  /^[+\d\s().-]+$/.test(String(identifier || "").trim()) &&
+  normalizePhone(identifier).length === 10 &&
+  normalizePhone(phone) === normalizePhone(identifier);
+
+function generateOrganizationAccountId(organizationName, accounts) {
+  const words = normalizeOrganizationName(organizationName).split(/\s+/).filter(Boolean);
+  let acronym = (words.length > 1
+    ? words.map((word) => word[0]).join("")
+    : (words[0] || "CG").slice(0, 3)
+  ).replace(/[^a-z]/g, "").toUpperCase().slice(0, 4);
+  if (acronym.length < 2) acronym = `${acronym}CG`.slice(0, 2);
+
+  const reservedIds = new Set([
+    ...Object.values(DEMO_CREDENTIALS).flatMap((account) => [account.id, account.accountId]),
+    ...accounts.flatMap((account) => [account.id, account.accountId, account.managerId, account.facilityId]),
+  ].map(normalize).filter(Boolean));
+  const suffixLength = 8 - acronym.length;
+  const suffixLimit = 10 ** suffixLength;
+
+  for (let attempt = 0; attempt < 10000; attempt += 1) {
+    const suffix = Math.floor(Math.random() * suffixLimit).toString().padStart(suffixLength, "0");
+    const accountId = `${acronym}${suffix}`;
+    if (!reservedIds.has(normalize(accountId))) return accountId;
+  }
+  throw new Error("Could not generate a unique account ID. Please try again.");
+}
 
 export function saveSession(role, user) {
   const cleanRole = String(role || user.role || "").toLowerCase();
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ role: cleanRole, accountId: user.id, user }));
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ role: cleanRole, accountId: user.accountId || user.id, user }));
   const scope = cleanRole === "auditor" ? `facility:${user.facilityId || user.id}` : `company:${user.companyId || user.id}`;
   localStorage.setItem(TOKEN_KEY, `demo-token:${user.id}:${scope}`);
   return `/portals/${cleanRole}/index.html`;
@@ -101,12 +130,15 @@ export async function loginWithDemoAccount(roleOrOptions, rawIdentifier, rawPass
   const key = normalize(identifier);
 
   if (!cleanRole) throw new Error("Please select your role (Manager, Auditor, or Worker).");
-  if (!key) throw new Error("Enter your account ID or email.");
+  if (!key) throw new Error(cleanRole === "worker" ? "Enter your account ID or mobile number." : "Enter your account ID or email.");
 
   // Check 1: Check Registered Users in LocalStorage
   const registered = getRegisteredAccounts();
   const regUser = registered.find(
-    (u) => normalize(u.role) === cleanRole && (normalize(u.email) === key || normalize(u.id) === key)
+    (u) => normalize(u.role) === cleanRole && (
+      normalize(u.email) === key || normalize(u.id) === key || normalize(u.accountId) === key ||
+      (cleanRole === "worker" && matchesPhone(u.phone, key))
+    )
   );
 
   if (regUser) {
@@ -122,6 +154,8 @@ export async function loginWithDemoAccount(roleOrOptions, rawIdentifier, rawPass
     demoAccount &&
     (normalize(demoAccount.email) === key ||
       normalize(demoAccount.id) === key ||
+      normalize(demoAccount.accountId) === key ||
+      (cleanRole === "worker" && matchesPhone(demoAccount.phone, key)) ||
       key === cleanRole)
   ) {
     if (password && password !== "password123" && password !== demoAccount.password) {
@@ -135,7 +169,7 @@ export async function loginWithDemoAccount(roleOrOptions, rawIdentifier, rawPass
     const managers = await readCollection("companyManagers");
     const companies = await readCollection("companies");
     const manager = managers.find((entry) =>
-      [entry.id, entry.managerId, entry.email].some((val) => normalize(val) === key)
+      [entry.accountId, entry.id, entry.managerId, entry.email, ...(entry.aliasEmails || [])].some((val) => normalize(val) === key)
     );
     if (manager) {
       if (password && manager.password && manager.password !== password && password !== "password123") {
@@ -159,7 +193,8 @@ export async function loginWithDemoAccount(roleOrOptions, rawIdentifier, rawPass
     const worker = users.find(
       (entry) =>
         normalize(entry.role) === "worker" &&
-        [entry.id, entry.email].some((val) => normalize(val) === key)
+        ([entry.id, entry.accountId, entry.email].some((val) => normalize(val) === key) ||
+          matchesPhone(entry.phone, key))
     );
     if (worker) {
       if (password && worker.password && worker.password !== password && password !== "password123") {
@@ -174,7 +209,7 @@ export async function loginWithDemoAccount(roleOrOptions, rawIdentifier, rawPass
     const auditor = users.find(
       (entry) =>
         normalize(entry.role) === "auditor" &&
-        [entry.id, entry.facilityId, entry.email].some((val) => normalize(val) === key)
+        [entry.accountId, entry.id, entry.facilityId, entry.email, ...(entry.aliasEmails || [])].some((val) => normalize(val) === key)
     );
     if (auditor) {
       if (password && auditor.password && auditor.password !== password && password !== "password123") {
@@ -205,8 +240,8 @@ export async function loginWithDemoAccount(roleOrOptions, rawIdentifier, rawPass
 
 export async function registerNewAccount(formData) {
   const role = normalize(formData.role);
-  if (!role || !["manager", "auditor", "worker"].includes(role)) {
-    throw new Error("Please select Manager, Auditor, or Worker role for signup.");
+  if (!role || !["manager", "auditor"].includes(role)) {
+    throw new Error("Drivers cannot create accounts. Sign in with the account ID or mobile number provided by your manager.");
   }
   if (!formData.fullName || formData.fullName.trim().length < 2) {
     throw new Error("Please enter your full name.");
@@ -219,7 +254,7 @@ export async function registerNewAccount(formData) {
   if (isOrganizationRole && (!organizationName || organizationName.trim().length < 2)) {
     throw new Error(role === "manager"
       ? "Please enter your company name."
-      : "Please enter the receiving facility or hospital name.");
+      : "Please enter the receiving facility name.");
   }
   if (!formData.password || formData.password.length < 6) {
     throw new Error("Password must be at least 6 characters.");
@@ -227,7 +262,6 @@ export async function registerNewAccount(formData) {
   if (formData.phone && !/^\d{10}$/.test(formData.phone)) {
     throw new Error("Contact phone must contain exactly 10 digits.");
   }
-
   const accountEmail = role === "auditor"
     ? normalize(makeAccountEmail(organizationName, formData.location))
     : normalize(formData.email);
@@ -254,8 +288,8 @@ export async function registerNewAccount(formData) {
 
     if (existingAccounts.some(isSameOrganizationAccount)) {
       throw new Error(role === "manager"
-        ? "An account already exists for this company. Please sign in with its company email."
-        : "An auditor account already exists for this facility. Please sign in with its facility account email.");
+        ? "An account already exists for this company. Please sign in with its email or account ID."
+        : "An auditor account already exists for this facility. Please sign in with its email or account ID.");
     }
     if (remoteAccounts.some(isSameOrganizationAccount)) {
       throw new Error(role === "manager"
@@ -279,6 +313,9 @@ export async function registerNewAccount(formData) {
   }
 
   const stamp = Date.now().toString(36).toUpperCase();
+  const accountId = isOrganizationRole
+    ? generateOrganizationAccountId(organizationName, [...existingAccounts, ...remoteAccounts])
+    : "";
   let newUser;
 
   if (role === "manager") {
@@ -292,6 +329,7 @@ export async function registerNewAccount(formData) {
     newUser = {
       id: newId,
       managerId: newId,
+      accountId,
       name: formData.fullName.trim(),
       email: accountEmail,
       password: formData.password,
@@ -310,6 +348,7 @@ export async function registerNewAccount(formData) {
     await Promise.allSettled([
       postResource("companies", {
         id: companyId,
+        accountId,
         name: companyName,
         sourceLocation: location,
         sourceName,
@@ -346,6 +385,7 @@ export async function registerNewAccount(formData) {
 
     newUser = {
       id: newId,
+      accountId,
       name: formData.fullName.trim(),
       email: accountEmail,
       password: formData.password,
@@ -363,6 +403,7 @@ export async function registerNewAccount(formData) {
 
     await postResource("facilities", {
       id: facilityId,
+      accountId,
       name: facilityName,
       type: facilityType,
       location,
