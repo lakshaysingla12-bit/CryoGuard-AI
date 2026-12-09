@@ -13,11 +13,13 @@ import TeamSupervision from "../components/TeamSupervision.jsx";
 import AiPredictionCard from "../../../../src/components/AiPredictionCard.jsx";
 import { alertIcon, timeAgo } from "../utils";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useTheme } from "../context/ThemeContext.jsx";
 import { setShipmentStatusFilter } from "../store/dashboardSlice.js";
 
 const shipmentFilterOptions = ["All", "In Transit", "Delayed", "Critical", "Delivered"];
 
 function Dashboard() {
+  const { theme } = useTheme();
   const { user } = useAuth();
   const { vehicles, alerts: liveAlerts, summary, tick, showToast } = useLive();
   const [selectedVehicleId, setSelectedVehicleId] = useState(null);
@@ -264,6 +266,7 @@ function Dashboard() {
       {previewVehicle && (
         <div className="mb-4">
           <AiPredictionCard
+            theme={theme}
             telemetry={previewTelemetry}
             tempMax={previewVehicle.maxTemp}
             batchId={previewVehicle.shipmentId || previewVehicle.id}
@@ -344,18 +347,20 @@ function Dashboard() {
         <div className="col-lg-4">
           <div className="card-box h-100">
             <h5 className="card-title-text">Shipment Status</h5>
-            <ResponsiveContainer width="100%" height={200}>
-              <PieChart>
-                <Pie data={pieData} dataKey="value" nameKey="label" innerRadius={55} outerRadius={80} paddingAngle={3} stroke="none">
-                  {pieData.map((status) => <Cell key={status.label} fill={status.color} />)}
-                </Pie>
-                <Tooltip
-                  contentStyle={{ background: "#0f1520", border: "1px solid #1f2a3a", borderRadius: 8, color: "#e5e9f0" }}
-                  labelStyle={{ color: "#e5e9f0" }}
-                  itemStyle={{ color: "#e5e9f0" }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
+            <div className="shipment-status-chart">
+              <ResponsiveContainer width="100%" height={200}>
+                <PieChart>
+                  <Pie data={pieData} dataKey="value" nameKey="label" innerRadius={55} outerRadius={80} paddingAngle={3} stroke="none">
+                    {pieData.map((status) => <Cell key={status.label} fill={status.color} />)}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{ background: "#0f1520", border: "1px solid #1f2a3a", borderRadius: 8, color: "#e5e9f0" }}
+                    labelStyle={{ color: "#e5e9f0" }}
+                    itemStyle={{ color: "#e5e9f0" }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
             <div className="d-flex flex-wrap gap-3 justify-content-center small">
               {shipmentStatuses.map((status) => (
                 <span key={status.label}>

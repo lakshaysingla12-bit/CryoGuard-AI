@@ -906,3 +906,14 @@ html[data-theme="light"] .modal-content { color: #172033; background: #ffffff; b
   .supervision-table { min-width: 840px; }
   .manage-workers-button { min-height: 42px; }
 }
+
+/* Keep pointer clicks on the status chart from leaving a persistent outline. */
+.shipment-status-chart :focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Retain a clear indicator for keyboard navigation. */
+.shipment-status-chart :focus-visible {
+  outline: 2px solid var(--accent, #38bdf8);
+  outline-offset: 3px;
+}
