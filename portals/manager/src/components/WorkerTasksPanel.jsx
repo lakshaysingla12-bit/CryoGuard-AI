@@ -19,7 +19,7 @@ function WorkerTasksPanel({ workerId }) {
 
   if (!users || !assignments || !shipments) return null;
 
-  const worker = users.find((entry) => entry.id === workerId && entry.role === "Worker");
+  const worker = users.find((entry) => entry.id === workerId && ["Worker", "Driver"].includes(entry.role));
   if (!worker) return null;
 
   const workerTasks = assignments

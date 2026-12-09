@@ -52,6 +52,8 @@ function matchesScope(row, scope) {
   return (row.facilityId || row.hospitalId) === scope.id;
 }
 
+const isDriver = (role) => ["driver", "worker"].includes(String(role || "").toLowerCase());
+
 export async function api(path, { method = "GET", body } = {}) {
   const url = new URL(path, window.location.origin);
   const route = url.pathname;
@@ -480,13 +482,13 @@ export async function api(path, { method = "GET", body } = {}) {
   if (route === "/assignments" && verb === "POST") {
     const scope = getDemoScope();
     if (scope?.type === "company" && body.companyId !== scope.id) throw new Error("Tasks can only be assigned within your company.");
-    if (scope?.type === "facility") throw new Error("Receiving auditors cannot assign worker tasks.");
+    if (scope?.type === "facility") throw new Error("Receiving auditors cannot assign driver tasks.");
     if (scope?.type === "company") {
       const [worker, shipment] = await Promise.all([
         request(`/users/${encodeURIComponent(body.workerId)}`),
         body.shipmentId ? request(`/shipments/${encodeURIComponent(body.shipmentId)}`) : Promise.resolve(null),
       ]);
-      if (worker.companyId !== scope.id || worker.role !== "Worker") throw new Error("Choose a worker from your company.");
+      if (worker.companyId !== scope.id || !isDriver(worker.role)) throw new Error("Choose a driver from your company.");
       if (shipment && shipment.companyId !== scope.id) throw new Error("This shipment is outside your company.");
     }
     return request(route, { method: verb, body });
@@ -497,10 +499,10 @@ export async function api(path, { method = "GET", body } = {}) {
     const assignment = await request(`/assignments/${encodeURIComponent(assignmentMatch[1])}`);
     const scope = getDemoScope();
     if (scope && !matchesScope(assignment, scope)) throw new Error("This task is outside your company or facility.");
-    if (scope?.type === "facility") throw new Error("Receiving auditors cannot edit worker tasks.");
+    if (scope?.type === "facility") throw new Error("Receiving auditors cannot edit driver tasks.");
     if (scope?.type === "company") {
       const worker = await request(`/users/${encodeURIComponent(body.workerId || assignment.workerId)}`);
-      if (worker.companyId !== scope.id || worker.role !== "Worker") throw new Error("Choose a worker from your company.");
+      if (worker.companyId !== scope.id || !isDriver(worker.role)) throw new Error("Choose a driver from your company.");
       if (body.shipmentId) {
         const shipment = await request(`/shipments/${encodeURIComponent(body.shipmentId)}`);
         if (shipment.companyId !== scope.id) throw new Error("This shipment is outside your company.");
@@ -613,7 +615,7 @@ export async function api(path, { method = "GET", body } = {}) {
   if (route === "/users" && verb === "GET") {
     const users = await request(route);
     const scope = getDemoScope();
-    if (scope?.type === "company") return users.filter((user) => user.role === "Worker" && user.companyId === scope.id);
+    if (scope?.type === "company") return users.filter((user) => isDriver(user.role) && user.companyId === scope.id);
     if (scope?.type === "facility") return users.filter((user) => user.role === "Auditor" && (user.facilityId || user.hospitalId) === scope.id);
     return users;
   }
@@ -621,7 +623,7 @@ export async function api(path, { method = "GET", body } = {}) {
   if (route === "/users" && verb === "POST") {
     const scope = getDemoScope();
     if (scope?.type === "company") {
-      if (body.role !== "Worker") throw new Error("Company managers can add driver accounts only.");
+      if (!isDriver(body.role)) throw new Error("Company managers can add driver accounts only.");
       const [company, manager] = await Promise.all([
         request("/companies").then((rows) => rows.find((entry) => entry.id === scope.id)),
         request("/companyManagers").then((rows) => rows.find((entry) => entry.id === scope.userId)),
@@ -648,8 +650,8 @@ export async function api(path, { method = "GET", body } = {}) {
   if (userMatch && (verb === "PATCH" || verb === "DELETE")) {
     const current = await request(`/users/${encodeURIComponent(userMatch[1])}`);
     const scope = getDemoScope();
-    if (scope?.type === "company" && (current.role !== "Worker" || current.companyId !== scope.id)) throw new Error("This worker is outside your company.");
-    if (scope?.type === "company" && body?.role && body.role !== "Worker") throw new Error("Company managers can manage workers only.");
+    if (scope?.type === "company" && (!isDriver(current.role) || current.companyId !== scope.id)) throw new Error("This driver is outside your company.");
+    if (scope?.type === "company" && body?.role && !isDriver(body.role)) throw new Error("Company managers can manage drivers only.");
     if (scope?.type === "facility") throw new Error("Auditors cannot edit users here.");
     if (verb === "DELETE") return request(route, { method: verb });
     const company = scope?.type === "company" ? (await request("/companies")).find((entry) => entry.id === scope.id) : null;
@@ -667,7 +669,7 @@ export async function api(path, { method = "GET", body } = {}) {
     if (scope?.type === "company" && body.companyId !== scope.id) throw new Error("You can only message drivers in your company.");
     if (scope?.type === "company") {
       const recipient = await request(`/users/${encodeURIComponent(body.toUserId || body.workerId)}`);
-      if (recipient.companyId !== scope.id || recipient.role !== "Worker") throw new Error("You can only message drivers in your company.");
+      if (recipient.companyId !== scope.id || !isDriver(recipient.role)) throw new Error("You can only message drivers in your company.");
     }
     const created = await request(route, { method: verb, body });
     broadcastDataSync("messages", { id: created?.id });

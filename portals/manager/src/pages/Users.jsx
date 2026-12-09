@@ -13,7 +13,7 @@ import { useLive } from "../context/LiveContext.jsx";
 const emptyForm = {
   name: "",
   email: "",
-  role: "Worker",
+  role: "Driver",
   team: "",
   status: "Active",
   location: "",
@@ -62,7 +62,7 @@ export default function Users() {
     setForm({
       name: user.name || "",
       email: user.email || "",
-      role: user.role || "Worker",
+      role: user.role === "Worker" ? "Driver" : user.role || "Driver",
       team: user.team || "",
       status: user.status || "Active",
       location: user.location || "",
@@ -83,7 +83,7 @@ export default function Users() {
   function handleChange(event) {
     const { name, value } = event.target;
     setForm((current) => {
-      if (name === "name" && currentUser.companyId && current.role === "Worker" && !editingId) {
+      if (name === "name" && currentUser.companyId && current.role === "Driver" && !editingId) {
         const suffix = currentUser.companyId.toLowerCase();
         const localName = value.toLowerCase().trim().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "");
         return { ...current, name: value, email: localName ? `${localName}.${suffix}@example.com` : "" };
@@ -106,13 +106,15 @@ export default function Users() {
       if (form.role === "Auditor" && !facility) {
         throw new Error("Select the facility this auditor is responsible for.");
       }
-      const companySuffix = currentUser.companyId?.toLowerCase();
-      const nextCompanyWorkerNumber = users.reduce((max, entry) => {
-        const match = entry.id.match(/-(\d+)$/);
-        return Math.max(max, Number(match?.[1] || 0));
+      const companyId = currentUser.companyId?.toUpperCase() || "CG-001";
+      const driverIdPrefix = `DR-${companyId}-`;
+      const nextCompanyDriverNumber = users.reduce((max, entry) => {
+        const id = String(entry.id || "");
+        const sequence = id.startsWith(driverIdPrefix) ? Number(id.slice(driverIdPrefix.length)) : 0;
+        return Math.max(max, sequence || 0);
       }, 0) + 1;
-      const userId = form.role === "Auditor" ? facility.id : (editingId || (currentUser.companyId && form.role === "Worker"
-        ? `wrk-${companySuffix}-${String(nextCompanyWorkerNumber).padStart(2, "0")}`
+      const userId = form.role === "Auditor" ? facility.id : (editingId || (currentUser.companyId && form.role === "Driver"
+        ? `DR-${companyId}-${String(nextCompanyDriverNumber).padStart(2, "0")}`
         : `usr-${Date.now()}`));
       const userPayload = form.role === "Auditor"
         ? {
@@ -126,7 +128,7 @@ export default function Users() {
             location: facility.location,
             locationId: facility.locationId,
           }
-        : { ...form, id: userId };
+        : { ...form, id: userId, ...(form.role === "Driver" ? { accountId: userId } : {}) };
 
       if (editingId) {
         const previous = users.find((user) => user.id === editingId);
@@ -153,7 +155,7 @@ export default function Users() {
 
       closeForm();
       await loadUsers();
-      const roleWord = form.role === "Worker" ? "Driver" : form.role;
+      const roleWord = form.role;
       showToast({ title: wasEditing ? `${roleWord} updated` : `${roleWord} added`, message: `${savedName} · ${userId}`, kind: "success" });
     } catch (err) {
       setError(err.message || "Could not save driver details.");
@@ -245,7 +247,7 @@ export default function Users() {
                 onChange={handleChange}
                 disabled={Boolean(currentUser.companyId)}
               >
-                <option value="Worker">Driver</option>
+                <option value="Driver">Driver</option>
                 {!currentUser.companyId && <><option>Manager</option><option>Auditor</option></>}
               </select>
             </label>
@@ -403,14 +405,14 @@ export default function Users() {
                   <tr key={user.id}>
                     <td>{user.name}</td>
                     <td>{user.email}</td>
-                    <td>{user.role === "Worker" ? "Driver" : user.role}</td>
+                    <td>{["Worker", "Driver"].includes(user.role) ? "Driver" : user.role}</td>
                     <td>{user.team || "—"}</td>
                     <td>
-                      {user.role === "Worker" ? (user.companyName || user.team || "Company driver") :
+                      {["Worker", "Driver"].includes(user.role) ? (user.companyName || user.team || "Company driver") :
                         user.role === "Auditor" ? (user.facilityName || user.hospitalName || "Facility") :
                         user.role === "Company Manager" ? (user.companyName || "—") : "—"}
                     </td>
-                    <td>{user.role === "Worker" ? user.id : "—"}</td>
+                    <td>{["Worker", "Driver"].includes(user.role) ? user.id : "—"}</td>
                     <td>{user.status || "Active"}</td>
                     <td className="users-actions-cell">
                       <div className="d-flex justify-content-center gap-2">

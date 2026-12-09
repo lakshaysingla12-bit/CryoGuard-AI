@@ -27,7 +27,7 @@ function WorkerProfile() {
       await reloadAlerts();
       showToast({
         title: `Report ${reviewStatus.toLowerCase()}`,
-        message: `${report.type || "Worker report"} · ${report.workerName || "Worker"}`,
+        message: `${report.type || "Driver report"} · ${report.workerName || "Driver"}`,
         kind: "success",
       });
     } catch (error) {
@@ -41,7 +41,7 @@ function WorkerProfile() {
     return <div className="card-box text-secondary">Loading driver profile…</div>;
   }
 
-  const worker = users.find((entry) => entry.id === workerId && entry.role === "Worker");
+  const worker = users.find((entry) => entry.id === workerId && ["Worker", "Driver"].includes(entry.role));
   if (!worker) {
     return (
       <div className="card-box">
@@ -135,7 +135,7 @@ function WorkerProfile() {
               </article>
             ))}
           </div>
-        ) : <p className="text-secondary small mb-0">This worker has not reported an issue.</p>}
+        ) : <p className="text-secondary small mb-0">This driver has not reported an issue.</p>}
       </section>
 
       <section className="card-box" aria-labelledby="driver-shipments-title">

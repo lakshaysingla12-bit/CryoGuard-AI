@@ -33,7 +33,7 @@ function TeamSupervision() {
     );
   }
 
-  const workers = users.filter((user) => user.role === "Worker");
+  const workers = users.filter((user) => ["Worker", "Driver"].includes(user.role));
   const teamAssignments = manager?.companyId
     ? assignments.filter((assignment) => assignment.companyId === manager.companyId || assignment.supervisorId === manager.id)
     : assignments;
