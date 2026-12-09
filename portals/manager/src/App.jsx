@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 import Layout from "./components/Layout.jsx";
 
 import Dashboard from "./pages/Dashboard.jsx";
@@ -45,23 +46,26 @@ function App() {
   }
 
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/monitoring" element={<Monitoring />} />
-        <Route path="/shipments" element={<Shipments />} />
-        <Route path="/vehicles" element={<Vehicles />} />
-        <Route path="/alerts" element={<Alerts />} />
-        <Route path="/ai" element={<AiPredictions />} />
-        <Route path="/inventory" element={<Inventory />} />
-        <Route path="/reports" element={<Reports />} />
-        <Route path="/users" element={<Users />} />
-        <Route path="/workers/:workerId" element={<WorkerProfile />} />
-        <Route path="/my-profile" element={<MyProfile />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Route>
-    </Routes>
+    <>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/monitoring" element={<Monitoring />} />
+          <Route path="/shipments" element={<Shipments />} />
+          <Route path="/vehicles" element={<Vehicles />} />
+          <Route path="/alerts" element={<Alerts />} />
+          <Route path="/ai" element={<AiPredictions />} />
+          <Route path="/inventory" element={<Inventory />} />
+          <Route path="/reports" element={<Reports />} />
+          <Route path="/users" element={<Users />} />
+          <Route path="/workers/:workerId" element={<WorkerProfile />} />
+          <Route path="/my-profile" element={<MyProfile />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+      <SpeedInsights />
+    </>
   );
 }
 

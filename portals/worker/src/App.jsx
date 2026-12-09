@@ -1,5 +1,6 @@
 import "./App.css";
 import { HashRouter, Navigate, Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 import {
   LayoutDashboard,
   Radar,
@@ -178,6 +179,7 @@ function App() {
             </Routes>
             <WorkerChatMount />
           </WorkerShell>
+          <SpeedInsights />
         </HashRouter>
       </WorkerProvider>
     </SettingsProvider>
