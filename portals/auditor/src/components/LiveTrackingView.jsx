@@ -21,6 +21,7 @@ import ShipmentMap from "./ShipmentMap";
 import { useTheme } from "../context/ThemeContext";
 import AiPredictionCard from "../../../../src/components/AiPredictionCard";
 import { MONITORING_FILTERS } from "../../../../src/utils/statusConstants.js";
+import { isAssignmentDocked } from "../utils/decisionSupport";
 
 const FILTER_OPTIONS = [
   { key: MONITORING_FILTERS.ALL, label: "All" },
@@ -536,6 +537,7 @@ export default function LiveTrackingView({
               </div>
             ) : (
               <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+                {isAssignmentDocked(activeConsignment) ? <>
                 {onOpenAdmit && (
                   <button
                     type="button"
@@ -566,6 +568,7 @@ export default function LiveTrackingView({
                     <span>Quarantine</span>
                   </button>
                 )}
+                </> : <span className="decision-gate-note">Admit, Reject, and Quarantine become available after this assignment is docked.</span>}
               </div>
             )}
           </div>

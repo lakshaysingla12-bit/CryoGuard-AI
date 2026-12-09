@@ -6802,3 +6802,28 @@ body {
   border-color: #d9e2ec !important;
   color: #172033 !important;
 }
+.decision-ai-card {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid rgba(56, 189, 248, .32);
+  border-radius: 10px;
+  background: rgba(14, 165, 233, .07);
+  color: var(--text-primary, #e2e8f0);
+  font-size: .82rem;
+}
+.decision-ai-card__heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.decision-ai-card__heading > div { display: grid; gap: 3px; }
+.decision-ai-card__heading span, .decision-ai-card small { color: var(--text-muted, #94a3b8); }
+.decision-ai-card p { margin: 10px 0 5px; }
+.decision-ai-card ul { margin: 6px 0 10px; padding-left: 20px; display: grid; gap: 4px; }
+.decision-risk { border-radius: 999px; padding: 4px 8px; font-size: .7rem; background: rgba(16, 185, 129, .15); color: #34d399; }
+.decision-risk--elevated, .decision-risk--insufficient-data { background: rgba(245, 158, 11, .15); color: #fbbf24; }
+.decision-risk--high { background: rgba(244, 63, 94, .16); color: #fb7185; }
+.decision-ai-card__override { display: grid; gap: 6px; margin-top: 10px; color: #fbbf24; }
+.decision-ai-card__override textarea { width: 100%; resize: vertical; border-radius: 7px; border: 1px solid var(--border-subtle, #334155); background: var(--bg-card, #0f172a); color: var(--text-primary, #e2e8f0); padding: 8px; }
+.decision-gate-note { color: var(--text-muted, #94a3b8); font-size: .76rem; align-self: center; }
+.btn-disposition:disabled { opacity: .45; cursor: not-allowed; }
+.ledger-subline { display: block; margin-top: 4px; color: var(--text-muted, #94a3b8); font-size: .7rem; }
+.account-edit-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.account-edit-actions button { display: inline-flex; align-items: center; gap: 7px; }
+.profile-form-error { margin: 12px 0 0; color: #fb7185; font-size: .84rem; }

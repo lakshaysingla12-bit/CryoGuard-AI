@@ -56,6 +56,7 @@ import {
   addNotification,
 } from "./store";
 import "./styles/index.css";
+import { isAssignmentDocked } from "./utils/decisionSupport";
 
 const VIEW_TO_PATH = {
   dashboard: "/",
@@ -276,6 +277,14 @@ export default function App() {
     if (target.receiverDisposition !== "PENDING") {
       throw new Error(`Decision already locked (${target.receiverDisposition}).`);
     }
+    const currentRows = await fetchCollection("shipments", { facilityId });
+    const currentAssignment = (Array.isArray(currentRows) ? currentRows : []).find((row) => String(row.id) === String(id));
+    if (!currentAssignment) throw new Error("Shipment no longer belongs to this facility.");
+    if ((currentAssignment.facilityId || currentAssignment.destinationFacilityId || "") !== facilityId) throw new Error("Unauthorized: Shipment belongs to another facility.");
+    if ((currentAssignment.receiverDisposition || "PENDING") !== "PENDING") {
+      throw new Error(`Decision already locked (${currentAssignment.receiverDisposition}).`);
+    }
+    if (!isAssignmentDocked(currentAssignment)) throw new Error("Assignment must be docked before admission.");
 
     const auditedAt = new Date().toISOString();
     const auditorName = profile?.name || "Kabir Anand";
@@ -352,6 +361,14 @@ export default function App() {
     if (target.receiverDisposition !== "PENDING") {
       throw new Error(`Decision already locked (${target.receiverDisposition}).`);
     }
+    const currentRows = await fetchCollection("shipments", { facilityId });
+    const currentAssignment = (Array.isArray(currentRows) ? currentRows : []).find((row) => String(row.id) === String(id));
+    if (!currentAssignment) throw new Error("Shipment no longer belongs to this facility.");
+    if ((currentAssignment.facilityId || currentAssignment.destinationFacilityId || "") !== facilityId) throw new Error("Unauthorized: Shipment belongs to another facility.");
+    if ((currentAssignment.receiverDisposition || "PENDING") !== "PENDING") {
+      throw new Error(`Decision already locked (${currentAssignment.receiverDisposition}).`);
+    }
+    if (!isAssignmentDocked(currentAssignment)) throw new Error("Assignment must be docked before recording a disposition.");
 
     const disposition = mode === "REJECTED" ? "REJECTED" : "QUARANTINED";
     const auditedAt = new Date().toISOString();

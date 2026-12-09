@@ -13,6 +13,7 @@ import {
   FlaskConical
 } from "lucide-react";
 import AiPredictionCard from "../../../../src/components/AiPredictionCard";
+import { isAssignmentDocked } from "../utils/decisionSupport";
 
 export default function InspectionPanel({
   consignment,
@@ -40,6 +41,7 @@ export default function InspectionPanel({
 
   const c = consignment;
   const isLocked = c.receiverDisposition !== "PENDING";
+  const canDecide = isAssignmentDocked(c);
   const isAdmitted = c.receiverDisposition === "ADMITTED";
   const isRejected = c.receiverDisposition === "REJECTED";
   const isQuarantined = c.receiverDisposition === "QUARANTINED";
@@ -274,6 +276,8 @@ export default function InspectionPanel({
             <div className="action-buttons-row">
               <button
                 className="btn-disposition btn-disposition--admit"
+                disabled={!canDecide}
+                title={canDecide ? "Admit docked shipment" : "Decision available after the shipment is docked"}
                 onClick={() => onOpenAdmit(c)}
               >
                 <CheckCircle2 size={16} />
@@ -283,6 +287,8 @@ export default function InspectionPanel({
               {onOpenReject && (
                 <button
                   className="btn-disposition btn-disposition--quarantine"
+                  disabled={!canDecide}
+                  title={canDecide ? "Reject docked shipment" : "Decision available after the shipment is docked"}
                   onClick={() => onOpenReject(c)}
                 >
                   <AlertOctagon size={16} />
@@ -292,11 +298,14 @@ export default function InspectionPanel({
 
               <button
                 className="btn-disposition btn-disposition--quarantine"
+                disabled={!canDecide}
+                title={canDecide ? "Quarantine docked shipment" : "Decision available after the shipment is docked"}
                 onClick={() => onOpenQuarantine(c)}
               >
                 <AlertOctagon size={16} />
                 <span>Quarantine Batch</span>
               </button>
+              {!canDecide && <span className="decision-gate-note">Dock the assignment before recording a decision.</span>}
             </div>
           )}
 
