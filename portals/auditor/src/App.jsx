@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useEffect, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 import {
   LayoutDashboard,
   Radio,
@@ -904,6 +905,7 @@ export default function App() {
           trips: consignments,
         }}
       />
+      <SpeedInsights />
     </>
   );
 }
