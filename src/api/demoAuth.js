@@ -129,7 +129,7 @@ export async function loginWithDemoAccount(roleOrOptions, rawIdentifier, rawPass
   const cleanRole = normalize(role);
   const key = normalize(identifier);
 
-  if (!cleanRole) throw new Error("Please select your role (Manager, Auditor, or Worker).");
+  if (!cleanRole) throw new Error("Please select your role (Manager, Auditor, or Driver).");
   if (!key) throw new Error(cleanRole === "worker" ? "Enter your account ID or mobile number." : "Enter your account ID or email.");
 
   // Check 1: Check Registered Users in LocalStorage
@@ -357,25 +357,6 @@ export async function registerNewAccount(formData) {
       }, "companies"),
       postResource("companyManagers", newUser, "companyManagers"),
     ]);
-  } else if (role === "worker") {
-    const companyId = (formData.companyId || "MCPE-001").trim().toUpperCase();
-    const vehicleId = (formData.vehicleId || "TRK-" + stamp.slice(-3)).trim().toUpperCase();
-    const newId = "wrk-reg-" + stamp.toLowerCase();
-
-    newUser = {
-      id: newId,
-      name: formData.fullName.trim(),
-      email: accountEmail,
-      password: formData.password,
-      role: "Worker",
-      companyId,
-      companyName: (formData.companyName || "").trim() || "Mumbai Coastal Protein Exports",
-      location: formData.location || "Mumbai",
-      vehicleId,
-      status: "Active",
-      phone: formData.phone || "",
-      createdAt: new Date().toISOString(),
-    };
   } else {
     const newId = "aud-reg-" + stamp.toLowerCase();
     const facilityId = "FAC-" + stamp;
