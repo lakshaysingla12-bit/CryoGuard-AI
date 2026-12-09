@@ -6,6 +6,7 @@ import FleetMap from "../components/LiveFleetMap.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import StatsRow from "../components/StatsRow.jsx";
 import AiPredictionCard from "../../../../src/components/AiPredictionCard.jsx";
+import { useTheme } from "../context/ThemeContext.jsx";
 
 const statusLabel = { normal: "Normal", warning: "Warning", critical: "Critical" };
 
@@ -23,6 +24,7 @@ function getTemperatureStatus(vehicle) {
 }
 
 function Monitoring() {
+  const { theme } = useTheme();
   const { vehicles } = useLive();
   const [selectedId, setSelectedId] = useState("TRK-01");
 
@@ -138,6 +140,7 @@ function Monitoring() {
           </div>
 
           <AiPredictionCard
+            theme={theme}
             telemetry={telemetry}
             tempMax={selected.maxTemp}
             batchId={selected.shipmentId || selected.id}

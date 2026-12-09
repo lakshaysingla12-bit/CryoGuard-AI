@@ -3,8 +3,10 @@ import { api } from "../api/client";
 import { useLive } from "../context/LiveContext.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import AiPredictionCard from "../../../../src/components/AiPredictionCard.jsx";
+import { useTheme } from "../context/ThemeContext.jsx";
 
 function AiPredictions() {
+  const { theme } = useTheme();
   const { vehicles } = useLive();
   const activeVehicles = (vehicles || []).filter((v) => v.status === "In Transit");
   const [selectedId, setSelectedId] = useState("");
@@ -80,6 +82,7 @@ function AiPredictions() {
                 {selectedVehicle.origin} → {selectedVehicle.destination} · Driver {selectedVehicle.driver}
               </small>
               <AiPredictionCard
+                theme={theme}
                 telemetry={telemetryByVehicle[selectedVehicle.id] || []}
                 tempMax={selectedVehicle.maxTemp}
                 batchId={selectedVehicle.shipmentId || selectedVehicle.id}
