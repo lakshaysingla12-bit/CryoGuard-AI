@@ -513,7 +513,8 @@ export async function api(path, { method = "GET", body } = {}) {
         || users.find((entry) => entry.role === "Auditor" && (entry.facilityId || entry.hospitalId) === facility.id);
       return {
         id: facility.id,
-        loginId: facility.id,
+        auditorId: auditor?.id || "",
+        accountId: auditor?.accountId || auditor?.id || "",
         name: auditor?.name || facility.auditorName || "Auditor not assigned",
         email: auditor?.email || "",
         role: "Auditor",

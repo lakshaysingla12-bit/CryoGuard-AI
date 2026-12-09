@@ -357,12 +357,13 @@ export default function Users() {
         </div>
         <div className="table-responsive">
           <table className="table align-middle mb-0">
-            <thead><tr><th>Auditor</th><th>Receiving destination</th><th>Facility / login ID</th></tr></thead>
+            <thead><tr><th>Auditor</th><th>Receiving destination</th><th>Auditor account ID</th><th>Facility ID</th></tr></thead>
             <tbody>
               {(destinationAuditors || []).map((auditor) => <tr key={auditor.facilityId}>
                 <td><div className="fw-semibold">{auditor.name}</div><small className="text-secondary">{auditor.email || "Facility auditor"}</small></td>
                 <td><div>{auditor.facilityName}</div><small className="text-secondary">{auditor.facilityType} · {auditor.location}</small></td>
-                <td>{auditor.facilityId}</td>
+                <td>{auditor.accountId || auditor.auditorId || "—"}</td>
+                <td>{auditor.facilityId || "—"}</td>
               </tr>)}
             </tbody>
           </table>
