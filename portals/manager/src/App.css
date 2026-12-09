@@ -794,6 +794,33 @@ html[data-theme="light"] .modal-content { color: #172033; background: #ffffff; b
   table-layout: fixed;
 }
 
+.supervision-search {
+  position: relative;
+  display: block;
+  max-width: 420px;
+}
+.supervision-search > .bi-search {
+  position: absolute;
+  top: 50%;
+  left: .85rem;
+  z-index: 1;
+  color: var(--text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.supervision-search .form-control { padding-left: 2.4rem; }
+.supervision-table-scroll {
+  max-height: 350px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.supervision-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bs-body-bg, #111827);
+}
+
 .supervision-table .supervision-col-worker { width: 31%; }
 .supervision-table .supervision-col-tasks { width: 15%; }
 .supervision-table .supervision-col-progress { width: 22%; }

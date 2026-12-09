@@ -22,6 +22,7 @@ function TeamSupervision() {
   const [taskForm, setTaskForm] = useState({ task: "", shipmentId: "", dueAt: "", priority: "Normal", status: "Assigned" });
   const [taskError, setTaskError] = useState("");
   const [savingTask, setSavingTask] = useState(false);
+  const [driverSearch, setDriverSearch] = useState("");
 
   if (!users || !assignments || !shipments) {
     return (
@@ -48,6 +49,11 @@ function TeamSupervision() {
 
     return { worker, assigned, completed, active, attention };
   });
+  const normalizedSearch = driverSearch.trim().toLowerCase();
+  const visibleRows = normalizedSearch
+    ? rows.filter(({ worker }) => [worker.name, worker.location, worker.team, worker.id]
+      .some((value) => String(value || "").toLowerCase().includes(normalizedSearch)))
+    : rows;
 
   const activeCount = rows.reduce((total, row) => total + row.active.length, 0);
   const attentionCount = rows.reduce((total, row) => total + row.attention, 0);
@@ -163,7 +169,19 @@ function TeamSupervision() {
         </Link>
       </div>
 
-      <div className="table-responsive">
+      <label className="supervision-search mb-3">
+        <i className="bi bi-search" aria-hidden="true" />
+        <input
+          type="search"
+          className="form-control"
+          value={driverSearch}
+          onChange={(event) => setDriverSearch(event.target.value)}
+          placeholder="Search drivers by name, city, or ID"
+          aria-label="Search drivers by name, city, or ID"
+        />
+      </label>
+
+      <div className="table-responsive supervision-table-scroll">
         <table className="table align-middle mb-0 supervision-table">
           <colgroup>
             <col className="supervision-col-worker" />
@@ -182,7 +200,7 @@ function TeamSupervision() {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ worker, assigned, completed, active, attention }) => {
+            {visibleRows.map(({ worker, assigned, completed, active, attention }) => {
               const progress = assigned.length ? Math.round((completed / assigned.length) * 100) : 0;
               const latestMessage = messages?.filter((entry) => entry.workerId === worker.id && entry.type !== "worker_problem_report")
                 .sort((a, b) => new Date(b.sentAt) - new Date(a.sentAt))[0];
@@ -238,7 +256,11 @@ function TeamSupervision() {
             })}
           </tbody>
         </table>
-        {rows.length === 0 && <p className="text-secondary text-center mt-3 mb-0">No driver assignments are linked to this supervisor yet.</p>}
+        {visibleRows.length === 0 && (
+          <p className="text-secondary text-center mt-3 mb-0">
+            {normalizedSearch ? "No drivers match your search." : "No driver assignments are linked to this supervisor yet."}
+          </p>
+        )}
       </div>
     </section>
     {taskDialog && (
