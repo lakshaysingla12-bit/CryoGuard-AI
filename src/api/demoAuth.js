@@ -228,10 +228,10 @@ export async function registerNewAccount(formData) {
     throw new Error("Contact phone must contain exactly 10 digits.");
   }
 
-  const accountEmail = isOrganizationRole
+  const accountEmail = role === "auditor"
     ? normalize(makeAccountEmail(organizationName, formData.location))
     : normalize(formData.email);
-  if (!accountEmail || !accountEmail.includes("@")) {
+  if (!/^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?)+$/i.test(accountEmail)) {
     throw new Error("Please enter a valid email address.");
   }
 
@@ -287,6 +287,7 @@ export async function registerNewAccount(formData) {
     const companyName = formData.companyName.trim();
     const location = formData.location || "Mumbai";
     const sourceName = (formData.sourceName || "").trim() || companyName + " Dispatch Hub";
+    const sourceAddress = (formData.sourceAddress || "").trim();
 
     newUser = {
       id: newId,
@@ -299,6 +300,7 @@ export async function registerNewAccount(formData) {
       companyName,
       location,
       sourceName,
+      sourceAddress,
       cargoCategory: formData.cargoCategory || "Pharmaceuticals & Vaccines",
       status: "Active",
       phone: formData.phone || "",
@@ -311,6 +313,7 @@ export async function registerNewAccount(formData) {
         name: companyName,
         sourceLocation: location,
         sourceName,
+        sourceAddress,
         cargoCategory: newUser.cargoCategory,
       }, "companies"),
       postResource("companyManagers", newUser, "companyManagers"),

@@ -11,23 +11,8 @@ import {
   EyeOff,
 } from "lucide-react";
 import { DEMO_CREDENTIALS } from "../../api/demoAuth";
+import { searchIndianCities } from "../../api/citiesApi";
 import { makeAccountEmail } from "../../utils/companyEmail";
-
-const INDIAN_CITIES = [
-  "Agra", "Ahmedabad", "Ajmer", "Aligarh", "Amritsar", "Asansol", "Aurangabad",
-  "Bareilly", "Belagavi", "Bengaluru", "Bhopal", "Bhubaneswar", "Bilaspur",
-  "Chandigarh", "Chennai", "Coimbatore", "Cuttack", "Dehradun", "Delhi",
-  "Dhanbad", "Durgapur", "Faridabad", "Ghaziabad", "Gorakhpur", "Guntur",
-  "Gurugram", "Guwahati", "Gwalior", "Hubballi", "Hyderabad", "Indore",
-  "Jabalpur", "Jaipur", "Jalandhar", "Jammu", "Jamnagar", "Jamshedpur",
-  "Jhansi", "Jodhpur", "Kannur", "Kanpur", "Kochi", "Kolhapur", "Kolkata",
-  "Kollam", "Kota", "Kozhikode", "Lucknow", "Ludhiana", "Madurai",
-  "Mangaluru", "Meerut", "Mumbai", "Mysuru", "Nagpur", "Nanded", "Nashik",
-  "Nellore", "Noida", "Patna", "Prayagraj", "Puducherry", "Pune", "Raipur",
-  "Rajkot", "Ranchi", "Rourkela", "Salem", "Shillong", "Shimla", "Siliguri",
-  "Surat", "Srinagar", "Thane", "Thiruvananthapuram", "Tiruchirappalli",
-  "Udaipur", "Vadodara", "Varanasi", "Vijayawada", "Visakhapatnam", "Warangal",
-].sort((a, b) => a.localeCompare(b));
 
 export default function Signup({
   isOpen = true,
@@ -39,6 +24,9 @@ export default function Signup({
   const [showPassword, setShowPassword] = useState(false);
   const [citySearch, setCitySearch] = useState("");
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
+  const [cityResults, setCityResults] = useState([]);
+  const [cityLoading, setCityLoading] = useState(false);
+  const [citySearchError, setCitySearchError] = useState("");
 
   // Form State
   const [formData, setFormData] = useState({
@@ -49,7 +37,7 @@ export default function Signup({
     confirmPassword: "",
     // Manager specific
     companyName: "",
-    sourceName: "",
+    sourceAddress: "",
     cargoCategory: "Pharmaceuticals & Vaccines",
     // Worker specific
     companyId: "MCPE-001",
@@ -88,6 +76,39 @@ export default function Signup({
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    const query = citySearch.trim();
+    if (!cityPickerOpen || query.length < 2) {
+      setCityResults([]);
+      setCityLoading(false);
+      setCitySearchError("");
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    setCityResults([]);
+    setCityLoading(true);
+    setCitySearchError("");
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        const cities = await searchIndianCities(query, { signal: controller.signal });
+        if (!controller.signal.aborted) setCityResults(cities);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          setCityResults([]);
+          setCitySearchError("Could not load city results. You can use the city you typed.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setCityLoading(false);
+      }
+    }, 300);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [citySearch, cityPickerOpen]);
+
   if (!isOpen) return null;
 
   const handleChange = (e) => {
@@ -99,16 +120,13 @@ export default function Signup({
     setFormData((prev) => {
       const next = { ...prev, [name]: nextValue };
       if (!isLogin) {
-        if (name === "companyName" && prev.role === "manager") {
-          next.email = makeAccountEmail(value, prev.location);
-        }
         if (name === "facilityName" && prev.role === "auditor") {
           next.email = makeAccountEmail(value, prev.location);
         }
         if (name === "role") {
-          next.email = value === "manager"
-            ? makeAccountEmail(prev.companyName, prev.location)
-            : value === "auditor" ? makeAccountEmail(prev.facilityName, prev.location) : "";
+          next.email = value === "auditor"
+            ? makeAccountEmail(prev.facilityName, prev.location)
+            : "";
         }
       }
       return next;
@@ -116,7 +134,6 @@ export default function Signup({
     setErrors((prev) => ({
       ...prev,
       [name]: "",
-      ...(name === "companyName" ? { email: "" } : {}),
       ...(name === "facilityName" ? { email: "" } : {}),
     }));
     setGeneralError("");
@@ -157,7 +174,7 @@ export default function Signup({
 
       if (!formData.email.trim()) {
         newErrors.email = "Email address is required.";
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      } else if (!/^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?)+$/i.test(formData.email.trim())) {
         newErrors.email = "Please enter a valid email address.";
       }
 
@@ -225,9 +242,7 @@ export default function Signup({
         if (onAuthenticate) {
           await onAuthenticate({
             ...formData,
-            ...(formData.role === "manager"
-              ? { email: makeAccountEmail(formData.companyName, formData.location) }
-              : formData.role === "auditor"
+            ...(formData.role === "auditor"
                 ? { email: makeAccountEmail(formData.facilityName, formData.location) }
                 : {}),
             isSignup: true,
@@ -250,9 +265,7 @@ export default function Signup({
     setGeneralError("");
     setFormData((prev) => ({
       ...prev,
-      email: !loginState && prev.role === "manager"
-        ? makeAccountEmail(prev.companyName, prev.location)
-        : !loginState && prev.role === "auditor"
+      email: !loginState && prev.role === "auditor"
           ? makeAccountEmail(prev.facilityName, prev.location)
           : "",
       password: "",
@@ -260,17 +273,12 @@ export default function Signup({
     }));
   };
 
-  const visibleCities = INDIAN_CITIES.filter((city) =>
-    city.toLowerCase().includes(citySearch.trim().toLowerCase())
-  );
-
   const selectCity = (city) => {
+    const cityName = typeof city === "string" ? city : city.name;
     setFormData((prev) => ({
       ...prev,
-      location: city,
-      ...(prev.role === "manager"
-        ? { email: makeAccountEmail(prev.companyName, city) }
-        : prev.role === "auditor" ? { email: makeAccountEmail(prev.facilityName, city) } : {}),
+      location: cityName,
+      ...(prev.role === "auditor" ? { email: makeAccountEmail(prev.facilityName, cityName) } : {}),
     }));
     setCitySearch("");
     setCityPickerOpen(false);
@@ -306,28 +314,57 @@ export default function Signup({
         }}
         onKeyDown={(event) => {
           if (event.key === "Escape") setCityPickerOpen(false);
-          if (event.key === "Enter" && cityPickerOpen && visibleCities.length > 0) {
+          if (event.key === "Enter" && cityPickerOpen) {
             event.preventDefault();
-            selectCity(visibleCities[0]);
+            if (cityResults.length > 0) selectCity(cityResults[0]);
+            else if (!cityLoading && citySearch.trim().length >= 2) selectCity(citySearch.trim());
           }
         }}
         aria-label={`${label} search`}
       />
       {cityPickerOpen && (
         <div id="signup-city-options" className="auth-city-options" role="listbox">
-          {visibleCities.length > 0 ? visibleCities.map((city) => (
+          {cityLoading ? (
+            <div className="auth-city-empty" role="status">Searching cities…</div>
+          ) : citySearchError ? (
+            <>
+              <div className="auth-city-empty" role="status">{citySearchError}</div>
+              {citySearch.trim().length >= 2 && (
+                <button
+                  type="button"
+                  role="option"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => selectCity(citySearch.trim())}
+                >
+                  Use “{citySearch.trim()}”
+                </button>
+              )}
+            </>
+          ) : citySearch.trim().length < 2 ? (
+            <div className="auth-city-empty" role="status">Type at least 2 letters to search Indian cities.</div>
+          ) : cityResults.length > 0 ? cityResults.map((city) => (
             <button
-              key={city}
+              key={`${city.id || city.name}-${city.region}`}
               type="button"
               role="option"
-              aria-selected={city === formData.location}
+              aria-selected={city.name === formData.location}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => selectCity(city)}
             >
-              {city}
+              {city.region ? `${city.name}, ${city.region}` : city.name}
             </button>
           )) : (
-            <div className="auth-city-empty">No matching city found.</div>
+            <>
+              <div className="auth-city-empty" role="status">No matching Indian city found.</div>
+              <button
+                type="button"
+                role="option"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => selectCity(citySearch.trim())}
+              >
+                Use “{citySearch.trim()}”
+              </button>
+            </>
           )}
         </div>
       )}
@@ -340,7 +377,7 @@ export default function Signup({
         {isLogin
           ? "Account ID or Email"
           : formData.role === "manager"
-            ? "Company Account Email"
+            ? "Company Email Address"
             : formData.role === "auditor"
               ? "Facility Account Email"
               : "Professional Email Address"}
@@ -351,7 +388,7 @@ export default function Signup({
         name="email"
         value={formData.email}
         onChange={handleChange}
-        readOnly={!isLogin && (formData.role === "manager" || formData.role === "auditor")}
+        readOnly={!isLogin && formData.role === "auditor"}
         placeholder={isLogin
           ? formData.role === "worker"
             ? `${DEMO_CREDENTIALS.worker.email} or ${DEMO_CREDENTIALS.worker.id}`
@@ -360,12 +397,12 @@ export default function Signup({
               : `${DEMO_CREDENTIALS.manager.email} or ${DEMO_CREDENTIALS.manager.id}`
           : formData.role === "worker"
             ? "name@company.com"
-            : "Generated from organization name and city"}
+            : formData.role === "manager" ? "name@company.com" : "Generated from facility name and city"}
         className={errors.email ? "auth-input-error" : ""}
       />
-      {!isLogin && (formData.role === "manager" || formData.role === "auditor") && (
+      {!isLogin && formData.role === "auditor" && (
         <small className="auth-field-hint">
-          This organization-based login email is fixed for this account. Use it to sign in.
+          This facility-based login email is generated for this account. Use it to sign in.
         </small>
       )}
       {errors.email && <span className="auth-error">{errors.email}</span>}
@@ -564,7 +601,7 @@ export default function Signup({
             </div>
           )}
 
-          {/* Login and worker signup use an entered email; manager and auditor signup generate one from organization + city. */}
+          {/* Login and manager signup use an entered email; auditor signup generates one from facility + city. */}
           {(isLogin || formData.role === "worker") && emailField}
 
           {/* SIGN UP ONLY: Role Specific Details */}
@@ -586,33 +623,31 @@ export default function Signup({
 
               {emailField}
 
-              <div className="auth-location-row">
-                <div className="auth-field">
-                  <label htmlFor="sourceName">Primary Dispatch Hub</label>
-                  <input
-                    type="text"
-                    id="sourceName"
-                    name="sourceName"
-                    value={formData.sourceName}
-                    onChange={handleChange}
-                    placeholder="e.g. Mumbai Cold Hub"
-                  />
-                </div>
+              <div className="auth-field">
+                <label htmlFor="cargoCategory">Primary Cargo Type</label>
+                <select
+                  id="cargoCategory"
+                  name="cargoCategory"
+                  value={formData.cargoCategory}
+                  onChange={handleChange}
+                >
+                  <option value="Pharmaceuticals & Vaccines">Pharmaceuticals & Vaccines</option>
+                  <option value="Frozen Foods & Meat">Frozen Foods & Meat</option>
+                  <option value="Dairy & Ice Cream">Dairy & Ice Cream</option>
+                  <option value="Fresh Produce">Fresh Produce</option>
+                </select>
+              </div>
 
-                <div className="auth-field">
-                  <label htmlFor="cargoCategory">Primary Cargo Type</label>
-                  <select
-                    id="cargoCategory"
-                    name="cargoCategory"
-                    value={formData.cargoCategory}
-                    onChange={handleChange}
-                  >
-                    <option value="Pharmaceuticals & Vaccines">Pharmaceuticals & Vaccines</option>
-                    <option value="Frozen Foods & Meat">Frozen Foods & Meat</option>
-                    <option value="Dairy & Ice Cream">Dairy & Ice Cream</option>
-                    <option value="Fresh Produce">Fresh Produce</option>
-                  </select>
-                </div>
+              <div className="auth-field">
+                <label htmlFor="sourceAddress">Primary Dispatch Hub Address</label>
+                <input
+                  type="text"
+                  id="sourceAddress"
+                  name="sourceAddress"
+                  value={formData.sourceAddress}
+                  onChange={handleChange}
+                  placeholder="Street address, city, state, PIN code"
+                />
               </div>
 
               <div className="auth-location-row">
