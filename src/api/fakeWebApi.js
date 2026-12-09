@@ -1,7 +1,7 @@
 /**
  * In-Browser Fake REST API Adapter (Vercel / Static Hosting Support)
  * Seeds a shared localStorage database once from /db.json and supports
- * GET, POST, PATCH, PUT, and DELETE across Manager, Worker, and Auditor portals.
+ * GET, POST, PATCH, PUT, and DELETE across Manager, Driver, and Auditor portals.
  */
 
 export const FAKE_DB_STORAGE_KEY = "cryoguard_fake_db_v1";
@@ -165,6 +165,93 @@ function migrateStoredAccountData(db) {
     if (facilityEmailById[facility.id] && facility.email !== facilityEmailById[facility.id]) {
       facility.email = facilityEmailById[facility.id];
       changed = true;
+    }
+  }
+
+  const drivers = (db.users || []).filter((user) => ["worker", "driver"].includes(String(user.role || "").toLowerCase()));
+  const driverIdMap = new Map();
+  const usedIdsByCompany = new Map();
+  for (const driver of drivers) {
+    const companyId = String(driver.companyId || "CG-001").toUpperCase();
+    const prefix = `DR-${companyId}-`;
+    const id = String(driver.id || "").toUpperCase();
+    if (id.startsWith(prefix) && /^\d{2,}$/.test(id.slice(prefix.length))) {
+      if (!usedIdsByCompany.has(companyId)) usedIdsByCompany.set(companyId, new Set());
+      usedIdsByCompany.get(companyId).add(id);
+      if (driver.id !== id) {
+        driverIdMap.set(String(driver.id), id);
+        driver.id = id;
+        changed = true;
+      }
+    }
+  }
+  for (const driver of drivers) {
+    const companyId = String(driver.companyId || "CG-001").toUpperCase();
+    const prefix = `DR-${companyId}-`;
+    const id = String(driver.id || "").toUpperCase();
+    const alreadyMigrated = id.startsWith(prefix) && /^\d{2,}$/.test(id.slice(prefix.length));
+    let nextId = id;
+    if (!alreadyMigrated) {
+      const usedIds = usedIdsByCompany.get(companyId) || new Set();
+      let sequence = 1;
+      do {
+        nextId = `${prefix}${String(sequence).padStart(2, "0")}`;
+        sequence += 1;
+      } while (usedIds.has(nextId));
+      usedIds.add(nextId);
+      usedIdsByCompany.set(companyId, usedIds);
+      if (driver.id) driverIdMap.set(String(driver.id), nextId);
+      driver.id = nextId;
+      changed = true;
+    }
+    if (driver.role !== "Driver") {
+      driver.role = "Driver";
+      changed = true;
+    }
+    if (driver.accountId !== driver.id) {
+      driver.accountId = driver.id;
+      changed = true;
+    }
+  }
+  if (driverIdMap.size) {
+    const replaceReferences = (value) => {
+      if (Array.isArray(value)) {
+        for (let index = 0; index < value.length; index += 1) {
+          if (typeof value[index] === "string" && driverIdMap.has(value[index])) {
+            value[index] = driverIdMap.get(value[index]);
+            changed = true;
+          } else {
+            replaceReferences(value[index]);
+          }
+        }
+      } else if (value && typeof value === "object") {
+        for (const [key, item] of Object.entries(value)) {
+          if (typeof item === "string" && driverIdMap.has(item)) {
+            value[key] = driverIdMap.get(item);
+            changed = true;
+          } else {
+            replaceReferences(item);
+          }
+        }
+      }
+    };
+    replaceReferences(db);
+
+    try {
+      const session = JSON.parse(localStorage.getItem("cryoguard_demo_session") || "null");
+      const oldId = session?.user?.id;
+      if (oldId && driverIdMap.has(oldId)) {
+        const newId = driverIdMap.get(oldId);
+        const updatedSession = {
+          ...session,
+          accountId: newId,
+          user: { ...session.user, id: newId, accountId: newId, role: "Driver" },
+        };
+        localStorage.setItem("cryoguard_demo_session", JSON.stringify(updatedSession));
+        localStorage.setItem("cryoguard_token", `demo-token:${newId}:company:${session.user.companyId || ""}`);
+      }
+    } catch {
+      // Keep the existing session if local storage is unavailable.
     }
   }
 

@@ -22,7 +22,7 @@ export const DEMO_CREDENTIALS = {
   worker: {
     role: "worker",
     email: "worker@example.com",
-    id: "wrk-mcpe-001-01",
+    id: "DR-MCPE-001-01",
     phone: "9876510000",
     password: "password123",
     name: "Priya Singh",
@@ -166,7 +166,7 @@ export async function loginWithDemoAccount(roleOrOptions, rawIdentifier, rawPass
   // Check 1: Check Registered Users in LocalStorage
   const registered = getRegisteredAccounts();
   const regUser = registered.find(
-    (u) => normalize(u.role) === cleanRole && (
+    (u) => (normalize(u.role) === cleanRole || (cleanRole === "worker" && normalize(u.role) === "driver")) && (
       normalize(u.email) === key || normalize(u.id) === key || normalize(u.accountId) === key ||
       (cleanRole === "manager" && normalize(u.companyId) === key) ||
       (cleanRole === "worker" && matchesPhone(u.phone, key))
@@ -224,7 +224,7 @@ export async function loginWithDemoAccount(roleOrOptions, rawIdentifier, rawPass
     const users = await readCollection("users");
     const worker = users.find(
       (entry) =>
-        normalize(entry.role) === "worker" &&
+        ["worker", "driver"].includes(normalize(entry.role)) &&
         ([entry.id, entry.accountId, entry.email].some((val) => normalize(val) === key) ||
           matchesPhone(entry.phone, key))
     );
