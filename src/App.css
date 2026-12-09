@@ -6763,3 +6763,11 @@ header.lp-nav {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Show authentication screens immediately without entrance or field animations. */
+.auth-overlay,
+.auth-overlay *,
+.auth-page,
+.auth-page * {
+  animation: none !important;
+}
