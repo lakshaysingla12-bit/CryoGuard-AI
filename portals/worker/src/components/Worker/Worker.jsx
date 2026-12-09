@@ -13,6 +13,7 @@ import AiPredictionCard from "../../../../../src/components/AiPredictionCard";
 function Worker() {
   const [activeSection, setActiveSection] = useState("dashboard");
   const { settings } = useSettings();
+  const activeTheme = settings?.darkMode === false ? "light" : "dark";
   const {
     pendingTasks,
     completedTasks,
@@ -177,6 +178,7 @@ function Worker() {
         {/* Predictive AI Thermal Warning for Assigned Vehicle */}
         <section style={{ marginBottom: "20px" }}>
           <AiPredictionCard
+            theme={activeTheme}
             telemetry={vehicleTelemetry}
             tempMax={vehicleTempMax}
             batchId={worker?.assignedShipmentId || assignedVehicleId}

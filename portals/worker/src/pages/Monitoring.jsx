@@ -219,6 +219,7 @@ function Monitoring() {
           <section className="monitoring-control-panel">
             <div style={{ marginBottom: "16px" }}>
               <AiPredictionCard
+                theme={mapTheme}
                 telemetry={vehicleTelemetry}
                 tempMax={vehicle.maxTemp ?? vehicle.maxTemperature ?? -18}
                 batchId={activeShipment?.id || vehicle.id}

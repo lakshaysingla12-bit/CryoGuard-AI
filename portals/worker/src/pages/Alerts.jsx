@@ -257,6 +257,7 @@ function WorkerAlerts() {
 
       <div className="mb-3">
         <AiPredictionCard
+          theme={activeTheme}
           telemetry={vehicleTelemetry}
           tempMax={vehicleTempMax}
           batchId={worker?.assignedShipmentId || assignedVehicleId}
