@@ -421,7 +421,13 @@ export default function Signup({
     <div className="auth-overlay" onClick={onClose}>
       <div
         className={`auth-card ${isLogin ? "auth-login-card" : "auth-signup-card"}`}
-        style={{ maxWidth: "560px", maxHeight: "90vh", height: "fit-content", flex: "none", overflowY: "auto" }}
+        style={{
+          maxWidth: "560px",
+          maxHeight: isLogin ? "none" : "90vh",
+          height: isLogin ? "max-content" : "fit-content",
+          flex: "none",
+          overflowY: isLogin ? "visible" : "auto",
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         {onClose && (

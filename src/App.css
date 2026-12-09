@@ -6633,10 +6633,13 @@ header.lp-nav {
 }
 
 .auth-overlay .auth-login-card {
-  height: auto !important;
+  display: block;
+  height: max-content !important;
   min-height: 0 !important;
   flex: none !important;
   align-self: center;
+  max-height: none !important;
+  overflow: visible !important;
   padding-bottom: 24px !important;
 }
 
