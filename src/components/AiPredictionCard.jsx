@@ -250,7 +250,7 @@ export default function AiPredictionCard({ telemetry = [], tempMax, batchId, the
             style={{
               fontSize: "0.88rem",
               fontWeight: 600,
-              color: prediction.minutesToBreach !== null ? theme.color : "#10b981",
+              color: theme.color,
             }}
           >
             {breachText}
