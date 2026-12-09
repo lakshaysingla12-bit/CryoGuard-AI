@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { DEMO_CREDENTIALS } from "../../api/demoAuth";
 import { searchIndianCities } from "../../api/citiesApi";
-import { makeAccountEmail } from "../../utils/companyEmail";
+import { getOrganizationEmailPrefix } from "../../utils/companyEmail";
 
 export default function Signup({
   isOpen = true,
@@ -119,22 +119,11 @@ export default function Signup({
 
     setFormData((prev) => {
       const next = { ...prev, [name]: nextValue };
-      if (!isLogin) {
-        if (name === "facilityName" && prev.role === "auditor") {
-          next.email = makeAccountEmail(value, prev.location);
-        }
-        if (name === "role") {
-          next.email = value === "auditor"
-            ? makeAccountEmail(prev.facilityName, prev.location)
-            : "";
-        }
-      }
       return next;
     });
     setErrors((prev) => ({
       ...prev,
       [name]: "",
-      ...(name === "facilityName" ? { email: "" } : {}),
     }));
     setGeneralError("");
   };
@@ -180,6 +169,13 @@ export default function Signup({
         newErrors.email = "Email address is required.";
       } else if (!/^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?)+$/i.test(formData.email.trim())) {
         newErrors.email = "Please enter a valid email address.";
+      }
+      if (["manager", "auditor"].includes(formData.role) && formData.email.includes("@")) {
+        const organizationName = formData.role === "manager" ? formData.companyName : formData.facilityName;
+        const emailPrefix = getOrganizationEmailPrefix(organizationName);
+        if (emailPrefix && !formData.email.trim().split("@")[0].toLowerCase().startsWith(emailPrefix)) {
+          newErrors.email = `Email must start with ${emailPrefix.toUpperCase()}, the ${formData.role === "manager" ? "company" : "facility"} initials.`;
+        }
       }
 
       if (!formData.password) {
@@ -249,9 +245,6 @@ export default function Signup({
         if (onAuthenticate) {
           await onAuthenticate({
             ...formData,
-            ...(formData.role === "auditor"
-                ? { email: makeAccountEmail(formData.facilityName, formData.location) }
-                : {}),
             isSignup: true,
           });
         }
@@ -273,9 +266,7 @@ export default function Signup({
     setFormData((prev) => ({
       ...prev,
       role: !loginState && prev.role === "worker" ? "manager" : prev.role,
-      email: !loginState && prev.role === "auditor"
-          ? makeAccountEmail(prev.facilityName, prev.location)
-          : "",
+      email: "",
       password: "",
       confirmPassword: "",
     }));
@@ -286,7 +277,6 @@ export default function Signup({
     setFormData((prev) => ({
       ...prev,
       location: cityName,
-      ...(prev.role === "auditor" ? { email: makeAccountEmail(prev.facilityName, cityName) } : {}),
     }));
     setCitySearch("");
     setCityPickerOpen(false);
@@ -387,8 +377,8 @@ export default function Signup({
           : formData.role === "manager"
             ? "Company Email Address"
             : formData.role === "auditor"
-              ? "Facility Account Email"
-              : "Professional Email Address"}
+              ? "Facility Email Address"
+              : "Email Address"}
       </label>
       <input
         type={isLogin ? "text" : "email"}
@@ -396,21 +386,22 @@ export default function Signup({
         name="email"
         value={formData.email}
         onChange={handleChange}
-        readOnly={!isLogin && formData.role === "auditor"}
         placeholder={isLogin
           ? formData.role === "worker"
             ? `10-digit mobile number or ${DEMO_CREDENTIALS.worker.id}`
             : formData.role === "auditor"
-              ? "Enter your generated account ID or facility email"
-              : "Enter your generated account ID or company email"
+              ? "Enter your account ID or email"
+              : "Enter your account ID or email"
           : formData.role === "worker"
             ? "name@company.com"
-            : formData.role === "manager" ? "name@company.com" : "Generated from facility name and city"}
+            : formData.role === "manager"
+              ? `${getOrganizationEmailPrefix(formData.companyName) || "companyinitials"}@gmail.com`
+              : `${getOrganizationEmailPrefix(formData.facilityName) || "facilityinitials"}@yahoo.com`}
         className={errors.email ? "auth-input-error" : ""}
       />
-      {!isLogin && formData.role === "auditor" && (
+      {!isLogin && (formData.role === "manager" || formData.role === "auditor") && (
         <small className="auth-field-hint">
-          This facility-based login email is generated for this account. Use it to sign in.
+          Start with the {formData.role === "manager" ? "company" : "facility"} initials; Gmail, Yahoo, and other email providers are accepted.
         </small>
       )}
       {errors.email && <span className="auth-error">{errors.email}</span>}
@@ -615,7 +606,7 @@ export default function Signup({
             </div>
           )}
 
-          {/* Login and manager signup use an entered email; auditor signup generates one from facility + city. */}
+          {/* Login and driver signup use an identifier; manager and auditor signups use their own email. */}
           {(isLogin || formData.role === "worker") && emailField}
 
           {/* SIGN UP ONLY: Role Specific Details */}

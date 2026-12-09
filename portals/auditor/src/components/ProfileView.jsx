@@ -69,6 +69,7 @@ export default function ProfileView({ profile = {}, onUpdateProfile, onToast, on
         <div className="account-identity-info">
           <div className="account-identity-name-row"><h2>{profile.name}</h2><span className="account-verified-tag"><ShieldCheck size={13} /> GxP Authorized Officer</span></div>
           <p className="account-role-text">{profile.designation}</p>
+          <p className="account-role-text">Login Account ID: <strong>{profile.accountId || profile.userId || "—"}</strong></p>
           <div className="account-hospital-badge"><Building2 size={16} className="text-cyan" /><div className="account-hospital-badge__text"><span className="account-hospital-badge__label">HOSPITAL / ORGANIZATION</span><span className="account-hospital-badge__name">{profile.firmName || "Facility"}</span></div></div>
         </div>
         {!editing && <button type="button" className="account-save-btn" onClick={() => setEditing(true)}><Pencil size={16} /> Edit Profile</button>}
@@ -77,7 +78,7 @@ export default function ProfileView({ profile = {}, onUpdateProfile, onToast, on
         <h2>Profile details</h2>
         <div className="account-form-grid">
           {[
-            ["name", "Full name", "text"], ["email", "Email address", "email"], ["contactNo", "Phone number", "tel"], ["designation", "Designation", "text"], ["department", "Department", "text"],
+            ["name", "Full name", "text"], ["email", "Facility email address", "email"], ["contactNo", "Phone number", "tel"], ["designation", "Designation", "text"], ["department", "Department", "text"],
           ].map(([name, label, type]) => <label key={name}><span>{label}</span><input name={name} type={type} value={form[name] || ""} onChange={update} readOnly={!editing} required={name === "name" || name === "email"} /></label>)}
           <label className="account-form-grid__full"><span>Facility</span><input value={profile.firmName || ""} readOnly /></label>
           {editing && <label className="account-form-grid__full"><span><Camera size={14} /> Profile image (up to 1 MB)</span><input type="file" accept="image/*" onChange={handleImage} /><small>Image data is saved to your auditor account.</small></label>}

@@ -625,6 +625,9 @@ export default function App() {
     };
     await patchResource("users", accountId, changes, "users");
     const nextUser = { ...authSession.user, ...changes };
+    if (nextUser.facilityId) {
+      await patchResource("facilities", nextUser.facilityId, { auditorName: changes.name, email: changes.email }, "facilities");
+    }
     try {
       const nextSession = { ...authSession, user: nextUser, accountId };
       localStorage.setItem("cryoguard_demo_session", JSON.stringify(nextSession));

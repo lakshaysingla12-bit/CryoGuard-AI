@@ -64,10 +64,12 @@ export async function api(path, { method = "GET", body } = {}) {
       const managers = await request("/companyManagers");
       const companies = await request("/companies");
       const manager = managers.find((entry) => entry.id === body.companyManagerId)
+        || managers.find((entry) => entry.accountId === body.companyManagerId)
         || managers.find((entry) => entry.companyId === canonicalCompanyId(body.companyId));
       const company = companies.find((entry) => entry.id === (manager?.companyId || canonicalCompanyId(body.companyId)));
       if (!manager || !company) throw new Error("Company manager ID not found.");
-      const user = { ...manager, role: "Manager", accountType: "Company Manager", companyId: company.id, companyName: company.name };
+      const { managerId: _legacyManagerId, ...managerRecord } = manager;
+      const user = { ...managerRecord, accountId: manager.companyId || manager.accountId || manager.id, role: "Manager", accountType: "Company Manager", companyId: company.id, companyName: company.name };
       const token = `demo-token:${manager.id}:company:${company.id}`;
       setToken(token);
       return { token, user };
@@ -94,7 +96,9 @@ export async function api(path, { method = "GET", body } = {}) {
     const userId = savedToken?.startsWith("demo-token:") ? savedToken.split(":")[1] : null;
     if (scope?.type === "company") {
       const manager = (await request("/companyManagers")).find((entry) => entry.id === userId);
-      return manager ? { ...manager, role: "Manager", accountType: "Company Manager", companyId: manager.companyId } : null;
+      if (!manager) return null;
+      const { managerId: _legacyManagerId, ...managerRecord } = manager;
+      return { ...managerRecord, accountId: manager.companyId || manager.accountId || manager.id, role: "Manager", accountType: "Company Manager", companyId: manager.companyId };
     }
     return users.find((entry) => entry.id === userId) || users.find((entry) => entry.role === "Manager") || users[0];
   }
@@ -211,7 +215,7 @@ export async function api(path, { method = "GET", body } = {}) {
         sourceLocation: `${source.name}, ${source.location}`,
         companyId: source.companyId,
         companyName: source.companyName,
-        companyManagerId: source.managerId,
+        companyManagerId: source.companyManagerId || source.managerId,
         companyManagerName: source.managerName,
         destinationCity: facility.location,
         destinationFacilityId: facility.id,
@@ -257,7 +261,7 @@ export async function api(path, { method = "GET", body } = {}) {
         status: "In Transit", shipmentId: id, origin: source.location,
         originCity: source.location, sourceName: source.name,
         companyId: source.companyId, companyName: source.companyName,
-        companyManagerId: source.managerId, companyManagerName: source.managerName,
+        companyManagerId: source.companyManagerId || source.managerId, companyManagerName: source.managerName,
         destination: facility.location, destinationCity: facility.location,
         destinationFacilityId: facility.id, facilityId: facility.id,
         facilityName: facility.name, route: `${body.origin || source.location} → ${facility.location}`,
@@ -391,22 +395,80 @@ export async function api(path, { method = "GET", body } = {}) {
   if (route === "/myProfile" && verb === "GET") {
     const profiles = await request("/myProfile");
     const scope = getDemoScope();
-    return scope?.type === "company"
-      ? profiles.find((profile) => profile.userId === scope.userId) || null
-      : profiles[0] || null;
+    if (scope?.type === "company") {
+      const profile = profiles.find((entry) => entry.userId === scope.userId);
+      if (profile) {
+        const { managerId: _legacyManagerId, ...profileRecord } = profile;
+        const manager = (await request("/companyManagers")).find((entry) => entry.id === scope.userId);
+        return { ...profileRecord, accountId: manager?.companyId || profile.accountId || manager?.accountId || scope.id };
+      }
+      const manager = (await request("/companyManagers")).find((entry) => entry.id === scope.userId);
+      if (!manager) return null;
+      const { managerId: _legacyManagerId, ...managerRecord } = manager;
+      return {
+        ...managerRecord,
+        id: manager.id,
+        userId: manager.id,
+        accountId: manager.companyId || manager.accountId || manager.id,
+        role: "Manager",
+        team: manager.companyName || "Manager",
+        avatar: manager.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase(),
+      };
+    }
+    if (!profiles[0]) return null;
+    const { managerId: _legacyManagerId, ...profileRecord } = profiles[0];
+    return profileRecord;
   }
 
   const profileMatch = route.match(/^\/myProfile\/([^/]+)$/);
   if (profileMatch && verb === "PATCH") {
     const scope = getDemoScope();
     if (scope?.type === "facility") throw new Error("Auditor profile editing is not available in the manager portal.");
-    const profile = await request(`/myProfile/${encodeURIComponent(profileMatch[1])}`);
-    if (scope?.type === "company" && profile.userId !== scope.userId) throw new Error("You can only update your own manager profile.");
-    const saved = await request(`/myProfile/${encodeURIComponent(profileMatch[1])}`, { method: "PATCH", body });
-    if (scope?.type === "company") {
-      await request(`/companyManagers/${encodeURIComponent(scope.userId)}`, { method: "PATCH", body: { name: saved.name, email: saved.email, location: saved.location, phone: saved.phone } });
+    const profiles = await request("/myProfile");
+    const profile = profiles.find((entry) => entry.id === profileMatch[1] || entry.userId === profileMatch[1]);
+    if (!profile && scope?.type === "company" && profileMatch[1] === scope.userId) {
+      const manager = (await request("/companyManagers")).find((entry) => entry.id === scope.userId);
+      if (!manager) throw new Error("Your manager account could not be found.");
+      const { managerId: _legacyManagerId, ...managerRecord } = manager;
+      const changes = { name: body.name, email: body.email, location: body.location, phone: body.phone };
+      const savedManager = await request(`/companyManagers/${encodeURIComponent(manager.id)}`, { method: "PATCH", body: changes });
+      const companies = await request("/companies");
+      const company = companies.find((entry) => entry.id === manager.companyId);
+      if (company) await request(`/companies/${encodeURIComponent(company.id)}`, { method: "PATCH", body: { email: changes.email } });
+      const savedProfile = {
+        ...managerRecord,
+        ...body,
+        ...changes,
+        id: `profile-${manager.id}`,
+        userId: manager.id,
+        accountId: manager.companyId || manager.accountId || manager.id,
+        role: "Manager",
+        team: manager.companyName || "Manager",
+      };
+      await request("/myProfile", { method: "POST", body: savedProfile });
+      const users = await request("/users");
+      if (users.some((entry) => entry.id === manager.id)) {
+        await request(`/users/${encodeURIComponent(manager.id)}`, { method: "PATCH", body: changes });
+      }
+      const { managerId: _savedManagerId, ...savedManagerRecord } = savedManager;
+      return { ...savedProfile, ...savedManagerRecord, id: savedProfile.id, userId: manager.id, accountId: manager.companyId || manager.accountId || manager.id };
     }
-    return saved;
+    if (!profile) throw new Error("My Profile record could not be found.");
+    if (scope?.type === "company" && profile.userId !== scope.userId) throw new Error("You can only update your own manager profile.");
+    const saved = await request(`/myProfile/${encodeURIComponent(profile.id)}`, { method: "PATCH", body });
+    if (scope?.type === "company") {
+      const sharedIdentity = { name: saved.name, email: saved.email, location: saved.location, phone: saved.phone };
+      await request(`/companyManagers/${encodeURIComponent(scope.userId)}`, { method: "PATCH", body: sharedIdentity });
+      const companies = await request("/companies");
+      const company = companies.find((entry) => entry.id === scope.id);
+      if (company) await request(`/companies/${encodeURIComponent(company.id)}`, { method: "PATCH", body: { email: sharedIdentity.email } });
+      const users = await request("/users");
+      if (users.some((entry) => entry.id === scope.userId)) {
+        await request(`/users/${encodeURIComponent(scope.userId)}`, { method: "PATCH", body: sharedIdentity });
+      }
+    }
+    const { managerId: _legacyManagerId, ...cleanSavedProfile } = saved;
+    return cleanSavedProfile;
   }
 
   if (route === "/assignments" && verb === "GET") {

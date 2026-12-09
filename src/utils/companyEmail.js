@@ -17,23 +17,10 @@ export function normalizeOrganizationName(name) {
     .join(" ");
 }
 
-export function makeAccountEmail(organizationName, city) {
-  const normalizedName = normalizeOrganizationName(organizationName);
-  if (!normalizedName) return "";
-
-  const words = normalizedName.split(" ");
-  const acronym = (words.length > 1
-    ? words.map((word) => word[0]).join("")
-    : words[0].slice(0, 4)
-  ).slice(0, 6);
-  const cityWords = String(city || "")
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .match(/[a-z0-9]+/g) || [];
-  const cityCode = cityWords.length > 1
-    ? cityWords.map((word) => word[0]).join("").slice(0, 3)
-    : (cityWords[0] || "loc").slice(0, 3);
-
-  return `${cityCode}-${acronym}1@cryoguard.demo`;
+export function getOrganizationEmailPrefix(name) {
+  const words = normalizeOrganizationName(name).split(/\s+/).filter(Boolean);
+  const prefix = (words.length > 1 ? words.map((word) => word[0]).join("") : (words[0] || "").slice(0, 4))
+    .replace(/[^a-z0-9]/gi, "")
+    .toLowerCase();
+  return prefix;
 }

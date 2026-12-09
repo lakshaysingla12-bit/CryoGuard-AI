@@ -1,5 +1,5 @@
 import { fetchCollection, postResource } from "./cryoApi.js";
-import { makeAccountEmail, normalizeOrganizationName } from "../utils/companyEmail.js";
+import { getOrganizationEmailPrefix, normalizeOrganizationName } from "../utils/companyEmail.js";
 
 export const SESSION_KEY = "cryoguard_demo_session";
 export const TOKEN_KEY = "cryoguard_token";
@@ -9,8 +9,9 @@ export const REGISTERED_USERS_KEY = "cryoguard_registered_accounts";
 export const DEMO_CREDENTIALS = {
   manager: {
     role: "manager",
-    email: "manager@cryoguard.demo",
+    email: "mcpe@gmail.com",
     id: "cmgr-001",
+    accountId: "MCPE-001",
     password: "password123",
     name: "Arvind Kapoor",
     companyId: "MCPE-001",
@@ -20,7 +21,7 @@ export const DEMO_CREDENTIALS = {
   },
   worker: {
     role: "worker",
-    email: "worker@cryoguard.demo",
+    email: "worker@example.com",
     id: "wrk-mcpe-001-01",
     phone: "9876510000",
     password: "password123",
@@ -36,7 +37,7 @@ export const DEMO_CREDENTIALS = {
   },
   auditor: {
     role: "auditor",
-    email: "auditor@cryoguard.demo",
+    email: "pffd@gmail.com",
     id: "aud-001",
     password: "password123",
     name: "Kabir Anand",
@@ -80,6 +81,32 @@ const matchesPhone = (phone, identifier) =>
   normalizePhone(identifier).length === 10 &&
   normalizePhone(phone) === normalizePhone(identifier);
 
+function getOrganizationAcronym(organizationName) {
+  const words = normalizeOrganizationName(organizationName).split(/\s+/).filter(Boolean);
+  let acronym = (words.length > 1
+    ? words.map((word) => word[0]).join("")
+    : (words[0] || "CG").slice(0, 4)
+  ).replace(/[^a-z]/g, "").toUpperCase().slice(0, 4);
+  if (acronym.length < 2) acronym = `${acronym}CG`.slice(0, 2);
+  return acronym;
+}
+
+function generateCompanyId(organizationName, records) {
+  const acronym = getOrganizationAcronym(organizationName);
+  const reservedIds = new Set(records.flatMap((record) => [
+    record.id,
+    record.companyId,
+    record.accountId,
+    record.facilityId,
+  ]).map(normalize).filter(Boolean));
+
+  for (let sequence = 1; sequence <= 999; sequence += 1) {
+    const companyId = `${acronym}-${String(sequence).padStart(3, "0")}`;
+    if (!reservedIds.has(normalize(companyId))) return companyId;
+  }
+  throw new Error(`Could not generate a unique ${acronym} company ID. Please contact support.`);
+}
+
 function generateOrganizationAccountId(organizationName, accounts) {
   const words = normalizeOrganizationName(organizationName).split(/\s+/).filter(Boolean);
   let acronym = (words.length > 1
@@ -90,7 +117,7 @@ function generateOrganizationAccountId(organizationName, accounts) {
 
   const reservedIds = new Set([
     ...Object.values(DEMO_CREDENTIALS).flatMap((account) => [account.id, account.accountId]),
-    ...accounts.flatMap((account) => [account.id, account.accountId, account.managerId, account.facilityId]),
+    ...accounts.flatMap((account) => [account.id, account.accountId, account.companyId, account.facilityId]),
   ].map(normalize).filter(Boolean));
   const suffixLength = 8 - acronym.length;
   const suffixLimit = 10 ** suffixLength;
@@ -105,9 +132,13 @@ function generateOrganizationAccountId(organizationName, accounts) {
 
 export function saveSession(role, user) {
   const cleanRole = String(role || user.role || "").toLowerCase();
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ role: cleanRole, accountId: user.accountId || user.id, user }));
-  const scope = cleanRole === "auditor" ? `facility:${user.facilityId || user.id}` : `company:${user.companyId || user.id}`;
-  localStorage.setItem(TOKEN_KEY, `demo-token:${user.id}:${scope}`);
+  const { managerId: _legacyManagerId, ...cleanUser } = user;
+  const sessionUser = cleanRole === "manager"
+    ? { ...cleanUser, accountId: user.companyId || user.accountId || user.id }
+    : cleanUser;
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ role: cleanRole, accountId: sessionUser.accountId || sessionUser.id, user: sessionUser }));
+  const scope = cleanRole === "auditor" ? `facility:${sessionUser.facilityId || sessionUser.id}` : `company:${sessionUser.companyId || sessionUser.id}`;
+  localStorage.setItem(TOKEN_KEY, `demo-token:${sessionUser.id}:${scope}`);
   return `/portals/${cleanRole}/index.html`;
 }
 
@@ -137,6 +168,7 @@ export async function loginWithDemoAccount(roleOrOptions, rawIdentifier, rawPass
   const regUser = registered.find(
     (u) => normalize(u.role) === cleanRole && (
       normalize(u.email) === key || normalize(u.id) === key || normalize(u.accountId) === key ||
+      (cleanRole === "manager" && normalize(u.companyId) === key) ||
       (cleanRole === "worker" && matchesPhone(u.phone, key))
     )
   );
@@ -169,7 +201,7 @@ export async function loginWithDemoAccount(roleOrOptions, rawIdentifier, rawPass
     const managers = await readCollection("companyManagers");
     const companies = await readCollection("companies");
     const manager = managers.find((entry) =>
-      [entry.accountId, entry.id, entry.managerId, entry.email, ...(entry.aliasEmails || [])].some((val) => normalize(val) === key)
+      [entry.accountId, entry.companyId, entry.id, entry.email, ...(entry.aliasEmails || [])].some((val) => normalize(val) === key)
     );
     if (manager) {
       if (password && manager.password && manager.password !== password && password !== "password123") {
@@ -262,19 +294,24 @@ export async function registerNewAccount(formData) {
   if (formData.phone && !/^\d{10}$/.test(formData.phone)) {
     throw new Error("Contact phone must contain exactly 10 digits.");
   }
-  const accountEmail = role === "auditor"
-    ? normalize(makeAccountEmail(organizationName, formData.location))
-    : normalize(formData.email);
+  const accountEmail = normalize(formData.email);
   if (!/^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?)+$/i.test(accountEmail)) {
     throw new Error("Please enter a valid email address.");
   }
+  if (isOrganizationRole) {
+    const requiredPrefix = getOrganizationEmailPrefix(organizationName);
+    if (requiredPrefix && !accountEmail.split("@")[0].startsWith(requiredPrefix)) {
+      throw new Error(`Organization email must start with ${requiredPrefix.toUpperCase()}.`);
+    }
+  }
 
   const existingAccounts = getRegisteredAccounts();
-  const [dbUsers, dbManagers] = await Promise.all([
+  const [dbUsers, dbManagers, dbCompanies] = await Promise.all([
     readCollection("users"),
     readCollection("companyManagers"),
+    readCollection("companies"),
   ]);
-  const remoteAccounts = [...dbManagers, ...dbUsers];
+  const remoteAccounts = [...dbManagers, ...dbUsers, ...dbCompanies];
 
   if (isOrganizationRole) {
     const normalizedOrganization = normalizeOrganizationName(organizationName);
@@ -306,21 +343,23 @@ export async function registerNewAccount(formData) {
     );
   if (emailIsUsed) {
     throw new Error(role === "manager"
-      ? "This company email is already in use."
+      ? "This email address is already in use."
       : role === "auditor"
-        ? "This facility email is already in use."
+        ? "This email address is already in use."
         : "An account with this email address already exists.");
   }
 
   const stamp = Date.now().toString(36).toUpperCase();
-  const accountId = isOrganizationRole
-    ? generateOrganizationAccountId(organizationName, [...existingAccounts, ...remoteAccounts])
+  const companyId = role === "manager"
+    ? generateCompanyId(organizationName, [...existingAccounts, ...remoteAccounts])
     : "";
+  const accountId = role === "manager"
+    ? companyId
+    : isOrganizationRole ? generateOrganizationAccountId(organizationName, [...existingAccounts, ...remoteAccounts]) : "";
   let newUser;
 
   if (role === "manager") {
     const newId = "cmgr-reg-" + stamp.toLowerCase();
-    const companyId = "CMP-" + stamp;
     const companyName = formData.companyName.trim();
     const location = formData.location || "Mumbai";
     const sourceName = (formData.sourceName || "").trim() || companyName + " Dispatch Hub";
@@ -328,7 +367,6 @@ export async function registerNewAccount(formData) {
 
     newUser = {
       id: newId,
-      managerId: newId,
       accountId,
       name: formData.fullName.trim(),
       email: accountEmail,
@@ -345,17 +383,34 @@ export async function registerNewAccount(formData) {
       createdAt: new Date().toISOString(),
     };
 
-    await Promise.allSettled([
+    const avatar = newUser.name.split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
+    await Promise.all([
       postResource("companies", {
         id: companyId,
         accountId,
         name: companyName,
+        email: accountEmail,
         sourceLocation: location,
         sourceName,
         sourceAddress,
         cargoCategory: newUser.cargoCategory,
       }, "companies"),
       postResource("companyManagers", newUser, "companyManagers"),
+      postResource("myProfile", {
+        id: `profile-${newId}`,
+        userId: newId,
+        accountId,
+        name: newUser.name,
+        email: newUser.email,
+        role: "Manager",
+        team: companyName,
+        status: "Active",
+        location,
+        phone: newUser.phone,
+        avatar,
+        companyId,
+        companyName,
+      }, "myProfile"),
     ]);
   } else {
     const newId = "aud-reg-" + stamp.toLowerCase();
@@ -386,17 +441,16 @@ export async function registerNewAccount(formData) {
       id: facilityId,
       accountId,
       name: facilityName,
+      email: accountEmail,
       type: facilityType,
       location,
       auditorName: newUser.name,
-    }, "facilities").catch(() => {});
+    }, "facilities");
   }
 
   saveRegisteredAccount(newUser);
 
-  try {
-    await postResource("users", newUser, "users").catch(() => {});
-  } catch {}
+  await postResource("users", newUser, "users");
 
   const portalPath = saveSession(role, newUser);
   return { success: true, portalPath, user: newUser };
