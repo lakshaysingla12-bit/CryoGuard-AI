@@ -114,6 +114,16 @@ export default function App() {
   const [loadingData, setLoadingData] = useState(true);
   const [dataError, setDataError] = useState("");
   const [toasts, setToasts] = useState([]);
+  const [auditorSearch, setAuditorSearch] = useState("");
+  const unreadNotifs = useSelector((state) => (state.notifications?.items || []).filter((n) => n.unread).length);
+
+  let authSession = null;
+  try { authSession = JSON.parse(localStorage.getItem("cryoguard_demo_session") || "null"); } catch { authSession = null; }
+  const isAuthenticated = String(authSession?.role || "").toLowerCase() === "auditor" && Boolean(authSession?.user?.id);
+
+  useEffect(() => {
+    if (!isAuthenticated || isSignedOut) window.location.replace("/");
+  }, [isAuthenticated, isSignedOut]);
 
   const activeView = getActiveViewFromPath(location.pathname);
 
@@ -218,6 +228,7 @@ export default function App() {
   );
 
   useEffect(() => {
+    if (!isAuthenticated) return undefined;
     const controller = new AbortController();
     loadFacilityConsignments(controller.signal);
 
@@ -236,7 +247,7 @@ export default function App() {
       window.removeEventListener("focus", onVisible);
       unsubscribe();
     };
-  }, [loadFacilityConsignments]);
+  }, [loadFacilityConsignments, isAuthenticated]);
 
   // Keyboard shortcut '/' for search
   useEffect(() => {
@@ -647,40 +658,7 @@ export default function App() {
     consignments[0] ||
     null;
 
-  if (isSignedOut) {
-    return (
-      <div className="signed-out-screen">
-        <div className="signed-out-card">
-          <div className="signed-out-card__mark">CG</div>
-          <h1>Session ended</h1>
-          <p>You have been logged out of the Cold Chain Portal.</p>
-          <div style={{ display: "flex", gap: "12px", justifyContent: "center", marginTop: "16px" }}>
-            <button type="button" onClick={() => setIsSignedOut(false)}>
-              Return to portal
-            </button>
-            <a
-              href="/"
-              style={{
-                padding: "8px 16px",
-                borderRadius: "6px",
-                background: "#22c8ef",
-                color: "#0b101b",
-                fontWeight: 600,
-                textDecoration: "none",
-                display: "inline-flex",
-                alignItems: "center",
-              }}
-            >
-              Back to CryoGuard sign-in
-            </a>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const [auditorSearch, setAuditorSearch] = useState("");
-  const unreadNotifs = useSelector((state) => (state.notifications?.items || []).filter((n) => n.unread).length);
+  if (!isAuthenticated || isSignedOut) return <div className="signed-out-screen"><div className="signed-out-card"><h1>Session ended</h1><p>Redirecting to CryoGuard sign-in…</p></div></div>;
 
   const auditorNavItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, active: activeView === "dashboard" },
@@ -728,11 +706,7 @@ export default function App() {
         userName={profile?.name || "Auditor"}
         userSubtitle={profile?.designation || "Receiving Quality Auditor"}
         onProfileClick={() => handleNavigate("profile")}
-        onLogout={() => {
-          localStorage.removeItem("cryoguard_demo_session");
-          localStorage.removeItem("cryoguard_token");
-          setIsSignedOut(true);
-        }}
+        onLogout={handleLogout}
         searchPlaceholder="Search batch, vehicle, driver..."
         searchValue={auditorSearch}
         onSearchChange={(q) => {
@@ -887,11 +861,7 @@ export default function App() {
                 <SettingsView
                   theme={theme}
                   onToggleTheme={toggleTheme}
-                  onLogout={() => {
-                    localStorage.removeItem("cryoguard_demo_session");
-                    localStorage.removeItem("cryoguard_token");
-                    setIsSignedOut(true);
-                  }}
+                  onLogout={handleLogout}
                 />
               }
             />
