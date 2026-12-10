@@ -12,26 +12,32 @@ import { predictThermalBreach } from "../utils/aiPredictor";
 
 const RISK_STYLES = {
   SAFE: {
-    color: "#10b981",
-    bg: "rgba(16, 185, 129, 0.14)",
-    border: "rgba(16, 185, 129, 0.35)",
-    cardBorder: "rgba(56, 189, 248, 0.25)",
+    colorLight: "#4c7754",
+    colorDark: "#6ec486",
+    bgLight: "#eaf3ec",
+    bgDark: "rgba(110, 196, 134, 0.14)",
+    borderLight: "#cde0d1",
+    borderDark: "rgba(110, 196, 134, 0.34)",
     Icon: ShieldCheck,
     label: "SAFE",
   },
   WARNING: {
-    color: "#f59e0b",
-    bg: "rgba(245, 158, 11, 0.14)",
-    border: "rgba(245, 158, 11, 0.4)",
-    cardBorder: "rgba(245, 158, 11, 0.35)",
+    colorLight: "#8c6e35",
+    colorDark: "#e2be78",
+    bgLight: "#f9f4e7",
+    bgDark: "rgba(226, 190, 120, 0.14)",
+    borderLight: "#eadbc0",
+    borderDark: "rgba(226, 190, 120, 0.34)",
     Icon: AlertTriangle,
     label: "WARNING",
   },
   CRITICAL: {
-    color: "#f43f5e",
-    bg: "rgba(244, 63, 94, 0.14)",
-    border: "rgba(244, 63, 94, 0.45)",
-    cardBorder: "rgba(244, 63, 94, 0.4)",
+    colorLight: "#994f4a",
+    colorDark: "#e28d87",
+    bgLight: "#faeceb",
+    bgDark: "rgba(226, 141, 135, 0.14)",
+    borderLight: "#e8c7c4",
+    borderDark: "rgba(226, 141, 135, 0.36)",
     Icon: AlertOctagon,
     label: "CRITICAL",
   },
@@ -43,14 +49,18 @@ export default function AiPredictionCard({ telemetry = [], tempMax, batchId, the
     [telemetry, tempMax]
   );
 
-  const isLight =
-    themeProp === "light" ||
+  const isDark =
+    themeProp === "dark" ||
     (themeProp === undefined &&
       typeof document !== "undefined" &&
-      document.documentElement?.dataset?.theme === "light");
+      document.documentElement?.dataset?.theme === "dark");
 
-  const theme = RISK_STYLES[prediction.riskLevel] || RISK_STYLES.SAFE;
-  const RiskIcon = theme.Icon;
+  const risk = RISK_STYLES[prediction.riskLevel] || RISK_STYLES.SAFE;
+  const RiskIcon = risk.Icon;
+  const riskColor = isDark ? risk.colorDark : risk.colorLight;
+  const riskBg = isDark ? risk.bgDark : risk.bgLight;
+  const riskBorder = isDark ? risk.borderDark : risk.borderLight;
+
   const numericSlope = Number(prediction.slope || 0);
   const formattedSlope = `${numericSlope > 0 ? "+" : ""}${Number.isFinite(numericSlope) ? numericSlope.toFixed(2) : "0.00"}°C / tick`;
 
@@ -63,29 +73,33 @@ export default function AiPredictionCard({ telemetry = [], tempMax, batchId, the
       ? `~${prediction.minutesToBreach} min before crossing ${formattedTempMax}`
       : `No breach projected (${formattedTempMax} limit)`;
 
-  const cardBg = isLight
-    ? "linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)"
-    : "linear-gradient(145deg, #030814 0%, #0f172a 100%)";
-  const tileBg = isLight ? "#f1f5f9" : "rgba(3, 8, 20, 0.72)";
-  const tileBorder = isLight ? "1px solid #cbd5e1" : "1px solid #1e293b";
-  const headingColor = isLight ? "#0f172a" : "#f8fafc";
-  const mutedColor = isLight ? "#475569" : "#94a3b8";
-  const bodyColor = isLight ? "#1e293b" : "#e2e8f0";
-  const summaryBg = isLight ? "#eff6ff" : "rgba(15, 23, 42, 0.85)";
-  const actionLabelColor = isLight ? "#0f172a" : "#cbd5e1";
+  const cardBg = isDark ? "#182235" : "#fffdf8";
+  const cardBorder = isDark ? "#28354c" : "#eae8df";
+  const tileBg = isDark ? "#121a2a" : "#f3f1e9";
+  const tileBorder = isDark ? "1px solid #28354c" : "1px solid #eae8df";
+  const headingColor = isDark ? "#e7edf7" : "#38423d";
+  const mutedColor = isDark ? "#9ba8bf" : "#858b82";
+  const bodyColor = isDark ? "#c1cbdb" : "#58615b";
+  const summaryBg = isDark ? "#1f2b42" : "#eaf2fa";
+  const summaryBorder = isDark ? "1px solid rgba(145, 174, 201, 0.28)" : "1px solid #c5d9ec";
+  const accentBlue = isDark ? "#91aec9" : "#526f8c";
+  const accentSoftBg = isDark ? "rgba(120, 157, 191, 0.16)" : "#eaf2fa";
+  const accentSoftBorder = isDark ? "rgba(145, 174, 201, 0.34)" : "#c5d9ec";
 
   return (
     <section
       aria-label="AI Thermal Breach Predictor"
       style={{
         background: cardBg,
-        border: `1px solid ${theme.cardBorder}`,
+        border: `1px solid ${cardBorder}`,
         borderRadius: "12px",
         padding: "16px 18px",
-        color: isLight ? "#0f172a" : "#f1f5f9",
-        boxShadow: isLight ? "0 4px 14px rgba(15, 23, 42, 0.08)" : "0 8px 24px rgba(0, 0, 0, 0.35)",
+        color: headingColor,
+        boxShadow: isDark
+          ? "0 2px 6px rgba(0, 0, 0, 0.22)"
+          : "0 1px 3px rgba(56, 66, 61, 0.04)",
         marginTop: "14px",
-        fontFamily: "inherit",
+        fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
       }}
     >
       {/* Header Row */}
@@ -104,17 +118,17 @@ export default function AiPredictionCard({ telemetry = [], tempMax, batchId, the
             style={{
               width: "34px",
               height: "34px",
-              borderRadius: "8px",
-              background: "rgba(56, 189, 248, 0.14)",
-              border: "1px solid rgba(56, 189, 248, 0.3)",
+              borderRadius: "9px",
+              background: accentSoftBg,
+              border: `1px solid ${accentSoftBorder}`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "#38bdf8",
+              color: accentBlue,
               flexShrink: 0,
             }}
           >
-            <BrainCircuit size={18} />
+            <BrainCircuit size={18} strokeWidth={1.8} />
           </div>
           <div>
             <div
@@ -127,10 +141,9 @@ export default function AiPredictionCard({ telemetry = [], tempMax, batchId, the
             >
               <span
                 style={{
-                  fontSize: "0.9rem",
-                  fontWeight: 700,
+                  fontSize: "15px",
+                  fontWeight: 600,
                   color: headingColor,
-                  letterSpacing: "0.01em",
                 }}
               >
                 AI Thermal Breach Predictor
@@ -138,21 +151,21 @@ export default function AiPredictionCard({ telemetry = [], tempMax, batchId, the
               {batchId && (
                 <span
                   style={{
-                    fontSize: "0.7rem",
+                    fontSize: "11px",
                     fontWeight: 600,
                     fontFamily: "'JetBrains Mono', monospace",
-                    color: isLight ? "#0284c7" : "#38bdf8",
-                    background: "rgba(56, 189, 248, 0.1)",
-                    border: "1px solid rgba(56, 189, 248, 0.25)",
+                    color: accentBlue,
+                    background: accentSoftBg,
+                    border: `1px solid ${accentSoftBorder}`,
                     padding: "2px 7px",
-                    borderRadius: "5px",
+                    borderRadius: "6px",
                   }}
                 >
                   {batchId}
                 </span>
               )}
             </div>
-            <div style={{ fontSize: "0.74rem", color: mutedColor, marginTop: "2px" }}>
+            <div style={{ fontSize: "12px", color: mutedColor, marginTop: "2px" }}>
               Sliding-window thermal drift forecasting (last 5 checkpoints)
             </div>
           </div>
@@ -166,16 +179,16 @@ export default function AiPredictionCard({ telemetry = [], tempMax, batchId, the
             gap: "6px",
             padding: "4px 10px",
             borderRadius: "999px",
-            fontSize: "0.74rem",
+            fontSize: "11px",
             fontWeight: 700,
             letterSpacing: "0.04em",
-            color: theme.color,
-            background: theme.bg,
-            border: `1px solid ${theme.border}`,
+            color: riskColor,
+            background: riskBg,
+            border: `1px solid ${riskBorder}`,
           }}
         >
-          <RiskIcon size={14} />
-          {theme.label}
+          <RiskIcon size={13} strokeWidth={2} />
+          {risk.label}
         </span>
       </div>
 
@@ -192,7 +205,7 @@ export default function AiPredictionCard({ telemetry = [], tempMax, batchId, the
           style={{
             background: tileBg,
             border: tileBorder,
-            borderRadius: "8px",
+            borderRadius: "10px",
             padding: "10px 12px",
           }}
         >
@@ -201,22 +214,23 @@ export default function AiPredictionCard({ telemetry = [], tempMax, batchId, the
               display: "flex",
               alignItems: "center",
               gap: "6px",
-              fontSize: "0.7rem",
+              fontSize: "11px",
               textTransform: "uppercase",
-              letterSpacing: "0.05em",
+              letterSpacing: "0.04em",
+              fontWeight: 600,
               color: mutedColor,
               marginBottom: "4px",
             }}
           >
-            <TrendingUp size={13} style={{ color: isLight ? "#0284c7" : "#38bdf8" }} />
+            <TrendingUp size={13} style={{ color: accentBlue }} />
             Thermal Drift Rate
           </div>
           <div
             style={{
-              fontSize: "0.95rem",
+              fontSize: "14px",
               fontWeight: 700,
               fontFamily: "'JetBrains Mono', monospace",
-              color: numericSlope > 0.05 ? theme.color : isLight ? "#0284c7" : "#38bdf8",
+              color: numericSlope > 0.05 ? riskColor : accentBlue,
             }}
           >
             {formattedSlope}
@@ -227,7 +241,7 @@ export default function AiPredictionCard({ telemetry = [], tempMax, batchId, the
           style={{
             background: tileBg,
             border: tileBorder,
-            borderRadius: "8px",
+            borderRadius: "10px",
             padding: "10px 12px",
           }}
         >
@@ -236,21 +250,22 @@ export default function AiPredictionCard({ telemetry = [], tempMax, batchId, the
               display: "flex",
               alignItems: "center",
               gap: "6px",
-              fontSize: "0.7rem",
+              fontSize: "11px",
               textTransform: "uppercase",
-              letterSpacing: "0.05em",
+              letterSpacing: "0.04em",
+              fontWeight: 600,
               color: mutedColor,
               marginBottom: "4px",
             }}
           >
-            <Clock size={13} style={{ color: theme.color }} />
+            <Clock size={13} style={{ color: riskColor }} />
             Projected Time-to-Breach
           </div>
           <div
             style={{
-              fontSize: "0.88rem",
+              fontSize: "13px",
               fontWeight: 600,
-              color: theme.color,
+              color: prediction.minutesToBreach !== null ? riskColor : isDark ? "#6ec486" : "#4c7754",
             }}
           >
             {breachText}
@@ -262,10 +277,10 @@ export default function AiPredictionCard({ telemetry = [], tempMax, batchId, the
       <div
         style={{
           background: summaryBg,
-          border: "1px solid rgba(56, 189, 248, 0.22)",
-          borderRadius: "8px",
+          border: summaryBorder,
+          borderRadius: "10px",
           padding: "10px 12px",
-          fontSize: "0.8rem",
+          fontSize: "12.5px",
           lineHeight: 1.45,
         }}
       >
@@ -277,13 +292,13 @@ export default function AiPredictionCard({ telemetry = [], tempMax, batchId, the
             display: "flex",
             alignItems: "flex-start",
             gap: "6px",
-            color: isLight ? "#0284c7" : "#38bdf8",
-            fontSize: "0.76rem",
+            color: accentBlue,
+            fontSize: "12px",
           }}
         >
           <Sparkles size={14} style={{ flexShrink: 0, marginTop: "2px" }} />
           <span>
-            <strong style={{ color: actionLabelColor }}>Operator Action:</strong>{" "}
+            <strong style={{ color: headingColor }}>Operator Action:</strong>{" "}
             {prediction.recommendedAction || "Continue standard monitoring."}
           </span>
         </div>

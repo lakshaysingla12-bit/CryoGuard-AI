@@ -22,7 +22,7 @@ const LANDING_STARTER_CHIPS = [
 ];
 
 const CHAT_FONT_UI =
-  "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
 const CHAT_FONT_MONO =
   "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
@@ -60,7 +60,80 @@ function buildSystemInstruction(liveContext) {
   ].join("\n");
 }
 
-function renderInlineFormatting(text, keyPrefix) {
+function getChatPalette(isDark) {
+  if (isDark) {
+    return {
+      isDark: true,
+      drawerBg: "rgba(24, 34, 53, 0.98)",
+      drawerBorder: "#28354c",
+      drawerShadow: "0 18px 44px rgba(0, 0, 0, 0.55)",
+      headerBg: "#141d2e",
+      chipsBg: "#121a2a",
+      messagesBg: "#0f1624",
+      inputWrapBg: "#141d2e",
+      inputBg: "#121a2a",
+      border: "#28354c",
+      borderStrong: "#364765",
+      textMain: "#e7edf7",
+      textSecondary: "#c1cbdb",
+      textMuted: "#9ba8bf",
+      accent: "#91aec9",
+      accentStrong: "#789dbf",
+      accentSoftBg: "rgba(120, 157, 191, 0.16)",
+      accentSoftBorder: "rgba(145, 174, 201, 0.34)",
+      userBubbleBg: "rgba(120, 157, 191, 0.22)",
+      userBubbleBorder: "rgba(145, 174, 201, 0.42)",
+      botBubbleBg: "#182235",
+      botBubbleBorder: "#28354c",
+      errorBg: "rgba(226, 141, 135, 0.14)",
+      errorBorder: "rgba(226, 141, 135, 0.36)",
+      errorText: "#e28d87",
+      statusColor: "#6ec486",
+      closeBg: "#1f2b42",
+      scrollTrack: "#121a2a",
+      scrollThumb: "rgba(145, 174, 201, 0.42)",
+      pillBg: "#789dbf",
+      pillBorder: "#6489ac",
+      pillText: "#fffdf8",
+    };
+  }
+  return {
+    isDark: false,
+    drawerBg: "#fffdf8",
+    drawerBorder: "#eae8df",
+    drawerShadow: "0 14px 36px rgba(56, 66, 61, 0.14)",
+    headerBg: "#f1efe7",
+    chipsBg: "#f3f1e9",
+    messagesBg: "#f8f7f2",
+    inputWrapBg: "#f1efe7",
+    inputBg: "#faf9f5",
+    border: "#eae8df",
+    borderStrong: "#d8d5ca",
+    textMain: "#38423d",
+    textSecondary: "#58615b",
+    textMuted: "#858b82",
+    accent: "#526f8c",
+    accentStrong: "#789dbf",
+    accentSoftBg: "#eaf2fa",
+    accentSoftBorder: "#c5d9ec",
+    userBubbleBg: "#dceaf7",
+    userBubbleBorder: "#c5d9ec",
+    botBubbleBg: "#fffdf8",
+    botBubbleBorder: "#eae8df",
+    errorBg: "#faeceb",
+    errorBorder: "#e8c7c4",
+    errorText: "#994f4a",
+    statusColor: "#4c7754",
+    closeBg: "#faf9f5",
+    scrollTrack: "#f3f1e9",
+    scrollThumb: "#91aec9",
+    pillBg: "#789dbf",
+    pillBorder: "#526f8c",
+    pillText: "#fffdf8",
+  };
+}
+
+function renderInlineFormatting(text, keyPrefix, palette) {
   const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g;
   const parts = String(text).split(tokenRegex);
 
@@ -68,7 +141,7 @@ function renderInlineFormatting(text, keyPrefix) {
     const key = `${keyPrefix}-${idx}`;
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={key} style={{ color: "#f8fafc", fontWeight: 700 }}>
+        <strong key={key} style={{ color: palette.textMain, fontWeight: 700 }}>
           {part.slice(2, -2)}
         </strong>
       );
@@ -80,9 +153,9 @@ function renderInlineFormatting(text, keyPrefix) {
           style={{
             fontFamily: CHAT_FONT_MONO,
             fontSize: "0.74rem",
-            color: "#38bdf8",
-            background: "rgba(56, 189, 248, 0.12)",
-            border: "1px solid rgba(56, 189, 248, 0.25)",
+            color: palette.accent,
+            background: palette.accentSoftBg,
+            border: `1px solid ${palette.accentSoftBorder}`,
             borderRadius: "5px",
             padding: "1px 5px",
           }}
@@ -93,7 +166,7 @@ function renderInlineFormatting(text, keyPrefix) {
     }
     if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
       return (
-        <em key={key} style={{ color: "#cbd5e1", fontStyle: "italic" }}>
+        <em key={key} style={{ color: palette.textSecondary, fontStyle: "italic" }}>
           {part.slice(1, -1)}
         </em>
       );
@@ -102,7 +175,7 @@ function renderInlineFormatting(text, keyPrefix) {
   });
 }
 
-function FormattedMessage({ text }) {
+function FormattedMessage({ text, palette }) {
   const lines = String(text || "").split(/\r?\n/);
   const blocks = [];
   let listItems = [];
@@ -125,9 +198,9 @@ function FormattedMessage({ text }) {
           {listItems.map((item, idx) => (
             <li
               key={`oli-${keySuffix}-${idx}`}
-              style={{ color: "#e2e8f0", paddingLeft: "2px" }}
+              style={{ color: palette.textSecondary, paddingLeft: "2px" }}
             >
-              {renderInlineFormatting(item, `oli-${keySuffix}-${idx}`)}
+              {renderInlineFormatting(item, `oli-${keySuffix}-${idx}`, palette)}
             </li>
           ))}
         </ol>
@@ -152,7 +225,7 @@ function FormattedMessage({ text }) {
                 display: "flex",
                 alignItems: "flex-start",
                 gap: "7px",
-                color: "#e2e8f0",
+                color: palette.textSecondary,
               }}
             >
               <span
@@ -160,13 +233,12 @@ function FormattedMessage({ text }) {
                   width: "5px",
                   height: "5px",
                   borderRadius: "50%",
-                  background: "#38bdf8",
-                  boxShadow: "0 0 6px rgba(56, 189, 248, 0.7)",
+                  background: palette.accentStrong,
                   marginTop: "7px",
                   flexShrink: 0,
                 }}
               />
-              <span>{renderInlineFormatting(item, `uli-${keySuffix}-${idx}`)}</span>
+              <span>{renderInlineFormatting(item, `uli-${keySuffix}-${idx}`, palette)}</span>
             </li>
           ))}
         </ul>
@@ -192,12 +264,12 @@ function FormattedMessage({ text }) {
           style={{
             fontSize: "0.78rem",
             fontWeight: 700,
-            color: "#38bdf8",
+            color: palette.accent,
             letterSpacing: "0.02em",
             marginTop: blocks.length > 0 ? "4px" : "0",
           }}
         >
-          {renderInlineFormatting(headingMatch[1], `h-${index}`)}
+          {renderInlineFormatting(headingMatch[1], `h-${index}`, palette)}
         </div>
       );
       return;
@@ -221,8 +293,8 @@ function FormattedMessage({ text }) {
 
     flushList(index);
     blocks.push(
-      <p key={`p-${index}`} style={{ margin: 0, color: "#e2e8f0" }}>
-        {renderInlineFormatting(trimmed, `p-${index}`)}
+      <p key={`p-${index}`} style={{ margin: 0, color: palette.textSecondary }}>
+        {renderInlineFormatting(trimmed, `p-${index}`, palette)}
       </p>
     );
   });
@@ -243,9 +315,46 @@ function FormattedMessage({ text }) {
   );
 }
 
-export default function CryoChatBot({ liveContext = {} }) {
+export default function CryoChatBot({ liveContext = {}, theme: themeProp }) {
   const isLanding = liveContext?.portal === "landing";
   const starterChips = isLanding ? LANDING_STARTER_CHIPS : PORTAL_STARTER_CHIPS;
+
+  const [observedDark, setObservedDark] = useState(() => {
+    if (themeProp === "dark") return true;
+    if (themeProp === "light") return false;
+    if (typeof document !== "undefined") {
+      return (
+        document.documentElement?.dataset?.theme === "dark" ||
+        document.body?.dataset?.theme === "dark"
+      );
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (themeProp === "dark") {
+      setObservedDark(true);
+      return;
+    }
+    if (themeProp === "light") {
+      setObservedDark(false);
+      return;
+    }
+    if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
+    const syncTheme = () => {
+      const domTheme =
+        document.documentElement?.dataset?.theme || document.body?.dataset?.theme;
+      if (domTheme === "dark") setObservedDark(true);
+      else if (domTheme === "light") setObservedDark(false);
+    };
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    observer.observe(document.body, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, [themeProp]);
+
+  const palette = getChatPalette(observedDark);
 
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState(() => [getInitialMessage(isLanding)]);
@@ -390,56 +499,56 @@ export default function CryoChatBot({ liveContext = {} }) {
 
         .cg-chat-scroll {
           scrollbar-width: thin;
-          scrollbar-color: rgba(56, 189, 248, 0.42) #030814;
+          scrollbar-color: ${palette.scrollThumb} ${palette.scrollTrack};
         }
         .cg-chat-scroll::-webkit-scrollbar {
           width: 6px;
         }
         .cg-chat-scroll::-webkit-scrollbar-track {
-          background: #030814;
-          border-left: 1px solid rgba(30, 41, 59, 0.7);
+          background: ${palette.scrollTrack};
+          border-left: 1px solid ${palette.border};
         }
         .cg-chat-scroll::-webkit-scrollbar-thumb {
-          background: linear-gradient(180deg, rgba(56, 189, 248, 0.55), rgba(14, 165, 233, 0.35));
+          background: ${palette.scrollThumb};
           border-radius: 999px;
         }
         .cg-chat-scroll::-webkit-scrollbar-thumb:hover {
-          background: #38bdf8;
+          background: ${palette.accentStrong};
         }
 
         .cg-chips-scroll {
           scrollbar-width: thin;
-          scrollbar-color: rgba(56, 189, 248, 0.35) #030814;
+          scrollbar-color: ${palette.scrollThumb} ${palette.scrollTrack};
         }
         .cg-chips-scroll::-webkit-scrollbar {
           height: 5px;
         }
         .cg-chips-scroll::-webkit-scrollbar-track {
-          background: #030814;
+          background: ${palette.scrollTrack};
         }
         .cg-chips-scroll::-webkit-scrollbar-thumb {
-          background: rgba(56, 189, 248, 0.35);
+          background: ${palette.scrollThumb};
           border-radius: 999px;
         }
         .cg-chips-scroll::-webkit-scrollbar-thumb:hover {
-          background: #38bdf8;
+          background: ${palette.accentStrong};
         }
 
         .cg-chip-btn {
-          transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+          transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
         }
         .cg-chip-btn:hover:not(:disabled) {
-          background: rgba(56, 189, 248, 0.2) !important;
-          border-color: rgba(56, 189, 248, 0.55) !important;
-          transform: translateY(-1px);
+          background: ${palette.userBubbleBg} !important;
+          border-color: ${palette.accentStrong} !important;
         }
       `}</style>
 
-      {/* Glassmorphic Chat Drawer */}
+      {/* Theme-Aware Chat Drawer */}
       {isOpen && (
         <div
           role="dialog"
           aria-label="CryoGuard AI Assistant"
+          data-theme={palette.isDark ? "dark" : "light"}
           className="cg-chat-drawer"
           style={{
             position: "fixed",
@@ -450,17 +559,16 @@ export default function CryoChatBot({ liveContext = {} }) {
             maxWidth: "calc(100vw - 32px)",
             height: "460px",
             maxHeight: "calc(100vh - 110px)",
-            background: "rgba(15, 23, 42, 0.94)",
-            backdropFilter: "blur(16px)",
-            WebkitBackdropFilter: "blur(16px)",
-            border: "1px solid rgba(56, 189, 248, 0.28)",
+            background: palette.drawerBg,
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+            border: `1px solid ${palette.drawerBorder}`,
             borderRadius: "14px",
-            boxShadow:
-              "0 20px 50px rgba(3, 8, 20, 0.85), 0 0 24px rgba(56, 189, 248, 0.16)",
+            boxShadow: palette.drawerShadow,
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
-            color: "#f1f5f9",
+            color: palette.textMain,
             fontFamily: CHAT_FONT_UI,
           }}
         >
@@ -471,8 +579,8 @@ export default function CryoChatBot({ liveContext = {} }) {
               alignItems: "center",
               justifyContent: "space-between",
               padding: "12px 14px",
-              background: "rgba(3, 8, 20, 0.92)",
-              borderBottom: "1px solid #1e293b",
+              background: palette.headerBg,
+              borderBottom: `1px solid ${palette.border}`,
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "9px" }}>
@@ -481,12 +589,12 @@ export default function CryoChatBot({ liveContext = {} }) {
                   width: "31px",
                   height: "31px",
                   borderRadius: "8px",
-                  background: "rgba(56, 189, 248, 0.15)",
-                  border: "1px solid rgba(56, 189, 248, 0.35)",
+                  background: palette.accentSoftBg,
+                  border: `1px solid ${palette.accentSoftBorder}`,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  color: "#38bdf8",
+                  color: palette.accent,
                 }}
               >
                 <Bot size={17} />
@@ -496,7 +604,7 @@ export default function CryoChatBot({ liveContext = {} }) {
                   style={{
                     fontSize: "0.86rem",
                     fontWeight: 700,
-                    color: "#f8fafc",
+                    color: palette.textMain,
                     letterSpacing: "0.01em",
                     lineHeight: 1.2,
                   }}
@@ -510,7 +618,7 @@ export default function CryoChatBot({ liveContext = {} }) {
                     gap: "5px",
                     fontSize: "0.68rem",
                     fontWeight: 600,
-                    color: "#10b981",
+                    color: palette.statusColor,
                     marginTop: "2px",
                   }}
                 >
@@ -519,8 +627,7 @@ export default function CryoChatBot({ liveContext = {} }) {
                       width: "6px",
                       height: "6px",
                       borderRadius: "50%",
-                      background: "#10b981",
-                      boxShadow: "0 0 6px rgba(16, 185, 129, 0.8)",
+                      background: palette.statusColor,
                       display: "inline-block",
                     }}
                   />
@@ -534,10 +641,10 @@ export default function CryoChatBot({ liveContext = {} }) {
               onClick={() => setIsOpen(false)}
               aria-label="Close CryoGuard AI Assistant"
               style={{
-                background: "rgba(30, 41, 59, 0.75)",
-                border: "1px solid #1e293b",
+                background: palette.closeBg,
+                border: `1px solid ${palette.border}`,
                 borderRadius: "7px",
-                color: "#94a3b8",
+                color: palette.textMuted,
                 width: "28px",
                 height: "28px",
                 display: "flex",
@@ -558,8 +665,8 @@ export default function CryoChatBot({ liveContext = {} }) {
               gap: "6px",
               padding: "9px 12px 8px",
               overflowX: "auto",
-              borderBottom: "1px solid #1e293b",
-              background: "rgba(3, 8, 20, 0.65)",
+              borderBottom: `1px solid ${palette.border}`,
+              background: palette.chipsBg,
               flexShrink: 0,
             }}
           >
@@ -571,9 +678,9 @@ export default function CryoChatBot({ liveContext = {} }) {
                 disabled={isLoading}
                 onClick={() => sendMessage(chip)}
                 style={{
-                  background: "rgba(56, 189, 248, 0.1)",
-                  border: "1px solid rgba(56, 189, 248, 0.28)",
-                  color: "#38bdf8",
+                  background: palette.accentSoftBg,
+                  border: `1px solid ${palette.accentSoftBorder}`,
+                  color: palette.accent,
                   borderRadius: "999px",
                   padding: "5px 11px",
                   fontSize: "0.71rem",
@@ -598,7 +705,7 @@ export default function CryoChatBot({ liveContext = {} }) {
               display: "flex",
               flexDirection: "column",
               gap: "10px",
-              background: "rgba(15, 23, 42, 0.55)",
+              background: palette.messagesBg,
             }}
           >
             {messages.map((msg) => {
@@ -614,21 +721,19 @@ export default function CryoChatBot({ liveContext = {} }) {
                       ? "12px 12px 3px 12px"
                       : "12px 12px 12px 3px",
                     background: isUser
-                      ? "linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(56, 189, 248, 0.16))"
+                      ? palette.userBubbleBg
                       : msg.isError
-                      ? "rgba(244, 63, 94, 0.12)"
-                      : "#030814",
+                      ? palette.errorBg
+                      : palette.botBubbleBg,
                     border: isUser
-                      ? "1px solid rgba(56, 189, 248, 0.45)"
+                      ? `1px solid ${palette.userBubbleBorder}`
                       : msg.isError
-                      ? "1px solid rgba(244, 63, 94, 0.4)"
-                      : "1px solid #1e293b",
-                    color: msg.isError ? "#fda4af" : "#e2e8f0",
+                      ? `1px solid ${palette.errorBorder}`
+                      : `1px solid ${palette.botBubbleBorder}`,
+                    color: msg.isError ? palette.errorText : palette.textSecondary,
                     fontSize: "0.8rem",
                     wordBreak: "break-word",
-                    boxShadow: isUser
-                      ? "0 4px 14px rgba(14, 165, 233, 0.12)"
-                      : "0 4px 12px rgba(0, 0, 0, 0.25)",
+                    boxShadow: "0 1px 3px rgba(15, 22, 36, 0.06)",
                   }}
                 >
                   {msg.isError && (
@@ -637,7 +742,7 @@ export default function CryoChatBot({ liveContext = {} }) {
                         display: "flex",
                         alignItems: "center",
                         gap: "5px",
-                        color: "#f43f5e",
+                        color: palette.errorText,
                         fontWeight: 700,
                         fontSize: "0.72rem",
                         marginBottom: "4px",
@@ -648,11 +753,11 @@ export default function CryoChatBot({ liveContext = {} }) {
                     </div>
                   )}
                   {isUser ? (
-                    <div style={{ lineHeight: 1.48, fontWeight: 500, color: "#f8fafc" }}>
+                    <div style={{ lineHeight: 1.48, fontWeight: 500, color: palette.textMain }}>
                       {msg.text}
                     </div>
                   ) : (
-                    <FormattedMessage text={msg.text} />
+                    <FormattedMessage text={msg.text} palette={palette} />
                   )}
                 </div>
               );
@@ -667,9 +772,9 @@ export default function CryoChatBot({ liveContext = {} }) {
                   gap: "7px",
                   padding: "8px 12px",
                   borderRadius: "12px 12px 12px 3px",
-                  background: "#030814",
-                  border: "1px solid rgba(56, 189, 248, 0.25)",
-                  color: "#38bdf8",
+                  background: palette.botBubbleBg,
+                  border: `1px solid ${palette.accentSoftBorder}`,
+                  color: palette.accent,
                   fontSize: "0.77rem",
                   fontWeight: 600,
                 }}
@@ -693,8 +798,8 @@ export default function CryoChatBot({ liveContext = {} }) {
               alignItems: "center",
               gap: "8px",
               padding: "10px 12px",
-              background: "rgba(3, 8, 20, 0.94)",
-              borderTop: "1px solid #1e293b",
+              background: palette.inputWrapBg,
+              borderTop: `1px solid ${palette.border}`,
             }}
           >
             <input
@@ -709,11 +814,11 @@ export default function CryoChatBot({ liveContext = {} }) {
               disabled={isLoading}
               style={{
                 flex: 1,
-                background: "#0f172a",
-                border: "1px solid #1e293b",
+                background: palette.inputBg,
+                border: `1px solid ${palette.border}`,
                 borderRadius: "8px",
                 padding: "8px 10px",
-                color: "#f8fafc",
+                color: palette.textMain,
                 fontSize: "0.8rem",
                 fontFamily: CHAT_FONT_UI,
                 outline: "none",
@@ -724,8 +829,8 @@ export default function CryoChatBot({ liveContext = {} }) {
               disabled={isLoading || !inputValue.trim()}
               aria-label="Send message"
               style={{
-                background: "#38bdf8",
-                color: "#030814",
+                background: palette.pillBg,
+                color: palette.pillText,
                 border: "none",
                 borderRadius: "8px",
                 width: "34px",
@@ -758,17 +863,19 @@ export default function CryoChatBot({ liveContext = {} }) {
           display: "inline-flex",
           alignItems: "center",
           gap: "8px",
-          padding: "11px 16px",
+          padding: "10px 16px",
           borderRadius: "999px",
-          background: "linear-gradient(135deg, #030814 0%, #0f172a 100%)",
-          border: "1px solid rgba(56, 189, 248, 0.55)",
-          color: "#38bdf8",
+          background: palette.pillBg,
+          border: `1px solid ${palette.pillBorder}`,
+          color: palette.pillText,
+          boxShadow: palette.isDark
+            ? "0 6px 18px rgba(0, 0, 0, 0.42)"
+            : "0 4px 14px rgba(56, 66, 61, 0.16)",
           fontFamily: CHAT_FONT_UI,
-          fontWeight: 700,
-          fontSize: "0.84rem",
+          fontWeight: 600,
+          fontSize: "13px",
           letterSpacing: "0.01em",
           cursor: "pointer",
-          animation: "cgChatPulse 2.8s infinite ease-in-out",
         }}
       >
         <Sparkles size={16} />
