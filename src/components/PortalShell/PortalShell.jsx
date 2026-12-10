@@ -1,7 +1,7 @@
 import {
   Snowflake,
-  ChevronLeft,
-  PanelLeftOpen,
+  ArrowLeft,
+  ArrowRight,
   Bell,
   Sun,
   Moon,
@@ -11,6 +11,7 @@ import {
   Truck,
   ShieldCheck,
 } from "lucide-react";
+import "../../styles/designTokens.css";
 import "./portalShell.css";
 
 function getInitials(name = "CG") {
@@ -25,9 +26,9 @@ function getInitials(name = "CG") {
 
 export default function PortalShell({
   portalRole = "manager",
-  theme = "dark",
+  theme = "light",
   onToggleTheme,
-  collapsed = false,
+  collapsed = true,
   onToggleCollapsed,
   navItems = [],
   onSelectNav,
@@ -56,27 +57,19 @@ export default function PortalShell({
       className={`cg-shell${collapsed ? " cg-shell--collapsed" : ""}`}
       data-theme={theme}
     >
-      {/* Unified Left Sidebar */}
+      {/* Unified Slim Reference Sidebar */}
       <aside className="cg-sidebar">
-        <div className="cg-brand" title={collapsed ? "CryoGuard AI" : undefined}>
-          <span className="cg-brand-icon">
-            <Snowflake size={18} />
+        <div
+          className="cg-brand"
+          title={collapsed ? "CryoGuard AI" : undefined}
+        >
+          <span className="cg-brand-icon" aria-hidden="true">
+            <Snowflake size={20} strokeWidth={2} />
           </span>
           {!collapsed && (
             <span className="cg-brand-name">
               CryoGuard <span>AI</span>
             </span>
-          )}
-          {onToggleCollapsed && (
-            <button
-              type="button"
-              className="cg-collapse-btn"
-              onClick={onToggleCollapsed}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            >
-              {collapsed ? <PanelLeftOpen size={15} /> : <ChevronLeft size={15} />}
-            </button>
           )}
         </div>
 
@@ -90,8 +83,10 @@ export default function PortalShell({
                 className={`cg-nav-item${item.active ? " cg-nav-item--active" : ""}`}
                 onClick={() => onSelectNav?.(item)}
                 title={collapsed ? item.label : undefined}
+                aria-label={item.label}
+                data-tooltip={collapsed ? item.label : undefined}
               >
-                {Icon && <Icon size={17} />}
+                {Icon && <Icon size={19} strokeWidth={1.75} />}
                 {!collapsed && <span className="cg-nav-label">{item.label}</span>}
                 {item.badge > 0 && <span className="cg-nav-badge">{item.badge}</span>}
               </button>
@@ -101,10 +96,65 @@ export default function PortalShell({
         </nav>
 
         <div className="cg-sidebar-footer">
-          <div className="cg-status-pill" title={collapsed ? statusText : undefined}>
+          <div
+            className="cg-status-pill"
+            title={statusText}
+            aria-label={statusText}
+          >
             <span className={`cg-status-dot${statusConnected ? "" : " cg-status-dot--off"}`} />
             {!collapsed && <span className="cg-status-label">{statusText}</span>}
           </div>
+
+          {onProfileClick && (
+            <button
+              type="button"
+              className="cg-sidebar-profile-btn"
+              onClick={onProfileClick}
+              title={userName ? `${userName} · Profile` : "Profile"}
+              aria-label="Open profile"
+              data-tooltip={collapsed ? userName || "Profile" : undefined}
+            >
+              <span className="cg-sidebar-avatar">{getInitials(userName)}</span>
+              {!collapsed && (
+                <span className="cg-sidebar-profile-copy">
+                  <strong>{userName}</strong>
+                  {userSubtitle && <small>{userSubtitle}</small>}
+                </span>
+              )}
+            </button>
+          )}
+
+          {onToggleCollapsed && (
+            <button
+              type="button"
+              className="cg-sidebar-action-btn"
+              onClick={onToggleCollapsed}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              data-tooltip={collapsed ? "Expand menu" : undefined}
+            >
+              {collapsed ? (
+                <ArrowRight size={18} strokeWidth={1.75} />
+              ) : (
+                <ArrowLeft size={18} strokeWidth={1.75} />
+              )}
+              {!collapsed && <span>Collapse</span>}
+            </button>
+          )}
+
+          {onLogout && (
+            <button
+              type="button"
+              className="cg-sidebar-action-btn cg-sidebar-logout-btn"
+              onClick={onLogout}
+              aria-label="Log out"
+              title="Log out"
+              data-tooltip={collapsed ? "Log out" : undefined}
+            >
+              <LogOut size={18} strokeWidth={1.75} />
+              {!collapsed && <span>Log out</span>}
+            </button>
+          )}
         </div>
       </aside>
 
@@ -113,7 +163,7 @@ export default function PortalShell({
         <header className="cg-topbar">
           <div className="cg-context-pill">
             <span className="cg-context-icon">
-              <ContextIcon size={17} />
+              <ContextIcon size={17} strokeWidth={1.8} />
             </span>
             <div className="cg-context-copy">
               <small>{contextLabel}</small>
@@ -144,7 +194,7 @@ export default function PortalShell({
                 aria-label="Alerts"
                 title="Alerts"
               >
-                <Bell size={16} />
+                <Bell size={17} strokeWidth={1.75} />
                 {alertCount > 0 && <span className="cg-bell-count">{alertCount}</span>}
               </button>
             )}
@@ -157,7 +207,11 @@ export default function PortalShell({
                 aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
                 title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               >
-                {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+                {theme === "dark" ? (
+                  <Sun size={17} strokeWidth={1.75} />
+                ) : (
+                  <Moon size={17} strokeWidth={1.75} />
+                )}
               </button>
             )}
 
@@ -182,7 +236,7 @@ export default function PortalShell({
                 aria-label="Log out"
                 title="Log out"
               >
-                <LogOut size={16} />
+                <LogOut size={17} strokeWidth={1.75} />
               </button>
             )}
           </div>
