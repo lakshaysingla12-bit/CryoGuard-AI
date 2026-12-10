@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   MapContainer,
   TileLayer,
@@ -10,7 +10,18 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Truck, Route, Navigation, Building2, Hospital } from "lucide-react";
+import {
+  Truck,
+  Route,
+  Navigation,
+  Building2,
+  Hospital,
+  Plus,
+  Minus,
+  LocateFixed,
+  Gauge,
+  MapPin,
+} from "lucide-react";
 import { getCityCoordinates } from "../../utils/cityCoordinates";
 import {
   getRoadRoute,
@@ -20,38 +31,101 @@ import {
 } from "../../utils/routeGeometry";
 
 const BASEMAPS = {
-  dark: {
-    id: "dark",
-    label: "Dark",
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  },
   light: {
     id: "light",
-    label: "Light",
+    label: "Map",
     url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    subdomains: undefined,
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   },
   satellite: {
     id: "satellite",
     label: "Sat",
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    subdomains: undefined,
     attribution: "Tiles &copy; Esri",
+  },
+  dark: {
+    id: "dark",
+    label: "Night",
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    subdomains: undefined,
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   },
 };
 
-// ── Custom Modern Leaflet Icons ──
+function escHtml(value = "") {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
-function createTruckIcon(tempStatus = "normal", label = "", isSelected = false, tempValue = null) {
-  const color =
+function haversineKm(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b)) return 0;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(b[0] - a[0]);
+  const dLng = toRad(b[1] - a[1]);
+  const lat1 = toRad(a[0]);
+  const lat2 = toRad(b[0]);
+  const sinDLat = Math.sin(dLat / 2);
+  const sinDLng = Math.sin(dLng / 2);
+  const h = sinDLat * sinDLat + Math.cos(lat1) * Math.cos(lat2) * sinDLng * sinDLng;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function computeRemainingKm(truckCoords, destCoords, remainingPts) {
+  if (Array.isArray(remainingPts) && remainingPts.length >= 2) {
+    let total = 0;
+    for (let i = 1; i < remainingPts.length; i += 1) {
+      total += haversineKm(remainingPts[i - 1], remainingPts[i]);
+    }
+    return Math.max(0, Math.round(total));
+  }
+  if (truckCoords && destCoords) {
+    return Math.max(0, Math.round(haversineKm(truckCoords, destCoords)));
+  }
+  return 0;
+}
+
+// ── Reference-Inspired Clean Royal-Blue & White Map Markers ──
+
+function createTruckIcon(
+  tempStatus = "normal",
+  label = "",
+  isSelected = false,
+  tempValue = null,
+  isDarkUi = false
+) {
+  const statusColor =
     tempStatus === "critical"
-      ? "#ef4444"
+      ? isDarkUi
+        ? "#e28d87"
+        : "#c9827d"
       : tempStatus === "warning"
-      ? "#f59e0b"
-      : "#10b981";
-  const accent = isSelected ? "#38bdf8" : color;
-  const size = isSelected ? 46 : 40;
-  const iconSize = isSelected ? 24 : 20;
+      ? isDarkUi
+        ? "#e2be78"
+        : "#d5b77d"
+      : isDarkUi
+      ? "#6ec486"
+      : "#8baf91";
+  const ringColor =
+    tempStatus === "critical"
+      ? isDarkUi
+        ? "#e28d87"
+        : "#c9827d"
+      : isDarkUi
+      ? "#91aec9"
+      : "#526f8c";
+  const pillBg = isDarkUi ? "#182235" : "#fffdf8";
+  const pillTextCol = isDarkUi ? "#e7edf7" : "#38423d";
+  const pillBorder = isDarkUi ? "#28354c" : "#eae8df";
+  const dotBorder = isDarkUi ? "#182235" : "#fffdf8";
+  const dotSize = isSelected ? 18 : 15;
   const formattedTemp =
     tempValue !== null && Number.isFinite(Number(tempValue))
       ? `${Number(tempValue).toFixed(1)}°C`
@@ -59,21 +133,12 @@ function createTruckIcon(tempStatus = "normal", label = "", isSelected = false, 
   const pillText = [label, formattedTemp].filter(Boolean).join(" · ");
 
   const html = `
-    <div style="position: relative; width: ${size}px; height: ${size}px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-      <div style="position: absolute; inset: -6px; border-radius: 16px; background: ${accent}; opacity: ${isSelected || tempStatus !== "normal" ? 0.32 : 0.14}; animation: cryoPulse 2s ease-in-out infinite;"></div>
-      <div style="position: relative; width: ${size}px; height: ${size}px; border-radius: 14px; background: linear-gradient(155deg, rgba(15, 23, 42, 0.96) 0%, rgba(3, 7, 18, 0.98) 100%); border: ${isSelected ? "2.5px" : "2px"} solid ${accent}; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,0,0,0.7), 0 0 14px ${accent}55; transition: transform 0.2s ease;">
-        <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none">
-          <path d="M2 7.5C2 6.12 3.12 5 4.5 5H13.5C14.33 5 15 5.67 15 6.5V16H3.5C2.67 16 2 15.33 2 14.5V7.5Z" fill="${accent}28" stroke="${accent}" stroke-width="1.9" stroke-linejoin="round"/>
-          <path d="M15 8.5H18.4C19.04 8.5 19.63 8.81 20 9.33L21.75 11.82C21.91 12.05 22 12.33 22 12.61V15C22 15.55 21.55 16 21 16H15V8.5Z" fill="${accent}42" stroke="${accent}" stroke-width="1.9" stroke-linejoin="round"/>
-          <path d="M17 10.5H19.4L20.5 12.2H17V10.5Z" fill="#e0f2fe"/>
-          <circle cx="6.5" cy="17.5" r="2.1" fill="#070d1a" stroke="#f8fafc" stroke-width="1.8"/>
-          <circle cx="18.2" cy="17.5" r="2.1" fill="#070d1a" stroke="#f8fafc" stroke-width="1.8"/>
-          <path d="M8.5 8.2V12.8M6.2 10.5H10.8M6.9 8.9L10.1 12.1M10.1 8.9L6.9 12.1" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round"/>
-        </svg>
-      </div>
+    <div style="position: relative; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+      <div style="position: absolute; inset: -3px; border-radius: 50%; background: ${ringColor}; opacity: ${isSelected ? 0.26 : 0.16}; animation: cryoPulse 2.2s ease-in-out infinite;"></div>
+      <div style="position: relative; width: ${dotSize}px; height: ${dotSize}px; border-radius: 50%; background: ${ringColor}; border: 3px solid ${dotBorder}; box-shadow: 0 2px 8px rgba(15, 22, 36, 0.28);"></div>
       ${
         pillText
-          ? `<div style="position: absolute; top: -23px; left: 50%; transform: translateX(-50%); background: rgba(7, 13, 26, 0.95); color: #f8fafc; border: 1px solid ${accent}; border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 700; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.65); pointer-events: none; display: inline-flex; align-items: center; gap: 4px;"><span style="width:6px;height:6px;border-radius:50%;background:${color};display:inline-block;"></span>${pillText}</div>`
+          ? `<div style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); background: ${pillBg}; color: ${pillTextCol}; border: 1px solid ${pillBorder}; border-radius: 999px; padding: 2px 8px; font-size: 10.5px; font-weight: 700; font-family: Inter, sans-serif; white-space: nowrap; box-shadow: 0 3px 10px rgba(15, 22, 36, 0.16); pointer-events: none; display: inline-flex; align-items: center; gap: 5px;"><span style="width:6px;height:6px;border-radius:50%;background:${statusColor};display:inline-block;"></span>${escHtml(pillText)}</div>`
           : ""
       }
     </div>
@@ -82,29 +147,43 @@ function createTruckIcon(tempStatus = "normal", label = "", isSelected = false, 
   return L.divIcon({
     html,
     className: "cryo-truck-icon",
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-    popupAnchor: [0, -size / 2 - 6],
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
+    popupAnchor: [0, -18],
   });
 }
 
-function createPortalPinIcon(type = "sender", label = "") {
+function createPortalPinIcon(
+  type = "sender",
+  cityLabel = "",
+  subtitleLabel = "",
+  isDarkUi = false
+) {
   const isSender = type === "sender";
-  const color = isSender ? "#10b981" : "#38bdf8";
-  const badgeText = isSender ? "ORIGIN" : "DOCK";
-
-  const svgIcon = isSender
-    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>`
-    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="${color}"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>`;
+  const pinColor = isDarkUi
+    ? isSender
+      ? "#91aec9"
+      : "#789dbf"
+    : isSender
+    ? "#789dbf"
+    : "#526f8c";
+  const pinCenter = isDarkUi ? "#182235" : "#fffdf8";
+  const cardBg = isDarkUi ? "#182235" : "#fffdf8";
+  const cardBorder = isDarkUi ? "#28354c" : "#eae8df";
+  const cardSubCol = isDarkUi ? "#9ba8bf" : "#858b82";
+  const cardCityCol = isDarkUi ? "#e7edf7" : "#38423d";
+  const safeCity = escHtml(cityLabel || (isSender ? "Origin" : "Destination"));
+  const safeSub = escHtml(subtitleLabel || (isSender ? "Dispatch Hub" : "Receiving Dock"));
 
   const html = `
-    <div style="position: relative; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
-      <div style="position: absolute; inset: -3px; border-radius: 12px; border: 1px solid ${color}; opacity: 0.35;"></div>
-      <div style="width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(155deg, #0f172a, #030718); border: 2px solid ${color}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,0.6);">
-        ${svgIcon}
-      </div>
-      <div style="position: absolute; top: -20px; left: 50%; transform: translateX(-50%); background: rgba(7, 13, 26, 0.94); color: ${color}; border: 1px solid ${color}; border-radius: 999px; padding: 1px 6px; font-size: 9px; font-weight: 800; white-space: nowrap; letter-spacing: 0.5px; box-shadow: 0 2px 6px rgba(0,0,0,0.5); pointer-events: none;">
-        ${badgeText}
+    <div style="position: relative; width: 28px; height: 34px; display: flex; align-items: flex-end; justify-content: center;">
+      <svg width="26" height="32" viewBox="0 0 26 32" fill="none" style="filter: drop-shadow(0 3px 6px rgba(15, 22, 36, 0.25));">
+        <path d="M13 0C5.82 0 0 5.82 0 13C0 21.85 11.4 30.86 12.19 31.47C12.67 31.84 13.33 31.84 13.81 31.47C14.6 30.86 26 21.85 26 13C26 5.82 20.18 0 13 0Z" fill="${pinColor}"/>
+        <circle cx="13" cy="12.5" r="4.8" fill="${pinCenter}"/>
+      </svg>
+      <div style="position: absolute; left: 32px; bottom: 8px; background: ${cardBg}; border: 1px solid ${cardBorder}; border-radius: 10px; padding: 5px 10px; box-shadow: 0 4px 14px rgba(15, 22, 36, 0.14); white-space: nowrap; pointer-events: none; font-family: Inter, sans-serif; line-height: 1.25;">
+        <div style="font-size: 9.5px; color: ${cardSubCol}; font-weight: 500; max-width: 145px; overflow: hidden; text-overflow: ellipsis;">${safeSub}</div>
+        <div style="font-size: 11px; color: ${cardCityCol}; font-weight: 700;">${safeCity}</div>
       </div>
     </div>
   `;
@@ -112,33 +191,18 @@ function createPortalPinIcon(type = "sender", label = "") {
   return L.divIcon({
     html,
     className: "cryo-portal-icon",
-    iconSize: [34, 34],
-    iconAnchor: [17, 17],
-    popupAnchor: [0, -22],
+    iconSize: [28, 34],
+    iconAnchor: [14, 32],
+    popupAnchor: [0, -34],
   });
 }
 
-function createRouteDirectionIcon(angleDeg = 0, color = "#38bdf8") {
-  const html = `
-    <div style="width: 22px; height: 22px; border-radius: 50%; background: rgba(7, 13, 26, 0.92); border: 1.5px solid ${color}; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.6); transform: rotate(${angleDeg}deg);">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
-      </svg>
-    </div>
-  `;
-  return L.divIcon({
-    html,
-    className: "cryo-route-arrow-icon",
-    iconSize: [22, 22],
-    iconAnchor: [11, 11],
-  });
-}
-
-// ── Camera Controller to smooth-fit the selected route ──
-function MapLifecycleManager({ bounds, defaultCenter }) {
+// ── Camera Controller & Interactive Right-Side Floating Controls ──
+function MapLifecycleManager({ bounds, onMapReady }) {
   const map = useMap();
 
   useEffect(() => {
+    if (onMapReady) onMapReady(map);
     map.invalidateSize();
     const t1 = setTimeout(() => map.invalidateSize(), 150);
     const t2 = setTimeout(() => {
@@ -149,7 +213,7 @@ function MapLifecycleManager({ bounds, defaultCenter }) {
             (b) => Array.isArray(b) && Number.isFinite(b[0]) && Number.isFinite(b[1])
           );
           if (valid.length >= 2) {
-            map.fitBounds(valid, { padding: [45, 45], maxZoom: 9, animate: false });
+            map.fitBounds(valid, { padding: [75, 85], maxZoom: 9, animate: false });
           }
         } catch {
           // ignore
@@ -175,7 +239,7 @@ function MapLifecycleManager({ bounds, defaultCenter }) {
       );
       if (valid.length >= 2) {
         map.invalidateSize();
-        map.fitBounds(valid, { padding: [48, 48], maxZoom: 9, animate: false });
+        map.fitBounds(valid, { padding: [75, 85], maxZoom: 9, animate: false });
       }
     } catch {
       // ignore
@@ -191,8 +255,7 @@ function UnifiedTripMapInner({
   onSelect,
   height = "380px",
   style = {},
-  theme = "dark",
-  userRole = "manager",
+  theme = "light",
 }) {
   // Normalize trip structure and compute authentic road routes
   const normalizedTrips = useMemo(() => {
@@ -215,27 +278,25 @@ function UnifiedTripMapInner({
         ? [t.receiverGps.lat, t.receiverGps.lng]
         : getCityCoordinates(destCity);
 
-      // Get real road route (via OSRM / static highway coordinates)
       const roadRoute = getRoadRoute(originCity, destCity, originCoords, destCoords);
 
       const isDocked = Boolean(
         t.isDocked ||
-        t.progress >= 99 ||
-        t.tripStatus === "COMPLETED" ||
-        t.status === "Delivered" ||
-        String(t.eta || "").toLowerCase().includes("dock")
+          t.progress >= 99 ||
+          t.tripStatus === "COMPLETED" ||
+          t.status === "Delivered" ||
+          String(t.eta || "").toLowerCase().includes("dock")
       );
 
-      // Snap truck directly onto the highway route according to its actual progress
       let truckCoords = null;
       if (isDocked) {
         const bayOffsets = [
-          [0.012, 0.010],
-          [0.012, -0.010],
-          [-0.012, 0.010],
-          [-0.012, -0.010],
-          [0.016, 0.000],
-          [-0.016, 0.000],
+          [0.012, 0.01],
+          [0.012, -0.01],
+          [-0.012, 0.01],
+          [-0.012, -0.01],
+          [0.016, 0.0],
+          [-0.016, 0.0],
         ];
         const offset = bayOffsets[index % bayOffsets.length];
         truckCoords = [destCoords[0] + offset[0], destCoords[1] + offset[1]];
@@ -245,7 +306,6 @@ function UnifiedTripMapInner({
         truckCoords = snapTruckToRoad(roadRoute, rawCoords, progress);
       }
 
-      // Check temperature status
       const currentTemp = Number(t.currentTemp ?? t.temperature ?? t.temp ?? 4.0);
       const minTemp = Number(t.minTemp ?? t.targetTempBand?.min ?? 2);
       const maxTemp = Number(t.maxTemp ?? t.targetTempBand?.max ?? 8);
@@ -261,7 +321,7 @@ function UnifiedTripMapInner({
         tripKey: id,
         vehicleId,
         cargo: t.cargo || t.drugName || "Cold-chain cargo",
-        driver: t.driver || t.carrierDriver || t.workerName || "Priya Singh",
+        driver: t.driver || t.carrierDriver || t.workerName || "Assigned Driver",
         originCity,
         destCity,
         sourceName: t.sourceName || t.companyName || `${originCity} Dispatch Hub`,
@@ -274,7 +334,7 @@ function UnifiedTripMapInner({
         minTemp,
         maxTemp,
         tempStatus,
-        speed: t.speed || "48 km/h",
+        speed: isDocked ? "0 km/h" : t.speed || "48 km/h",
         progress: t.progress || 35,
         eta: t.eta || "In Transit",
         isDocked,
@@ -282,14 +342,44 @@ function UnifiedTripMapInner({
     });
   }, [trips]);
 
-  const [internalSelectedId, setInternalSelectedId] = useState(selectedId || null);
-  const [isIsolated, setIsIsolated] = useState(Boolean(selectedId));
-  const [basemap, setBasemap] = useState(theme === "light" ? "light" : "dark");
-  const [selectedRouteId, setSelectedRouteId] = useState("express");
+  const [observedTheme, setObservedTheme] = useState(() => {
+    if (theme === "dark" || theme === "light") return theme;
+    if (typeof document !== "undefined" && document.documentElement?.dataset?.theme === "dark") {
+      return "dark";
+    }
+    return "light";
+  });
 
   useEffect(() => {
-    setBasemap((prev) => (prev === "satellite" ? "satellite" : theme === "light" ? "light" : "dark"));
+    if (theme === "dark" || theme === "light") {
+      setObservedTheme(theme);
+    }
   }, [theme]);
+
+  useEffect(() => {
+    if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
+    const syncDomTheme = () => {
+      const domTheme = document.documentElement?.dataset?.theme || document.body?.dataset?.theme;
+      if (domTheme === "dark" || domTheme === "light") {
+        setObservedTheme(domTheme);
+      }
+    };
+    const observer = new MutationObserver(syncDomTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
+
+  const effectiveTheme = theme === "dark" || theme === "light" ? theme : observedTheme;
+
+  const [internalSelectedId, setInternalSelectedId] = useState(selectedId || null);
+  const [isIsolated, setIsIsolated] = useState(Boolean(selectedId));
+  const [basemap, setBasemap] = useState(() => (effectiveTheme === "dark" ? "dark" : "light"));
+  const [selectedRouteId, setSelectedRouteId] = useState("express");
+  const [mapInstance, setMapInstance] = useState(null);
+
+  useEffect(() => {
+    setBasemap((prev) => (prev === "satellite" ? prev : effectiveTheme === "dark" ? "dark" : "light"));
+  }, [effectiveTheme]);
 
   useEffect(() => {
     if (selectedId !== undefined && selectedId !== null) {
@@ -314,7 +404,6 @@ function UnifiedTripMapInner({
     );
   }, [normalizedTrips, internalSelectedId]);
 
-  // When isolated, render ONLY the selected trip. Otherwise render all trips.
   const tripsToRender = isIsolated && selectedTrip ? [selectedTrip] : normalizedTrips;
 
   const routeAlternatives = useMemo(() => {
@@ -332,13 +421,12 @@ function UnifiedTripMapInner({
     return routeAlternatives.find((r) => r.id === selectedRouteId) || routeAlternatives[0];
   }, [routeAlternatives, selectedRouteId]);
 
-  // Anti-collision spacing pass: guarantees trucks never overlap on screen and are individually clickable
   const spacedTripsToRender = useMemo(() => {
     if (!tripsToRender || tripsToRender.length === 0) return [];
     if (tripsToRender.length === 1) return tripsToRender;
 
     const items = tripsToRender.map((t) => ({ ...t, truckCoords: [...t.truckCoords] }));
-    const threshold = 0.055; // ~6km separation
+    const threshold = 0.055;
 
     for (let i = 0; i < items.length; i++) {
       for (let j = i + 1; j < items.length; j++) {
@@ -352,10 +440,8 @@ function UnifiedTripMapInner({
 
         if (dist < threshold) {
           const overlap = threshold - dist;
-          let nx = dist > 0.0005 ? dLng / dist : 1;
-          let ny = dist > 0.0005 ? dLat / dist : 0;
-
-          // Perpendicular lateral shift
+          const nx = dist > 0.0005 ? dLng / dist : 1;
+          const ny = dist > 0.0005 ? dLat / dist : 0;
           const perpX = -ny;
           const perpY = nx;
 
@@ -373,7 +459,6 @@ function UnifiedTripMapInner({
     return items;
   }, [tripsToRender]);
 
-  // Find common receiver facility if role is auditor or shared
   const commonReceiver = useMemo(() => {
     if (!normalizedTrips.length) return null;
     const first = normalizedTrips[0];
@@ -384,7 +469,6 @@ function UnifiedTripMapInner({
     };
   }, [normalizedTrips]);
 
-  // Smart default center directly focused on active shipments
   const defaultCenter = useMemo(() => {
     if (selectedTrip) {
       const o = selectedTrip.originCoords;
@@ -398,7 +482,7 @@ function UnifiedTripMapInner({
       const d = first.destCoords;
       if (o && d) return [(o[0] + d[0]) / 2, (o[1] + d[1]) / 2];
     }
-    return [18.798, 73.367]; // Mumbai-Pune expressway midpoint
+    return [18.798, 73.367];
   }, [selectedTrip, normalizedTrips]);
 
   const routeBounds = useMemo(() => {
@@ -429,10 +513,73 @@ function UnifiedTripMapInner({
     if (onSelect) onSelect(null);
   };
 
+  const handleZoomIn = useCallback(() => {
+    if (mapInstance) mapInstance.zoomIn();
+  }, [mapInstance]);
+
+  const handleZoomOut = useCallback(() => {
+    if (mapInstance) mapInstance.zoomOut();
+  }, [mapInstance]);
+
+  const handleLocate = useCallback(() => {
+    if (!mapInstance) return;
+    if (selectedTrip?.truckCoords) {
+      mapInstance.setView(selectedTrip.truckCoords, 10, { animate: true });
+      return;
+    }
+    if (routeBounds && routeBounds.length >= 2) {
+      mapInstance.fitBounds(routeBounds, { padding: [55, 65], maxZoom: 9, animate: true });
+      return;
+    }
+    mapInstance.setView(defaultCenter, 8, { animate: true });
+  }, [mapInstance, selectedTrip, routeBounds, defaultCenter]);
+
+  const activeInfoTrip = selectedTrip || normalizedTrips[0] || null;
+  const infoMetrics = useMemo(() => {
+    if (!activeInfoTrip) return null;
+    const activePts =
+      selectedTrip && activeRouteOption?.points
+        ? activeRouteOption.points
+        : activeInfoTrip.roadRoute;
+    const { remaining } = splitRoadRoute(activePts, activeInfoTrip.truckCoords);
+    const computedKmLeft = activeInfoTrip.isDocked
+      ? 0
+      : Number.isFinite(Number(activeInfoTrip.remainingDistanceKm))
+      ? Math.round(Number(activeInfoTrip.remainingDistanceKm))
+      : computeRemainingKm(activeInfoTrip.truckCoords, activeInfoTrip.destCoords, remaining);
+
+    const currentLoc =
+      activeInfoTrip.currentLocation ||
+      (activeInfoTrip.isDocked
+        ? activeInfoTrip.dockLocation || activeInfoTrip.facilityName
+        : `${activeInfoTrip.originCity} → ${activeInfoTrip.destCity}`);
+
+    const lastStop =
+      activeInfoTrip.lastStop ||
+      (activeInfoTrip.gateArrived
+        ? `${activeInfoTrip.destCity} Gate`
+        : activeInfoTrip.sourceName || activeInfoTrip.originCity);
+
+    return {
+      currentLocation: currentLoc,
+      speed: activeInfoTrip.speed || "0 km/h",
+      kmLeft: `${computedKmLeft} km`,
+      lastStop,
+    };
+  }, [activeInfoTrip, selectedTrip, activeRouteOption]);
+
+  const isDarkUi = effectiveTheme === "dark";
+  const surfaceBg = isDarkUi ? "rgba(24, 34, 53, 0.96)" : "rgba(255, 253, 248, 0.96)";
+  const surfaceBorder = isDarkUi ? "#28354c" : "#eae8df";
+  const textMain = isDarkUi ? "#e7edf7" : "#38423d";
+  const textMuted = isDarkUi ? "#9ba8bf" : "#858b82";
+  const activeAccent = isDarkUi ? "#91aec9" : "#526f8c";
+  const softAccentBg = isDarkUi ? "rgba(120, 157, 191, 0.22)" : "#dceaf7";
+
   return (
     <div
-      className={`cryoguard-unified-map theme-${theme}`}
-      data-theme={theme}
+      className={`cryoguard-unified-map theme-${effectiveTheme}`}
+      data-theme={effectiveTheme}
       data-basemap={basemap}
       style={{
         width: "100%",
@@ -440,233 +587,511 @@ function UnifiedTripMapInner({
         borderRadius: "12px",
         overflow: "hidden",
         position: "relative",
-        boxShadow: "0 6px 20px rgba(0, 0, 0, 0.4)",
-        border: "1px solid rgba(56, 189, 248, 0.15)",
+        boxShadow: isDarkUi
+          ? "0 2px 10px rgba(0, 0, 0, 0.35)"
+          : "0 1px 4px rgba(56, 66, 61, 0.06)",
+        border: `1px solid ${surfaceBorder}`,
+        fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
         ...style,
       }}
     >
       <style>{`
         @keyframes cryoPulse {
-          0%, 100% { transform: scale(1); opacity: 0.35; }
-          50% { transform: scale(1.18); opacity: 0.12; }
+          0%, 100% { transform: scale(1); opacity: 0.28; }
+          50% { transform: scale(1.25); opacity: 0.08; }
+        }
+        .cryoguard-unified-map[data-basemap="light"] .leaflet-tile-pane {
+          filter: saturate(0.38) brightness(1.05) contrast(0.92) sepia(0.10) !important;
         }
         .cryoguard-unified-map[data-basemap="dark"] .leaflet-tile-pane {
-          filter: invert(1) hue-rotate(192deg) brightness(0.86) contrast(0.95) saturate(0.75) !important;
+          filter: invert(1) hue-rotate(196deg) brightness(0.82) contrast(0.95) saturate(0.45) !important;
         }
-        .cryoguard-unified-map[data-basemap="light"] .leaflet-tile-pane,
         .cryoguard-unified-map[data-basemap="satellite"] .leaflet-tile-pane {
           filter: none !important;
         }
-        .cryoguard-unified-map .leaflet-control-zoom {
-          border: 1px solid rgba(56, 189, 248, 0.3) !important;
-          border-radius: 8px !important;
-          overflow: hidden;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6) !important;
-        }
-        .cryoguard-unified-map .leaflet-control-zoom a {
-          background-color: #0c1a2b !important;
-          color: #38bdf8 !important;
-          border-bottom: 1px solid rgba(56, 189, 248, 0.2) !important;
-        }
-        .cryoguard-unified-map .leaflet-control-zoom a:hover {
-          background-color: #152942 !important;
-          color: #7dd3fc !important;
-        }
         .cryoguard-unified-map .leaflet-control-attribution {
-          background: rgba(12, 26, 43, 0.8) !important;
-          color: #64748b !important;
-          font-size: 10px !important;
-          border-radius: 4px;
-          margin: 4px;
+          background: ${isDarkUi ? "rgba(20, 29, 46, 0.88)" : "rgba(255, 253, 248, 0.90)"} !important;
+          color: ${textMuted} !important;
+          font-size: 9px !important;
+          border-radius: 6px;
+          padding: 1px 6px !important;
+          margin: 4px !important;
         }
         .cryoguard-unified-map .leaflet-control-attribution a {
-          color: #38bdf8 !important;
+          color: ${activeAccent} !important;
         }
         .cryoguard-unified-map .leaflet-popup-content-wrapper {
-          background: #0b1329 !important;
-          color: #f1f5f9 !important;
-          border: 1px solid rgba(56, 189, 248, 0.4) !important;
-          border-radius: 8px !important;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7) !important;
+          background: ${isDarkUi ? "#182235" : "#fffdf8"} !important;
+          color: ${textMain} !important;
+          border: 1px solid ${surfaceBorder} !important;
+          border-radius: 10px !important;
+          box-shadow: ${isDarkUi ? "0 8px 24px rgba(0, 0, 0, 0.45)" : "0 8px 22px rgba(56, 66, 61, 0.12)"} !important;
         }
         .cryoguard-unified-map .leaflet-popup-tip {
-          background: #0b1329 !important;
+          background: ${isDarkUi ? "#182235" : "#fffdf8"} !important;
         }
         .cryoguard-unified-map .leaflet-popup-close-button {
-          color: #94a3b8 !important;
+          color: ${textMuted} !important;
         }
       `}</style>
-      {/* Isolation Control Overlay Badge */}
+
+      {/* Top-Left Compact Trip Status & Basemap Pill */}
       <div
         style={{
           position: "absolute",
-          top: "8px",
-          right: "8px",
+          top: "12px",
+          left: "12px",
           zIndex: 1000,
           display: "flex",
-          alignItems: "center",
-          flexWrap: "wrap",
+          flexDirection: "column",
+          alignItems: "flex-start",
           gap: "6px",
-          maxWidth: "calc(100% - 58px)",
-          background: "rgba(11, 19, 41, 0.92)",
-          backdropFilter: "blur(6px)",
-          border: "1px solid rgba(56, 189, 248, 0.3)",
-          borderRadius: "8px",
-          padding: "4px 8px",
-          fontSize: "10.5px",
-          color: "#e2e8f0",
-          boxShadow: "0 4px 14px rgba(0, 0, 0, 0.6)",
+          maxWidth: "calc(100% - 76px)",
+          pointerEvents: "none",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "6px",
+            background: surfaceBg,
+            backdropFilter: "blur(8px)",
+            border: `1px solid ${surfaceBorder}`,
+            borderRadius: "10px",
+            padding: "5px 9px",
+            fontSize: "11px",
+            color: textMain,
+            boxShadow: "0 3px 12px rgba(18, 34, 62, 0.08)",
+            pointerEvents: "auto",
+          }}
+        >
+          {isIsolated && selectedTrip ? (
+            <>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                <span
+                  style={{
+                    width: "7px",
+                    height: "7px",
+                    borderRadius: "50%",
+                    background: activeAccent,
+                    display: "inline-block",
+                  }}
+                />
+                <strong>{selectedTrip.vehicleId}</strong>
+                <span style={{ color: textMuted }}>
+                  ({selectedTrip.originCity} → {selectedTrip.destCity})
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={handleShowAll}
+                style={{
+                  background: softAccentBg,
+                  border: `1px solid ${isDarkUi ? "rgba(145,174,201,0.35)" : "#c5d9ec"}`,
+                  borderRadius: "6px",
+                  color: activeAccent,
+                  fontSize: "10.5px",
+                  fontWeight: 600,
+                  padding: "2px 7px",
+                  cursor: "pointer",
+                }}
+                title={
+                  normalizedTrips.length > 1
+                    ? "View all vehicles across the fleet"
+                    : "Reset route focus"
+                }
+              >
+                {normalizedTrips.length > 1
+                  ? `All Fleet (${normalizedTrips.length})`
+                  : "Reset View"}
+              </button>
+            </>
+          ) : (
+            <span
+              style={{
+                color: textMuted,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "5px",
+                fontWeight: 500,
+              }}
+            >
+              <Truck size={13} color={activeAccent} />
+              <span>
+                Active Fleet ({normalizedTrips.length}) · Click vehicle for route
+              </span>
+            </span>
+          )}
+
+          <div
+            style={{
+              display: "inline-flex",
+              gap: "2px",
+              marginLeft: "2px",
+              paddingLeft: "6px",
+              borderLeft: `1px solid ${surfaceBorder}`,
+            }}
+          >
+            {Object.values(BASEMAPS).map((bm) => (
+              <button
+                key={bm.id}
+                type="button"
+                onClick={() => setBasemap(bm.id)}
+                style={{
+                  background: basemap === bm.id ? softAccentBg : "transparent",
+                  border: "none",
+                  borderRadius: "5px",
+                  color: basemap === bm.id ? activeAccent : textMuted,
+                  fontSize: "10px",
+                  fontWeight: 600,
+                  padding: "2px 6px",
+                  cursor: "pointer",
+                }}
+                title={`Switch to ${bm.label} view`}
+              >
+                {bm.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Route Options Selector when a trip is isolated */}
+        {isIsolated && selectedTrip && routeAlternatives.length > 0 && (
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "4px",
+              background: surfaceBg,
+              backdropFilter: "blur(8px)",
+              border: `1px solid ${surfaceBorder}`,
+              borderRadius: "10px",
+              padding: "4px",
+              boxShadow: "0 3px 12px rgba(18, 34, 62, 0.08)",
+              pointerEvents: "auto",
+            }}
+          >
+            {routeAlternatives.map((opt) => {
+              const active = activeRouteOption?.id === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setSelectedRouteId(opt.id)}
+                  title={opt.riskNote}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    padding: "4px 8px",
+                    borderRadius: "7px",
+                    border: active
+                      ? `1px solid ${activeAccent}`
+                      : `1px solid transparent`,
+                    background: active ? softAccentBg : "transparent",
+                    color: active ? activeAccent : textMuted,
+                    cursor: "pointer",
+                    fontSize: "10.5px",
+                    fontWeight: active ? 600 : 500,
+                    lineHeight: 1.2,
+                  }}
+                >
+                  <Route size={11} />
+                  <span>{opt.label}</span>
+                  <span style={{ fontSize: "9.5px", opacity: 0.85 }}>
+                    · {opt.distanceKm} km
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Reference-Style Floating Right-Side Controls (Zoom In, Zoom Out, Locate) */}
+      <div
+        style={{
+          position: "absolute",
+          top: "12px",
+          right: "12px",
+          zIndex: 1000,
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
           pointerEvents: "auto",
         }}
       >
-        {isIsolated && selectedTrip ? (
-          <>
-            <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-              <span
-                style={{
-                  width: "7px",
-                  height: "7px",
-                  borderRadius: "50%",
-                  background: "#38bdf8",
-                  boxShadow: "0 0 8px #38bdf8",
-                  display: "inline-block",
-                }}
-              />
-              <strong>{selectedTrip.vehicleId}</strong> ({selectedTrip.originCity} → {selectedTrip.destCity})
-            </span>
-            <button
-              type="button"
-              onClick={handleShowAll}
-              style={{
-                background: "rgba(56, 189, 248, 0.16)",
-                border: "1px solid rgba(56, 189, 248, 0.4)",
-                borderRadius: "5px",
-                color: "#38bdf8",
-                fontSize: "10.5px",
-                fontWeight: "700",
-                padding: "2px 7px",
-                cursor: "pointer",
-              }}
-              title={normalizedTrips.length > 1 ? "Click to view all vehicles across the fleet" : "Reset route focus"}
-            >
-              {normalizedTrips.length > 1 ? `Show All (${normalizedTrips.length}) ✕` : "Reset View"}
-            </button>
-          </>
-        ) : (
-          <span style={{ color: "#94a3b8", display: "flex", alignItems: "center", gap: "5px" }}>
-            <Truck size={13} color="#38bdf8" /> All Vehicles ({normalizedTrips.length}) · Click truck to isolate
-          </span>
-        )}
-        <div style={{ display: "inline-flex", gap: "2px", marginLeft: "2px", paddingLeft: "6px", borderLeft: "1px solid rgba(56,189,248,0.25)" }}>
-          {Object.values(BASEMAPS).map((bm) => (
-            <button
-              key={bm.id}
-              type="button"
-              onClick={() => setBasemap(bm.id)}
-              style={{
-                background: basemap === bm.id ? "rgba(56, 189, 248, 0.22)" : "transparent",
-                border: basemap === bm.id ? "1px solid rgba(56, 189, 248, 0.5)" : "1px solid transparent",
-                borderRadius: "4px",
-                color: basemap === bm.id ? "#38bdf8" : "#94a3b8",
-                fontSize: "10px",
-                fontWeight: 700,
-                padding: "1px 5px",
-                cursor: "pointer",
-              }}
-              title={`Switch to ${bm.label} map`}
-            >
-              {bm.label}
-            </button>
-          ))}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            background: surfaceBg,
+            border: `1px solid ${surfaceBorder}`,
+            borderRadius: "10px",
+            boxShadow: "0 4px 14px rgba(18, 34, 62, 0.09)",
+            overflow: "hidden",
+          }}
+        >
+          <button
+            type="button"
+            onClick={handleZoomIn}
+            aria-label="Zoom in"
+            title="Zoom in"
+            style={{
+              width: "34px",
+              height: "34px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "transparent",
+              border: "none",
+              borderBottom: `1px solid ${surfaceBorder}`,
+              color: textMain,
+              cursor: "pointer",
+            }}
+          >
+            <Plus size={15} strokeWidth={2} />
+          </button>
+          <button
+            type="button"
+            onClick={handleZoomOut}
+            aria-label="Zoom out"
+            title="Zoom out"
+            style={{
+              width: "34px",
+              height: "34px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "transparent",
+              border: "none",
+              color: textMain,
+              cursor: "pointer",
+            }}
+          >
+            <Minus size={15} strokeWidth={2} />
+          </button>
         </div>
+
+        <button
+          type="button"
+          onClick={handleLocate}
+          aria-label="Locate active route"
+          title="Locate active vehicle / fit route"
+          style={{
+            width: "34px",
+            height: "34px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: surfaceBg,
+            border: `1px solid ${surfaceBorder}`,
+            borderRadius: "10px",
+            boxShadow: "0 4px 14px rgba(18, 34, 62, 0.09)",
+            color: textMain,
+            cursor: "pointer",
+          }}
+        >
+          <LocateFixed size={15} strokeWidth={1.9} />
+        </button>
       </div>
 
-      {/* Route Options Selector (when a trip is isolated) */}
-      {isIsolated && selectedTrip && routeAlternatives.length > 0 && (
+      {/* Reference-Style Bottom Floating Information Panel */}
+      {infoMetrics && (
         <div
           style={{
             position: "absolute",
-            bottom: "8px",
-            left: "8px",
+            left: "12px",
+            right: "12px",
+            bottom: "12px",
+            maxWidth: "660px",
+            margin: "0 auto",
             zIndex: 1000,
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "4px",
-            maxWidth: "calc(100% - 16px)",
-            background: "rgba(7, 13, 26, 0.92)",
+            background: surfaceBg,
             backdropFilter: "blur(8px)",
-            border: "1px solid rgba(56, 189, 248, 0.28)",
-            borderRadius: "9px",
-            padding: "4px 6px",
-            boxShadow: "0 6px 18px rgba(0,0,0,0.6)",
+            border: `1px solid ${surfaceBorder}`,
+            borderRadius: "12px",
+            boxShadow: "0 6px 20px rgba(18, 34, 62, 0.10)",
+            padding: "9px 14px",
+            display: "grid",
+            gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+            gap: "10px",
+            pointerEvents: "auto",
           }}
         >
-          {routeAlternatives.map((opt) => {
-            const active = activeRouteOption?.id === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setSelectedRouteId(opt.id)}
-                title={opt.riskNote}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "flex-start",
-                  gap: "1px",
-                  padding: "3px 7px",
-                  borderRadius: "6px",
-                  border: active ? "1px solid #38bdf8" : "1px solid rgba(148, 163, 184, 0.2)",
-                  background: active ? "rgba(56, 189, 248, 0.16)" : "rgba(15, 23, 42, 0.6)",
-                  color: active ? "#f8fafc" : "#94a3b8",
-                  cursor: "pointer",
-                  fontSize: "10px",
-                  lineHeight: 1.2,
-                }}
-              >
-                <span style={{ fontWeight: 700, color: active ? "#38bdf8" : "#cbd5e1", display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                  <Route size={11} color={active ? "#38bdf8" : "#94a3b8"} />
-                  {opt.label}
-                </span>
-                <span style={{ fontSize: "9px", color: "#94a3b8" }}>
-                  {opt.distanceKm} km · {opt.etaLabel}
-                </span>
-              </button>
-            );
-          })}
+          <div style={{ minWidth: 0, paddingRight: "8px", borderRight: `1px solid ${surfaceBorder}` }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                fontSize: "10.5px",
+                fontWeight: 500,
+                color: textMuted,
+                marginBottom: "2px",
+              }}
+            >
+              <Navigation size={12} color={activeAccent} strokeWidth={1.9} />
+              <span>Current location</span>
+            </div>
+            <div
+              style={{
+                fontSize: "11.5px",
+                fontWeight: 600,
+                color: textMain,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+              title={infoMetrics.currentLocation}
+            >
+              {infoMetrics.currentLocation}
+            </div>
+          </div>
+
+          <div style={{ minWidth: 0, paddingRight: "8px", borderRight: `1px solid ${surfaceBorder}` }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                fontSize: "10.5px",
+                fontWeight: 500,
+                color: textMuted,
+                marginBottom: "2px",
+              }}
+            >
+              <Gauge size={12} color={activeAccent} strokeWidth={1.9} />
+              <span>Speed</span>
+            </div>
+            <div
+              style={{
+                fontSize: "11.5px",
+                fontWeight: 600,
+                color: textMain,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {infoMetrics.speed}
+            </div>
+          </div>
+
+          <div style={{ minWidth: 0, paddingRight: "8px", borderRight: `1px solid ${surfaceBorder}` }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                fontSize: "10.5px",
+                fontWeight: 500,
+                color: textMuted,
+                marginBottom: "2px",
+              }}
+            >
+              <Route size={12} color={activeAccent} strokeWidth={1.9} />
+              <span>Kilometers left</span>
+            </div>
+            <div
+              style={{
+                fontSize: "11.5px",
+                fontWeight: 600,
+                color: textMain,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {infoMetrics.kmLeft}
+            </div>
+          </div>
+
+          <div style={{ minWidth: 0 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                fontSize: "10.5px",
+                fontWeight: 500,
+                color: textMuted,
+                marginBottom: "2px",
+              }}
+            >
+              <MapPin size={12} color={activeAccent} strokeWidth={1.9} />
+              <span>Last stop</span>
+            </div>
+            <div
+              style={{
+                fontSize: "11.5px",
+                fontWeight: 600,
+                color: textMain,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+              title={infoMetrics.lastStop}
+            >
+              {infoMetrics.lastStop}
+            </div>
+          </div>
         </div>
       )}
 
       <MapContainer
         center={defaultCenter}
         zoom={8}
+        zoomControl={false}
         scrollWheelZoom={false}
-        style={{ width: "100%", height: "100%", background: basemap === "light" ? "#e2e8f0" : "#070d1a" }}
+        style={{
+          width: "100%",
+          height: "100%",
+          background: basemap === "dark" ? "#0f1624" : "#f5f3ec",
+        }}
       >
-        {/* Modern Vector-Style Basemap (CartoDB Dark Matter / Voyager / Esri Satellite) */}
         <TileLayer
           key={basemap}
           attribution={BASEMAPS[basemap].attribution}
           url={BASEMAPS[basemap].url}
+          subdomains={BASEMAPS[basemap].subdomains || "abc"}
           maxZoom={19}
         />
 
         <MapLifecycleManager
           bounds={routeBounds}
-          defaultCenter={defaultCenter}
+          onMapReady={setMapInstance}
         />
 
-        {/* Render Authentic Highway Route Lines for all trips being displayed */}
+        {/* Authentic Highway Route Lines */}
         {spacedTripsToRender.map((t) => {
           const isSelected = selectedTrip?.tripKey === t.tripKey;
-          const routePts = isSelected && activeRouteOption?.points ? activeRouteOption.points : t.roadRoute;
+          const routePts =
+            isSelected && activeRouteOption?.points ? activeRouteOption.points : t.roadRoute;
           if (!routePts || routePts.length < 2) return null;
 
           if (isSelected) {
             const { traversed, remaining } = splitRoadRoute(routePts, t.truckCoords);
+            const primaryRouteColor =
+              t.tempStatus === "critical"
+                ? isDarkUi
+                  ? "#e28d87"
+                  : "#c9827d"
+                : isDarkUi
+                ? "#789dbf"
+                : "#526f8c";
+            const traversedColor =
+              t.tempStatus === "critical"
+                ? isDarkUi
+                  ? "#c9827d"
+                  : "#994f4a"
+                : isDarkUi
+                ? "#91aec9"
+                : "#789dbf";
             return (
               <React.Fragment key={`route-${t.tripKey || t.vehicleId}`}>
-                {/* Preview alternate corridors behind active route */}
                 {routeAlternatives
                   .filter((opt) => opt.id !== activeRouteOption?.id)
                   .map((alt) => (
@@ -675,7 +1100,7 @@ function UnifiedTripMapInner({
                       positions={alt.points}
                       eventHandlers={{ click: () => setSelectedRouteId(alt.id) }}
                       pathOptions={{
-                        color: "#64748b",
+                        color: textMuted,
                         weight: 3,
                         dashArray: "4, 8",
                         opacity: 0.45,
@@ -686,75 +1111,46 @@ function UnifiedTripMapInner({
                       </Tooltip>
                     </Polyline>
                   ))}
-                {/* Contrast glow underlay */}
+
+                {/* Clean Theme-Matched Casing Underlay */}
                 <Polyline
                   positions={routePts}
                   pathOptions={{
-                    color: "#020617",
-                    weight: 9,
-                    opacity: 0.72,
+                    color: isDarkUi ? "#121a2a" : "#fffdf8",
+                    weight: 7,
+                    opacity: 0.88,
                   }}
                 />
-                {/* Traversed solid road route (Origin up to Truck) */}
+
+                {/* Traversed leg (Origin to Truck) */}
                 {traversed.length >= 2 && (
                   <Polyline
                     positions={traversed}
                     pathOptions={{
-                      color:
-                        t.tempStatus === "critical"
-                          ? "#ef4444"
-                          : t.tempStatus === "warning"
-                          ? "#f59e0b"
-                          : "#00e5ff",
-                      weight: 5.5,
-                      opacity: 0.95,
+                      color: traversedColor,
+                      weight: 3.5,
+                      dashArray: "5, 6",
+                      opacity: 0.85,
                     }}
                   />
                 )}
-                {/* Remaining dashed road route (Truck to Destination) */}
+
+                {/* Active remaining route (Truck to Destination) in Muted Sage-Teal */}
                 {remaining.length >= 2 && (
                   <Polyline
                     positions={remaining}
                     pathOptions={{
-                      color:
-                        t.tempStatus === "critical"
-                          ? "#ef4444"
-                          : t.tempStatus === "warning"
-                          ? "#f59e0b"
-                          : "#38bdf8",
-                      weight: 4,
-                      dashArray: "7, 10",
-                      opacity: 0.9,
+                      color: primaryRouteColor,
+                      weight: 4.5,
+                      opacity: 0.96,
                     }}
                   />
                 )}
-                {/* Directional midpoint badge along active route */}
-                {routePts.length >= 4 && (() => {
-                  const midIdx = Math.floor(routePts.length * 0.6);
-                  const p1 = routePts[midIdx - 1];
-                  const p2 = routePts[midIdx];
-                  if (!p1 || !p2) return null;
-                  const angle = Math.round((Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) * 180) / Math.PI - 90);
-                  const arrowColor =
-                    t.tempStatus === "critical"
-                      ? "#ef4444"
-                      : t.tempStatus === "warning"
-                      ? "#f59e0b"
-                      : "#38bdf8";
-                  return (
-                    <Marker
-                      position={p2}
-                      interactive={false}
-                      zIndexOffset={300}
-                      icon={createRouteDirectionIcon(angle, arrowColor)}
-                    />
-                  );
-                })()}
               </React.Fragment>
             );
           }
 
-          // Non-selected fleet route (subtle dashed highway line for each in-transit truck)
+          // Non-selected fleet route
           return (
             <Polyline
               key={`route-fleet-${t.tripKey || t.vehicleId}`}
@@ -765,13 +1161,15 @@ function UnifiedTripMapInner({
               pathOptions={{
                 color:
                   t.tempStatus === "critical"
-                    ? "#ef4444"
-                    : t.tempStatus === "warning"
-                    ? "#f59e0b"
-                    : "#38bdf8",
-                weight: 3.5,
-                dashArray: "6, 8",
-                opacity: 0.6,
+                    ? isDarkUi
+                      ? "#e28d87"
+                      : "#c9827d"
+                    : isDarkUi
+                    ? "#91aec9"
+                    : "#789dbf",
+                weight: 3,
+                dashArray: "5, 7",
+                opacity: 0.68,
               }}
             >
               <Tooltip sticky>
@@ -781,75 +1179,128 @@ function UnifiedTripMapInner({
           );
         })}
 
-        {/* When a specific trip is selected: render dedicated Sender & Receiver Pins */}
+        {/* Origin & Destination Blue Pins + Floating Address Labels */}
         {selectedTrip && (
           <>
-            {/* Sender Pin */}
             <Marker
               position={selectedTrip.originCoords}
               zIndexOffset={200}
-              icon={createPortalPinIcon("sender", selectedTrip.originCity)}
+              icon={createPortalPinIcon(
+                "sender",
+                selectedTrip.originCity,
+                selectedTrip.sourceName,
+                isDarkUi
+              )}
             >
               <Popup>
-                <div style={{ color: "#f8fafc", fontSize: "12px", minWidth: "190px" }}>
-                  <div style={{ fontWeight: 800, color: "#10b981", fontSize: "13px", marginBottom: "6px", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <Building2 size={14} /> Sender Hub (Dispatch)
+                <div style={{ color: textMain, fontSize: "12px", minWidth: "190px" }}>
+                  <div
+                    style={{
+                      fontWeight: 700,
+                      color: activeAccent,
+                      fontSize: "13px",
+                      marginBottom: "6px",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                    }}
+                  >
+                    <Building2 size={14} /> Dispatch Origin
                   </div>
-                  <div><strong style={{ color: "#94a3b8" }}>Facility:</strong> {selectedTrip.sourceName}</div>
-                  <div><strong style={{ color: "#94a3b8" }}>Origin:</strong> {selectedTrip.originCity}</div>
+                  <div>
+                    <strong style={{ color: textMuted }}>Facility:</strong>{" "}
+                    {selectedTrip.sourceName}
+                  </div>
+                  <div>
+                    <strong style={{ color: textMuted }}>Origin:</strong>{" "}
+                    {selectedTrip.originCity}
+                  </div>
                 </div>
               </Popup>
-              <Tooltip direction="top" offset={[0, -20]}>
-                Origin: {selectedTrip.sourceName} ({selectedTrip.originCity})
-              </Tooltip>
             </Marker>
 
-            {/* Receiver Pin */}
             <Marker
               position={selectedTrip.destCoords}
               zIndexOffset={200}
-              icon={createPortalPinIcon("receiver", selectedTrip.destCity)}
+              icon={createPortalPinIcon(
+                "receiver",
+                selectedTrip.destCity,
+                selectedTrip.facilityName,
+                isDarkUi
+              )}
             >
               <Popup>
-                <div style={{ color: "#f8fafc", fontSize: "12px", minWidth: "190px" }}>
-                  <div style={{ fontWeight: 800, color: "#38bdf8", fontSize: "13px", marginBottom: "6px", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <Hospital size={14} /> Receiver Dock (Intake)
+                <div style={{ color: textMain, fontSize: "12px", minWidth: "190px" }}>
+                  <div
+                    style={{
+                      fontWeight: 700,
+                      color: activeAccent,
+                      fontSize: "13px",
+                      marginBottom: "6px",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                    }}
+                  >
+                    <Hospital size={14} /> Receiving Dock
                   </div>
-                  <div><strong style={{ color: "#94a3b8" }}>Facility:</strong> {selectedTrip.facilityName}</div>
-                  <div><strong style={{ color: "#94a3b8" }}>Destination:</strong> {selectedTrip.destCity}</div>
-                  <div><strong style={{ color: "#94a3b8" }}>Expected ETA:</strong> {selectedTrip.eta}</div>
+                  <div>
+                    <strong style={{ color: textMuted }}>Facility:</strong>{" "}
+                    {selectedTrip.facilityName}
+                  </div>
+                  <div>
+                    <strong style={{ color: textMuted }}>Destination:</strong>{" "}
+                    {selectedTrip.destCity}
+                  </div>
+                  <div>
+                    <strong style={{ color: textMuted }}>ETA:</strong> {selectedTrip.eta}
+                  </div>
                 </div>
               </Popup>
-              <Tooltip direction="top" offset={[0, -20]}>
-                Receiver: {selectedTrip.facilityName} ({selectedTrip.destCity})
-              </Tooltip>
             </Marker>
           </>
         )}
 
-        {/* If no single trip is isolated, show the common Receiver Portal Pin so destination is always visible */}
         {!selectedTrip && commonReceiver && (
           <Marker
             position={commonReceiver.destCoords}
             zIndexOffset={200}
-            icon={createPortalPinIcon("receiver", commonReceiver.destCity)}
+            icon={createPortalPinIcon(
+              "receiver",
+              commonReceiver.destCity,
+              commonReceiver.facilityName,
+              isDarkUi
+            )}
           >
             <Popup>
-              <div style={{ color: "#f8fafc", fontSize: "12px", minWidth: "190px" }}>
-                <div style={{ fontWeight: 800, color: "#38bdf8", fontSize: "13px", marginBottom: "6px", display: "flex", alignItems: "center", gap: "6px" }}>
-                  <Hospital size={14} /> Central Receiving Hub
+              <div style={{ color: textMain, fontSize: "12px", minWidth: "190px" }}>
+                <div
+                  style={{
+                    fontWeight: 700,
+                    color: activeAccent,
+                    fontSize: "13px",
+                    marginBottom: "6px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "6px",
+                  }}
+                >
+                  <Hospital size={14} /> Receiving Hub
                 </div>
-                <div><strong style={{ color: "#94a3b8" }}>Facility:</strong> {commonReceiver.facilityName}</div>
-                <div><strong style={{ color: "#94a3b8" }}>Destination Hub:</strong> {commonReceiver.destCity}</div>
+                <div>
+                  <strong style={{ color: textMuted }}>Facility:</strong>{" "}
+                  {commonReceiver.facilityName}
+                </div>
+                <div>
+                  <strong style={{ color: textMuted }}>City:</strong>{" "}
+                  {commonReceiver.destCity}
+                </div>
               </div>
             </Popup>
-            <Tooltip direction="top" offset={[0, -20]}>
-              Receiving Hub: {commonReceiver.facilityName} ({commonReceiver.destCity})
-            </Tooltip>
           </Marker>
         )}
 
-        {/* Render Trucks: When isolated, ONLY the selected truck appears! When not isolated, all appear. */}
+        {/* Vehicle Markers */}
         {spacedTripsToRender.map((t) => {
           const isSelected = selectedTrip?.tripKey === t.tripKey;
           return (
@@ -858,28 +1309,67 @@ function UnifiedTripMapInner({
               position={t.truckCoords}
               zIndexOffset={isSelected ? 1200 : 600}
               riseOnHover={true}
-              icon={createTruckIcon(
-                t.tempStatus,
-                t.vehicleId,
-                isSelected,
-                t.currentTemp
-              )}
+              icon={createTruckIcon(t.tempStatus, t.vehicleId, isSelected, t.currentTemp, isDarkUi)}
               eventHandlers={{
                 click: () => handleTruckClick(t),
               }}
             >
-              <Popup autoPanPaddingTopLeft={[65, 65]} autoPanPaddingBottomRight={[25, 95]}>
-                <div style={{ color: "#f8fafc", fontSize: "12px", minWidth: "215px" }}>
-                  <div style={{ fontWeight: 800, color: "#f8fafc", fontSize: "14px", borderBottom: "1px solid rgba(56, 189, 248, 0.25)", paddingBottom: "4px", marginBottom: "6px", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <Navigation size={14} color="#38bdf8" /> Vehicle {t.vehicleId}
+              <Popup autoPanPaddingTopLeft={[65, 65]} autoPanPaddingBottomRight={[25, 110]}>
+                <div style={{ color: textMain, fontSize: "12px", minWidth: "215px" }}>
+                  <div
+                    style={{
+                      fontWeight: 700,
+                      color: textMain,
+                      fontSize: "13.5px",
+                      borderBottom: `1px solid ${surfaceBorder}`,
+                      paddingBottom: "5px",
+                      marginBottom: "6px",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                    }}
+                  >
+                    <Navigation size={14} color={activeAccent} /> Vehicle {t.vehicleId}
                   </div>
-                  <div><strong style={{ color: "#94a3b8" }}>Cargo:</strong> {t.cargo}</div>
-                  <div><strong style={{ color: "#94a3b8" }}>Driver:</strong> {t.driver}</div>
-                  <div><strong style={{ color: "#94a3b8" }}>Live Temperature:</strong> <span style={{ fontWeight: 700, color: t.tempStatus === "critical" ? "#ef4444" : t.tempStatus === "warning" ? "#f59e0b" : "#10b981" }}>{t.currentTemp}°C</span> (Band: {t.minTemp}°C to {t.maxTemp}°C)</div>
-                  <div><strong style={{ color: "#94a3b8" }}>Route:</strong> {t.originCity} → {t.destCity}</div>
-                  <div><strong style={{ color: "#94a3b8" }}>Status:</strong> {t.status || t.displayStatus || "In Transit"} · <strong>ETA:</strong> {t.eta}</div>
-                  <div style={{ marginTop: "6px", fontSize: "11px", color: "#38bdf8", fontWeight: 600 }}>
-                    {isSelected ? "Route currently isolated on map" : "Click to isolate this truck & route"}
+                  <div>
+                    <strong style={{ color: textMuted }}>Cargo:</strong> {t.cargo}
+                  </div>
+                  <div>
+                    <strong style={{ color: textMuted }}>Driver:</strong> {t.driver}
+                  </div>
+                  <div>
+                    <strong style={{ color: textMuted }}>Live Temp:</strong>{" "}
+                    <span
+                      style={{
+                        fontWeight: 700,
+                        color:
+                          t.tempStatus === "critical"
+                            ? isDarkUi
+                              ? "#e28d87"
+                              : "#994f4a"
+                            : t.tempStatus === "warning"
+                            ? isDarkUi
+                              ? "#e2be78"
+                              : "#8c6e35"
+                            : isDarkUi
+                            ? "#6ec486"
+                            : "#4c7754",
+                      }}
+                    >
+                      {t.currentTemp}°C
+                    </span>{" "}
+                    (Band: {t.minTemp}°C to {t.maxTemp}°C)
+                  </div>
+                  <div>
+                    <strong style={{ color: textMuted }}>Route:</strong> {t.originCity} →{" "}
+                    {t.destCity}
+                  </div>
+                  <div>
+                    <strong style={{ color: textMuted }}>Status:</strong>{" "}
+                    {t.status || t.displayStatus || "In Transit"} · <strong>ETA:</strong> {t.eta}
+                  </div>
+                  <div style={{ marginTop: "6px", fontSize: "11px", color: activeAccent, fontWeight: 600 }}>
+                    {isSelected ? "Route currently isolated" : "Click to isolate this route"}
                   </div>
                 </div>
               </Popup>
@@ -919,29 +1409,29 @@ class MapErrorBoundary extends React.Component {
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: "#0b1329",
-            border: "1px solid #1e293b",
+            backgroundColor: "#f8f7f2",
+            border: "1px solid #eae8df",
             borderRadius: "12px",
-            color: "#94a3b8",
+            color: "#858b82",
             padding: "24px",
             textAlign: "center",
           }}
         >
-          <div style={{ fontSize: "28px", marginBottom: "8px" }}>🗺️</div>
-          <div style={{ color: "#f8fafc", fontWeight: 700, fontSize: "15px", marginBottom: "6px" }}>
+          <div style={{ color: "#38423d", fontWeight: 700, fontSize: "15px", marginBottom: "6px" }}>
             Map View Temporarily Unavailable
           </div>
-          <div style={{ fontSize: "12px", maxWidth: "420px", marginBottom: "16px", color: "#64748b" }}>
-            {this.state.error?.message || "An unexpected error occurred while rendering the interactive route map."}
+          <div style={{ fontSize: "12px", maxWidth: "420px", marginBottom: "16px" }}>
+            {this.state.error?.message ||
+              "An unexpected error occurred while rendering the interactive route map."}
           </div>
           <button
             type="button"
             onClick={() => this.setState({ hasError: false, error: null })}
             style={{
-              background: "#0284c7",
-              color: "#fff",
+              background: "#789dbf",
+              color: "#fffdf8",
               border: "none",
-              borderRadius: "6px",
+              borderRadius: "8px",
               padding: "8px 16px",
               fontSize: "12px",
               fontWeight: 600,
