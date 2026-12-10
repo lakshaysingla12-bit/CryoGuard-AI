@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { AlertTriangle, CheckCircle2, Clock, Download, Package, Search, Truck } from "lucide-react";
 import { useWorker } from "../context/WorkerContext";
 import LogoutButton from "../components/LogoutButton.jsx";
 import { isShipmentCompletedForDriver } from "../../../../src/utils/statusConstants.js";
@@ -103,7 +104,9 @@ function Shipments() {
     <div className="shipments-page">
       <header className="shipments-topbar">
         <div className="shipment-search top-search">
-          <span>⌕</span>
+          <span style={{ display: "inline-flex", alignItems: "center" }}>
+            <Search size={15} strokeWidth={1.8} aria-hidden="true" />
+          </span>
           <input
             type="search"
             placeholder="Search your assigned shipments..."
@@ -138,7 +141,7 @@ function Shipments() {
 
       <section className="shipment-stats">
         <article className="shipment-stat">
-          <div className="stat-icon blue">⬡</div>
+          <div className="stat-icon blue"><Package size={19} strokeWidth={1.8} aria-hidden="true" /></div>
           <div>
             <strong>{counts.total}</strong>
             <span>Assigned shipments</span>
@@ -146,7 +149,7 @@ function Shipments() {
         </article>
 
         <article className="shipment-stat">
-          <div className="stat-icon cyan">▱</div>
+          <div className="stat-icon cyan"><Truck size={19} strokeWidth={1.8} aria-hidden="true" /></div>
           <div>
             <strong>{counts.transit}</strong>
             <span>In transit</span>
@@ -154,7 +157,7 @@ function Shipments() {
         </article>
 
         <article className="shipment-stat">
-          <div className="stat-icon yellow">◷</div>
+          <div className="stat-icon yellow"><Clock size={19} strokeWidth={1.8} aria-hidden="true" /></div>
           <div>
             <strong>{counts.delayed}</strong>
             <span>Delayed</span>
@@ -162,7 +165,7 @@ function Shipments() {
         </article>
 
         <article className="shipment-stat">
-          <div className="stat-icon red">⚠</div>
+          <div className="stat-icon red"><AlertTriangle size={19} strokeWidth={1.8} aria-hidden="true" /></div>
           <div>
             <strong>{counts.critical}</strong>
             <span>Critical</span>
@@ -170,7 +173,7 @@ function Shipments() {
         </article>
 
         <article className="shipment-stat">
-          <div className="stat-icon green">✓</div>
+          <div className="stat-icon green"><CheckCircle2 size={19} strokeWidth={1.8} aria-hidden="true" /></div>
           <div>
             <strong>{counts.delivered}</strong>
             <span>Delivered</span>
@@ -271,7 +274,7 @@ function Shipments() {
                         aria-label={`Download ${shipment.id}`}
                         onClick={() => handleDownload(shipment)}
                       >
-                        ⇩
+                        <Download size={14} strokeWidth={1.8} aria-hidden="true" />
                       </button>
                     </td>
                   </tr>

@@ -50,7 +50,7 @@ export default function AdmitModal({ consignment, onClose, onConfirm }) {
           particleCount: 50,
           spread: 60,
           origin: { y: 0.7 },
-          colors: ["#10b981", "#38bdf8", "#34d399", "#ffffff"],
+          colors: ["#8baf91", "#789dbf", "#91aec9", "#fffdf8"],
         });
       } catch {
         // Ignore if unavailable

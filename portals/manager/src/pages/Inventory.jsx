@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import { api } from "../api/client";
 import { useFetch } from "../hooks/useFetch";
 import PageHeader from "../components/PageHeader";
@@ -26,8 +27,8 @@ function Inventory() {
   return (
     <>
       <PageHeader title="Inventory" subtitle="Temperature-controlled stock in your storage units">
-        <button className="btn btn-info btn-sm" onClick={() => setAdding(true)}>
-          <i className="bi bi-plus-lg me-1"></i>Add Item
+        <button className="btn btn-info btn-sm d-inline-flex align-items-center gap-1" onClick={() => setAdding(true)}>
+          <Plus size={15} strokeWidth={2} aria-hidden="true" />Add Item
         </button>
       </PageHeader>
 

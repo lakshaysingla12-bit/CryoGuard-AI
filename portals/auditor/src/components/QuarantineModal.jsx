@@ -192,7 +192,7 @@ export default function QuarantineModal({
           </div>
 
           {error && (
-            <div style={{ color: "#f43f5e", fontSize: "0.8rem", marginTop: "8px" }} role="alert">
+            <div style={{ color: "var(--cg-danger)", fontSize: "0.8rem", marginTop: "8px" }} role="alert">
               {error}
             </div>
           )}

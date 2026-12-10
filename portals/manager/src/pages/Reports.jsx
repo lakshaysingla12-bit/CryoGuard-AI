@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Download } from "lucide-react";
 import { downloadFile } from "../api/client";
 import useFetch from "../context/useFetch";
 import PageHeader from "../components/PageHeader.jsx";
@@ -114,11 +115,11 @@ function Reports() {
                       <td><StatusBadge status={isPassed ? "Compliant" : "Needs review"} /></td>
                       <td className="text-end">
                         <button
-                          className="btn btn-outline-info btn-sm"
+                          className="btn btn-outline-info btn-sm d-inline-flex align-items-center gap-1"
                           disabled={downloading === report.id}
                           onClick={() => download(report)}
                         >
-                          <i className="bi bi-download me-1"></i>
+                          <Download size={14} strokeWidth={1.8} aria-hidden="true" />
                           {downloading === report.id ? "Preparing…" : "Download PDF"}
                         </button>
                       </td>

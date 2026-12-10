@@ -5,11 +5,12 @@ const ThemeContext = createContext(null);
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     const savedTheme = localStorage.getItem("cryoguard-theme");
-    return savedTheme === "light" ? "light" : "dark";
+    return savedTheme === "dark" ? "dark" : "light";
   });
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.body.dataset.theme = theme;
     localStorage.setItem("cryoguard-theme", theme);
   }, [theme]);
 

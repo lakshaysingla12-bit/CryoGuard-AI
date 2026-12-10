@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
-import { Search, Calendar, ClipboardList } from "lucide-react";
+import { Search, Calendar, ClipboardList, AlertTriangle } from "lucide-react";
 import { predictThermalBreach } from "../../../../src/utils/aiPredictor";
 
 export default function IntakeLedger({
@@ -122,27 +122,17 @@ export default function IntakeLedger({
                           {!c.transitExcursionCount ? (
                             <span className="badge badge--safe">Safe</span>
                           ) : (
-                            <span className="badge badge--breach">
-                              ⚠ {c.transitExcursionCount} Breach(es)
+                            <span className="badge badge--breach" style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                              <AlertTriangle size={11} strokeWidth={2} /> {c.transitExcursionCount} Breach(es)
                             </span>
                           )}
                           {prediction.riskLevel !== "SAFE" && (
                             <span
-                              style={{
-                                fontSize: "0.66rem",
-                                fontWeight: 700,
-                                padding: "2px 6px",
-                                borderRadius: "4px",
-                                color: prediction.riskLevel === "CRITICAL" ? "#f43f5e" : "#f59e0b",
-                                background:
-                                  prediction.riskLevel === "CRITICAL"
-                                    ? "rgba(244, 63, 94, 0.14)"
-                                    : "rgba(245, 158, 11, 0.14)",
-                                border:
-                                  prediction.riskLevel === "CRITICAL"
-                                    ? "1px solid rgba(244, 63, 94, 0.35)"
-                                    : "1px solid rgba(245, 158, 11, 0.35)",
-                              }}
+                              className={`badge ${
+                                prediction.riskLevel === "CRITICAL"
+                                  ? "badge--breach"
+                                  : "badge--gate"
+                              }`}
                             >
                               AI {prediction.riskLevel} · ~{prediction.minutesToBreach}m
                             </span>

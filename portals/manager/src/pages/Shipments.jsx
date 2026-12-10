@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { ChevronDown, FileText, Plus } from "lucide-react";
 import { api, downloadFile } from "../api/client";
 import { useLive } from "../context/LiveContext";
 import { useAuth } from "../context/AuthContext";
@@ -56,8 +57,8 @@ function Shipments() {
     <>
       <PageHeader title="Shipments" subtitle="Every temperature-sensitive route, from pickup to delivery">
         {canCreate && (
-          <button className="btn btn-info btn-sm" onClick={() => setShowForm(true)}>
-            <i className="bi bi-plus-lg me-1"></i>New Shipment
+          <button className="btn btn-info btn-sm d-inline-flex align-items-center gap-1" onClick={() => setShowForm(true)}>
+            <Plus size={15} strokeWidth={2} aria-hidden="true" />New Shipment
           </button>
         )}
       </PageHeader>
@@ -122,7 +123,7 @@ function Shipments() {
                     <details className="shipment-detail-disclosure">
                       <summary>
                         <span className="fw-semibold">{s.companyName || s.sourceName || s.origin}</span>
-                        <i className="bi bi-chevron-down" aria-hidden="true" />
+                        <ChevronDown size={15} strokeWidth={1.8} className="disclosure-chevron" aria-hidden="true" />
                       </summary>
                       <div className="shipment-detail-content">
                         <div><strong>ID:</strong> {s.companyId || "—"}</div>
@@ -134,7 +135,7 @@ function Shipments() {
                     <details className="shipment-detail-disclosure">
                       <summary>
                         <span className="fw-semibold">{s.destinationOrganizationName || s.facilityName || s.destination}</span>
-                        <i className="bi bi-chevron-down" aria-hidden="true" />
+                        <ChevronDown size={15} strokeWidth={1.8} className="disclosure-chevron" aria-hidden="true" />
                       </summary>
                       <div className="shipment-detail-content">
                         <div><strong>Facility / login ID:</strong> {s.destinationOrganizationId || s.facilityId || s.destinationFacilityId || "—"}</div>
@@ -169,7 +170,7 @@ function Shipments() {
                         }
                       }}
                     >
-                      <i className="bi bi-file-earmark-pdf"></i>
+                      <FileText size={14} strokeWidth={1.8} aria-hidden="true" />
                     </button>
                   </td>
                 </tr>

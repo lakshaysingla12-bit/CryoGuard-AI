@@ -137,13 +137,14 @@ function Messages() {
             value={selectedTarget}
             onChange={(e) => setSelectedTarget(e.target.value)}
             aria-label="Select recipient"
+            className="worker-msg-select"
             style={{
-              background: "#0b1329",
-              color: "#e2e8f0",
-              border: "1px solid rgba(56, 189, 248, 0.28)",
-              borderRadius: "8px",
-              padding: "6px 10px",
-              fontSize: "0.78rem",
+              background: "var(--cg-bg-subtle)",
+              color: "var(--cg-text-main)",
+              border: "1px solid var(--cg-border)",
+              borderRadius: "9px",
+              padding: "7px 10px",
+              fontSize: "12.5px",
             }}
           >
             <option value="manager">
@@ -163,15 +164,16 @@ function Messages() {
             placeholder="Write a message to dispatch or receiving auditor..."
             disabled={sending}
             maxLength={500}
+            className="worker-msg-input"
             style={{
               flex: 1,
               minWidth: "160px",
-              background: "#0b1329",
-              color: "#f8fafc",
-              border: "1px solid rgba(56, 189, 248, 0.28)",
-              borderRadius: "8px",
-              padding: "7px 10px",
-              fontSize: "0.82rem",
+              background: "var(--cg-bg-subtle)",
+              color: "var(--cg-text-main)",
+              border: "1px solid var(--cg-border)",
+              borderRadius: "9px",
+              padding: "7px 11px",
+              fontSize: "13px",
             }}
           />
 
@@ -182,13 +184,13 @@ function Messages() {
               display: "inline-flex",
               alignItems: "center",
               gap: "6px",
-              background: "#38bdf8",
-              color: "#030814",
+              background: "var(--cg-primary)",
+              color: "#ffffff",
               border: "none",
-              borderRadius: "8px",
-              padding: "7px 12px",
-              fontWeight: 700,
-              fontSize: "0.8rem",
+              borderRadius: "9px",
+              padding: "7px 14px",
+              fontWeight: 600,
+              fontSize: "13px",
               cursor: sending || !replyText.trim() ? "not-allowed" : "pointer",
               opacity: sending || !replyText.trim() ? 0.6 : 1,
             }}

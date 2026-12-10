@@ -192,7 +192,7 @@ export default function DriverMessagingModal({
                       {d.vehicleId} · {d.shipmentId}
                     </div>
                     {d.phone && (
-                      <div className="mono" style={{ fontSize: "0.68rem", color: "#38bdf8", marginTop: "2px" }}>
+                      <div className="mono" style={{ fontSize: "0.68rem", color: "var(--cg-primary)", marginTop: "2px" }}>
                         {d.phone}
                       </div>
                     )}
@@ -247,12 +247,12 @@ export default function DriverMessagingModal({
                   }}
                 >
                   {loading && conversation.length === 0 ? (
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#38bdf8", fontSize: "0.82rem" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--cg-primary)", fontSize: "0.82rem" }}>
                       <Loader2 size={14} className="animate-spin" />
                       <span>Loading conversation history…</span>
                     </div>
                   ) : error && conversation.length === 0 ? (
-                    <div style={{ color: "#f43f5e", fontSize: "0.82rem" }}>{error}</div>
+                    <div style={{ color: "var(--cg-danger)", fontSize: "0.82rem" }}>{error}</div>
                   ) : conversation.length === 0 ? (
                     <div style={{ color: "var(--text-muted, #94a3b8)", fontSize: "0.82rem", textAlign: "center", margin: "auto 0" }}>
                       No messages exchanged with {selectedDriver.driverName} yet. Start the conversation below.
@@ -276,7 +276,7 @@ export default function DriverMessagingModal({
                               : "1px solid var(--border-subtle)",
                           }}
                         >
-                          <div style={{ display: "flex", justifyContent: "space-between", gap: "10px", fontSize: "0.7rem", color: "#38bdf8", marginBottom: "3px", fontWeight: 700 }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", gap: "10px", fontSize: "0.7rem", color: "var(--cg-primary)", marginBottom: "3px", fontWeight: 700 }}>
                             <span>
                               {msg.fromName || (isAuditor ? "Auditor" : "Driver")} ({msg.fromRole || (msg.facilityId ? "Auditor" : "Manager")})
                             </span>
@@ -322,7 +322,7 @@ export default function DriverMessagingModal({
                     </button>
                   </div>
                   {sendError && (
-                    <div style={{ color: "#f43f5e", fontSize: "0.78rem" }} role="alert">
+                    <div style={{ color: "var(--cg-danger)", fontSize: "0.78rem" }} role="alert">
                       {sendError}
                     </div>
                   )}

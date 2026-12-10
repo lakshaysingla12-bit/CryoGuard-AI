@@ -1,5 +1,6 @@
 import React from "react";
 import UnifiedTripMap from "../../../../src/components/UI/UnifiedTripMap";
+import { useTheme } from "../context/ThemeContext";
 
 export default function LiveFleetMap({
   vehicles = [],
@@ -7,6 +8,7 @@ export default function LiveFleetMap({
   onSelect,
   height = 380,
 }) {
+  const { theme } = useTheme();
   return (
     <UnifiedTripMap
       trips={vehicles}
@@ -14,6 +16,7 @@ export default function LiveFleetMap({
       onSelect={onSelect}
       height={typeof height === "number" ? `${height}px` : height}
       userRole="manager"
+      theme={theme}
     />
   );
 }

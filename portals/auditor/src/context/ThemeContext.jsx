@@ -1,15 +1,16 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 
 const ThemeContext = createContext({
-  theme: "dark",
-  isDark: true,
+  theme: "light",
+  isDark: false,
   toggleTheme: () => {},
   setTheme: () => {},
 });
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem("cryoguard_theme") || "dark";
+    const saved = localStorage.getItem("cryoguard_theme");
+    return saved === "dark" ? "dark" : "light";
   });
 
   useEffect(() => {
