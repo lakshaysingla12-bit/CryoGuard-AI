@@ -1,36 +1,36 @@
 /* ==========================================================================
    CRYOGUARD AI — HOSPITAL COLD-CHAIN RECEIVING & QUALITY INTAKE PORTAL
-   High-Tech Clinical Enterprise Dark Mode Design System
+   Cool-toned Clinical Enterprise Dashboard Design System
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 :root {
   /* Core Void & Slate Surfaces — Exact Screenshot Match */
-  --bg-void:        #0f1117;
-  --bg-deep:        #0c1a2b;
-  --bg-card:        #151a23;
-  --bg-card-alt:    #172433;
-  --bg-elevated:    #1a2230;
-  --bg-sidebar:     #0c1a2b;
+  --bg-void:        #111827;
+  --bg-deep:        #111b2b;
+  --bg-card:        #182337;
+  --bg-card-alt:    #1b2a40;
+  --bg-elevated:    #202f48;
+  --bg-sidebar:     #111b2b;
 
   /* Hairline Borders */
-  --border-subtle:  #1f2a3a;
+  --border-subtle:  #29364a;
   --border-light:   rgba(255, 255, 255, 0.08);
-  --border-focus:   #38bdf8;
+  --border-focus:   #7894ff;
 
   /* Typography */
-  --text-primary:   #e5e9f0;
-  --text-secondary: #b4bfcd;
-  --text-muted:     #8b98a9;
-  --text-dim:       #64748b;
+  --text-primary:   #e7edf7;
+  --text-secondary: #c1cbdb;
+  --text-muted:     #a2aec2;
+  --text-dim:       #788399;
 
   /* Clean Clinical Accents from Reference Screenshots */
-  --cyan:           #38bdf8;
-  --cyan-deep:      rgba(14, 165, 233, 0.15);
-  --cyan-badge-bg:  rgba(14, 165, 233, 0.15);
-  --cyan-badge-txt: #38bdf8;
-  --cyan-badge-bdr: rgba(56, 189, 248, 0.35);
+  --cyan:           #7894ff;
+  --cyan-deep:      rgba(69, 102, 213, 0.16);
+  --cyan-badge-bg:  rgba(69, 102, 213, 0.16);
+  --cyan-badge-txt: #9bb1ff;
+  --cyan-badge-bdr: rgba(120, 148, 255, 0.34);
 
   --emerald:        #10b981;
   --emerald-deep:   rgba(16, 185, 129, 0.15);
@@ -65,35 +65,35 @@
   --shadow-glow-ro: 0 2px 8px rgba(0, 0, 0, 0.3);
 
   /* Dimensions */
-  --sidebar-width: 260px;
+  --sidebar-width: 240px;
 }
 
 [data-theme="light"] {
   /* Core Clinical Enterprise Light Surfaces — Aligned with Manager Portal */
-  --bg-void:        #f3f6fa;
+  --bg-void:        #f5f7fc;
   --bg-deep:        #ffffff;
   --bg-card:        #ffffff;
   --bg-card-alt:    #f8fafc;
-  --bg-elevated:    #eef4f8;
+  --bg-elevated:    #eaf0fc;
   --bg-sidebar:     #ffffff;
 
   /* Hairline Borders */
-  --border-subtle:  #d9e2ec;
-  --border-light:   #cbd5e1;
-  --border-focus:   #0284c7;
+  --border-subtle:  #e9edf4;
+  --border-light:   #d9e1ee;
+  --border-focus:   #2454f5;
 
   /* Typography */
   --text-primary:   #172033;
   --text-secondary: #334155;
-  --text-muted:     #64748b;
-  --text-dim:       #94a3b8;
+  --text-muted:     #788399;
+  --text-dim:       #98a2b5;
 
   /* Clean Clinical Accents */
-  --cyan:           #0284c7;
-  --cyan-deep:      #f0f9ff;
-  --cyan-badge-bg:  #f0f9ff;
-  --cyan-badge-txt: #0284c7;
-  --cyan-badge-bdr: #bae6fd;
+  --cyan:           #2454f5;
+  --cyan-deep:      #edf2ff;
+  --cyan-badge-bg:  #edf2ff;
+  --cyan-badge-txt: #1745db;
+  --cyan-badge-bdr: #cbd7ff;
 
   --emerald:        #16a34a;
   --emerald-deep:   #f0fdf4;
@@ -135,7 +135,7 @@ html {
 }
 
 body {
-  font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background: var(--bg-void);
   color: var(--text-primary);
   line-height: 1.5;
@@ -5258,34 +5258,6 @@ body {
    ====================================================================== */
 :root {
   --sidebar-width: 280px;
-  --bg-void: #0d1016;
-  --bg-deep: #0b1d31;
-  --bg-card: #141a23;
-  --bg-card-alt: #101823;
-  --bg-elevated: #172233;
-  --bg-sidebar: #0a1c30;
-  --border-subtle: #1b2a3d;
-  --border-light: #26384d;
-  --text-primary: #edf3fb;
-  --text-secondary: #c2cfdf;
-  --text-muted: #7b8ba1;
-  --text-dim: #526278;
-  --cyan: #38bdf8;
-}
-
-[data-theme="light"] {
-  --bg-void: #f4f7fa;
-  --bg-deep: #ffffff;
-  --bg-card: #ffffff;
-  --bg-card-alt: #f8fafc;
-  --bg-elevated: #f1f5f9;
-  --bg-sidebar: #ffffff;
-  --border-subtle: #e2e8f0;
-  --border-light: #cbd5e1;
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
-  --text-dim: #94a3b8;
 }
 
 [data-theme="light"] .app-layout {
@@ -6723,7 +6695,7 @@ body {
    MANAGER DESIGN SYSTEM ALIGNMENT OVERRIDES
    ========================================================================== */
 body {
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.95rem;
   background: var(--bg-void);
   color: var(--text-primary);
@@ -6743,8 +6715,8 @@ body {
 .monitoring-header h1,
 .ledger-view-header h1,
 .reports-header h1 {
-  font-family: 'Manrope', sans-serif !important;
-  font-size: 25.6px !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 23px !important;
   font-weight: 700 !important;
   letter-spacing: normal !important;
   line-height: 1.2 !important;
@@ -6792,38 +6764,678 @@ body {
 
 [data-theme="light"] .cg-shell,
 [data-theme="light"] body {
-  background: #f3f6fa;
-  color: #172033;
+  background: var(--cg-bg-main);
+  color: var(--cg-text-main);
 }
 
 [data-theme="light"] .account-details-card input,
 [data-theme="light"] .account-details-card select {
-  background: #f8fafc !important;
-  border-color: #d9e2ec !important;
-  color: #172033 !important;
+  background: var(--cg-bg-input) !important;
+  border-color: var(--cg-border) !important;
+  color: var(--cg-text-main) !important;
 }
 .decision-ai-card {
   margin: 14px 0;
   padding: 14px;
-  border: 1px solid rgba(56, 189, 248, .32);
+  border: 1px solid var(--cg-info-border);
   border-radius: 10px;
-  background: rgba(14, 165, 233, .07);
-  color: var(--text-primary, #e2e8f0);
+  background: var(--cg-info-bg);
+  color: var(--cg-text-main);
   font-size: .82rem;
 }
 .decision-ai-card__heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
 .decision-ai-card__heading > div { display: grid; gap: 3px; }
-.decision-ai-card__heading span, .decision-ai-card small { color: var(--text-muted, #94a3b8); }
+.decision-ai-card__heading span, .decision-ai-card small { color: var(--cg-text-muted); }
 .decision-ai-card p { margin: 10px 0 5px; }
 .decision-ai-card ul { margin: 6px 0 10px; padding-left: 20px; display: grid; gap: 4px; }
-.decision-risk { border-radius: 999px; padding: 4px 8px; font-size: .7rem; background: rgba(16, 185, 129, .15); color: #34d399; }
-.decision-risk--elevated, .decision-risk--insufficient-data { background: rgba(245, 158, 11, .15); color: #fbbf24; }
-.decision-risk--high { background: rgba(244, 63, 94, .16); color: #fb7185; }
-.decision-ai-card__override { display: grid; gap: 6px; margin-top: 10px; color: #fbbf24; }
-.decision-ai-card__override textarea { width: 100%; resize: vertical; border-radius: 7px; border: 1px solid var(--border-subtle, #334155); background: var(--bg-card, #0f172a); color: var(--text-primary, #e2e8f0); padding: 8px; }
-.decision-gate-note { color: var(--text-muted, #94a3b8); font-size: .76rem; align-self: center; }
+.decision-risk { border-radius: 999px; padding: 4px 10px; font-size: .72rem; font-weight: 600; background: var(--cg-success-bg); color: var(--cg-success); border: 1px solid var(--cg-success-border); }
+.decision-risk--elevated, .decision-risk--insufficient-data { background: var(--cg-warning-bg); color: var(--cg-warning); border: 1px solid var(--cg-warning-border); }
+.decision-risk--high { background: var(--cg-danger-bg); color: var(--cg-danger); border: 1px solid var(--cg-danger-border); }
+.decision-ai-card__override { display: grid; gap: 6px; margin-top: 10px; color: var(--cg-warning); }
+.decision-ai-card__override textarea { width: 100%; resize: vertical; border-radius: 7px; border: 1px solid var(--cg-border); background: var(--cg-bg-input); color: var(--cg-text-main); padding: 8px; }
+.decision-gate-note { color: var(--cg-text-muted); font-size: .76rem; align-self: center; }
 .btn-disposition:disabled { opacity: .45; cursor: not-allowed; }
-.ledger-subline { display: block; margin-top: 4px; color: var(--text-muted, #94a3b8); font-size: .7rem; }
+.ledger-subline { display: block; margin-top: 4px; color: var(--cg-text-muted); font-size: .7rem; }
 .account-edit-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .account-edit-actions button { display: inline-flex; align-items: center; gap: 7px; }
-.profile-form-error { margin: 12px 0 0; color: #fb7185; font-size: .84rem; }
+.profile-form-error { margin: 12px 0 0; color: var(--cg-danger); font-size: .84rem; }
+
+/* ==========================================================================
+   MASTER REFERENCE DESIGN SYSTEM LAYER — AUDITOR PORTAL (LIGHT & DARK THEMES)
+   Uses shared --cg-* tokens (soft warm beige light + dark slate themes)
+   ========================================================================== */
+:root,
+[data-theme="dark"],
+[data-theme="light"] {
+  --bg-void: var(--cg-bg-main);
+  --bg-deep: var(--cg-bg-sidebar);
+  --bg-card: var(--cg-bg-card);
+  --bg-card-alt: var(--cg-bg-subtle);
+  --bg-elevated: var(--cg-bg-hover);
+  --bg-sidebar: var(--cg-bg-sidebar);
+  --border-subtle: var(--cg-border);
+  --border-light: var(--cg-border-strong);
+  --border-focus: var(--cg-primary);
+  --text-primary: var(--cg-text-main);
+  --text-secondary: var(--cg-text-secondary);
+  --text-muted: var(--cg-text-muted);
+  --text-dim: var(--cg-text-dim);
+  --cyan: var(--cg-primary);
+  --cyan-deep: var(--cg-primary-tint);
+  --cyan-badge-bg: var(--cg-info-bg);
+  --cyan-badge-txt: var(--cg-info);
+  --cyan-badge-bdr: var(--cg-info-border);
+  --emerald: var(--cg-success);
+  --emerald-deep: var(--cg-success-bg);
+  --emerald-badge-bg: var(--cg-success-bg);
+  --emerald-badge-txt: var(--cg-success);
+  --emerald-badge-bdr: var(--cg-success-border);
+  --rose: var(--cg-danger);
+  --rose-deep: var(--cg-danger-bg);
+  --rose-badge-bg: var(--cg-danger-bg);
+  --rose-badge-txt: var(--cg-danger);
+  --rose-badge-bdr: var(--cg-danger-border);
+  --amber: var(--cg-warning);
+  --amber-deep: var(--cg-warning-bg);
+  --amber-badge-bg: var(--cg-warning-bg);
+  --amber-badge-txt: var(--cg-warning);
+  --amber-badge-bdr: var(--cg-warning-border);
+  --shadow-card: var(--cg-shadow-card);
+  --shadow-hover: var(--cg-shadow-hover);
+}
+
+body,
+[data-theme="light"] body,
+[data-theme="dark"] body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-size: 13.5px;
+  background: var(--cg-bg-main) !important;
+  color: var(--cg-text-main) !important;
+}
+
+/* Typography Hierarchy */
+.dashboard-page-header h1,
+.account-page__heading h1,
+.view-header h1,
+.monitoring-header h1,
+.ledger-view-header h1,
+.reports-header h1 {
+  font-size: 23px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--cg-text-main) !important;
+}
+
+.dashboard-page-header p,
+.monitoring-header p,
+.account-page__heading p {
+  font-size: 13px !important;
+  color: var(--cg-text-muted) !important;
+}
+
+.kpi-card__value,
+.monitoring-stat-card .stat-val {
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  color: var(--cg-text-main) !important;
+}
+
+.kpi-card__label,
+.monitoring-stat-card .stat-lbl {
+  font-size: 12.5px !important;
+  color: var(--cg-text-muted) !important;
+}
+
+/* Cards & Panels */
+.kpi-card,
+.map-container,
+.ledger-table-wrap,
+.inspection-panel,
+.panel-card,
+.vehicles-panel,
+.monitoring-detail-panel,
+.monitoring-stat-card,
+.reports-header-card,
+.report-card,
+.settings-card,
+.account-identity-card,
+.account-details-card {
+  background: var(--cg-bg-card) !important;
+  border: 1px solid var(--cg-border) !important;
+  border-radius: var(--cg-radius-lg) !important;
+  box-shadow: var(--cg-shadow-card) !important;
+}
+
+.kpi-card__icon,
+.stat-icon-wrap {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 10px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kpi-card:hover {
+  border-color: var(--cg-border-strong) !important;
+  box-shadow: var(--cg-shadow-hover) !important;
+}
+
+.kpi-card--selected {
+  border-color: var(--cg-primary) !important;
+  box-shadow: 0 0 0 2px var(--cg-primary-tint) !important;
+}
+
+/* Auditor Monitoring Panels & Cards */
+.panel-card__header,
+.map-container__header,
+.section-header-compact,
+.vehicles-panel__header {
+  background: var(--cg-bg-card) !important;
+  border-bottom: 1px solid var(--cg-border) !important;
+}
+
+.panel-card__title-group h3,
+.map-container__title-group h3,
+.section-header-compact h2,
+.vehicles-panel__header h3,
+.detail-title-group h2 {
+  color: var(--cg-text-main) !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+}
+
+.vehicle-card,
+.metric-tile,
+.cargo-highlight-card,
+.cargo-item,
+.cargo-detail-chip,
+.telemetry-scroll,
+.fleet-card,
+.telemetry-metric,
+.inspection-summary-card,
+.modal-summary-card,
+[data-theme="light"] .vehicle-card,
+[data-theme="light"] .metric-tile,
+[data-theme="light"] .cargo-highlight-card,
+[data-theme="light"] .cargo-item,
+[data-theme="light"] .cargo-detail-chip,
+[data-theme="light"] .telemetry-scroll,
+[data-theme="light"] .fleet-card,
+[data-theme="light"] .telemetry-metric,
+[data-theme="light"] .inspection-summary-card,
+[data-theme="light"] .modal-summary-card {
+  background: var(--cg-bg-surface) !important;
+  border: 1px solid var(--cg-border) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+.vehicle-card:hover,
+.fleet-card:hover,
+[data-theme="light"] .vehicle-card:hover,
+[data-theme="light"] .fleet-card:hover {
+  border-color: var(--cg-border-strong) !important;
+  background: var(--cg-bg-hover) !important;
+}
+
+.vehicle-card--active,
+.fleet-card--active,
+[data-theme="light"] .vehicle-card--active,
+[data-theme="light"] .fleet-card--active {
+  background: var(--cg-active-tab-bg) !important;
+  border-color: var(--cg-primary) !important;
+  box-shadow: 0 0 0 1px var(--cg-primary) !important;
+}
+
+.fleet-card__batch,
+.detail-subtitle .route-arrow,
+.dock-stat.text-emerald,
+.transit-stat.text-cyan,
+[data-theme="light"] .fleet-card__batch,
+[data-theme="light"] .account-hospital-badge__label {
+  color: var(--cg-active-tab-text) !important;
+}
+
+[data-theme="light"] .dock-stat.text-emerald {
+  color: var(--cg-success) !important;
+}
+
+.fleet-card__vehicle,
+[data-theme="light"] .fleet-card__vehicle,
+[data-theme="light"] .modal-summary-card .label,
+[data-theme="light"] .modal-header p,
+[data-theme="light"] .panel-card__title-group .subtitle,
+[data-theme="light"] .section-subhead {
+  color: var(--cg-text-muted) !important;
+}
+
+[data-theme="light"] .modal-summary-card .value,
+[data-theme="light"] .modal-header h3,
+[data-theme="light"] .account-hospital-badge__name,
+[data-theme="light"] .notif-item__title,
+[data-theme="light"] .form-label {
+  color: var(--cg-text-main) !important;
+}
+
+.panel-card__batch-pill,
+[data-theme="light"] .panel-card__batch-pill,
+.account-hospital-badge,
+[data-theme="light"] .account-hospital-badge,
+.notif-item--unread,
+[data-theme="light"] .notif-item--unread {
+  background: var(--cg-info-bg) !important;
+  border-color: var(--cg-info-border) !important;
+  color: var(--cg-info) !important;
+}
+
+.monitoring-map-card,
+.monitoring-list-card,
+.tracking-sidebar,
+.telemetry-table-section,
+[data-theme="light"] .monitoring-stat-card,
+[data-theme="light"] .monitoring-map-card,
+[data-theme="light"] .vehicles-panel,
+[data-theme="light"] .monitoring-detail-panel,
+[data-theme="light"] .map-container,
+[data-theme="light"] .ledger-table-wrap,
+[data-theme="light"] .inspection-panel,
+[data-theme="light"] .tracking-sidebar,
+[data-theme="light"] .telemetry-table-section,
+[data-theme="light"] .panel-card {
+  background: var(--cg-bg-card) !important;
+  border: 1px solid var(--cg-border) !important;
+  box-shadow: var(--cg-shadow-card) !important;
+}
+
+[data-theme="light"] .panel-card__header,
+[data-theme="light"] .map-container__header,
+[data-theme="light"] .section-header-compact,
+[data-theme="light"] .vehicles-panel__header,
+[data-theme="light"] .modal-header {
+  background: var(--cg-bg-card) !important;
+  border-bottom: 1px solid var(--cg-border) !important;
+}
+
+[data-theme="light"] .section-header-compact h2,
+[data-theme="light"] .map-container__title-group h3,
+[data-theme="light"] .panel-card__title-group h3,
+[data-theme="light"] .dashboard-page-header h1 {
+  color: var(--cg-text-main) !important;
+}
+
+[data-theme="light"] .dashboard-page-header p {
+  color: var(--cg-text-muted) !important;
+}
+
+/* Tables */
+.ledger-table thead th,
+.master-table thead th,
+.audit-table th,
+.telemetry-stream thead th,
+[data-theme="light"] .ledger-table thead th,
+[data-theme="light"] .master-table thead th,
+[data-theme="light"] .audit-table th,
+[data-theme="light"] .telemetry-stream thead th {
+  background: var(--cg-bg-surface) !important;
+  color: var(--cg-text-muted) !important;
+  border-bottom: 1px solid var(--cg-border) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.05em !important;
+}
+
+.ledger-table tbody tr,
+.master-table tbody tr,
+.telemetry-stream tbody tr,
+[data-theme="light"] .ledger-table tbody tr,
+[data-theme="light"] .master-table tbody tr,
+[data-theme="light"] .telemetry-stream tbody tr {
+  background: var(--cg-bg-card) !important;
+  border-bottom: 1px solid var(--cg-border) !important;
+}
+
+.ledger-table tbody td,
+.master-table tbody td,
+.audit-table td,
+.telemetry-stream tbody td,
+[data-theme="light"] .ledger-table tbody td,
+[data-theme="light"] .master-table tbody td,
+[data-theme="light"] .audit-table td,
+[data-theme="light"] .telemetry-stream tbody td {
+  color: var(--cg-text-main) !important;
+  border-bottom: 1px solid var(--cg-border) !important;
+  font-size: 12.5px !important;
+}
+
+.ledger-table tbody tr:hover,
+.master-table tbody tr:hover,
+.telemetry-stream tbody tr:hover,
+[data-theme="light"] .ledger-table tbody tr:hover,
+[data-theme="light"] .master-table tbody tr:hover,
+[data-theme="light"] .audit-table tbody tr:hover,
+[data-theme="light"] .telemetry-stream tbody tr:hover {
+  background: var(--cg-bg-hover) !important;
+}
+
+.ledger-table tbody tr.row--active,
+.master-table .active-row,
+[data-theme="light"] .ledger-table tbody tr.row--active,
+[data-theme="light"] .master-table .active-row {
+  background: var(--cg-active-tab-bg) !important;
+}
+
+/* Standardized Tabs, Filter Chips & Buttons (matches Manager 34px tab contract) */
+.filter-chip,
+.tab-btn,
+.chip-btn,
+.pill-date-chip {
+  height: var(--cg-tab-height) !important;
+  min-height: var(--cg-tab-height) !important;
+  padding: 0 13px !important;
+  border-radius: 9px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: var(--cg-bg-card) !important;
+  border: 1px solid var(--cg-border) !important;
+  color: var(--cg-text-muted) !important;
+  transition: all 0.16s ease !important;
+}
+
+.filter-chip:hover,
+.tab-btn:hover,
+.chip-btn:hover,
+.pill-date-chip:hover {
+  color: var(--cg-text-main) !important;
+  background: var(--cg-bg-hover) !important;
+  border-color: var(--cg-border-strong) !important;
+}
+
+.filter-chip--active,
+.filter-chip--intransit.filter-chip--active,
+.filter-chip--docked.filter-chip--active,
+.tab-btn--active,
+[data-theme="light"] .filter-chip--active,
+[data-theme="light"] .filter-chip--intransit.filter-chip--active,
+[data-theme="light"] .filter-chip--docked.filter-chip--active,
+[data-theme="light"] .tab-btn--active {
+  background: var(--cg-active-tab-bg) !important;
+  border-color: var(--cg-info-border) !important;
+  color: var(--cg-active-tab-text) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+[data-theme="light"] .filter-chip {
+  background: var(--cg-bg-card) !important;
+  border-color: var(--cg-border) !important;
+  color: var(--cg-text-muted) !important;
+}
+
+[data-theme="light"] .filter-chip:hover {
+  background: var(--cg-bg-hover) !important;
+  border-color: var(--cg-border-strong) !important;
+  color: var(--cg-text-main) !important;
+}
+
+.compact-search,
+.reports-search {
+  min-height: 36px !important;
+  background: var(--cg-bg-input) !important;
+  border: 1px solid var(--cg-border) !important;
+  color: var(--cg-text-main) !important;
+  border-radius: 9px !important;
+}
+
+.btn-inspect,
+.btn-view-ledger,
+.btn-primary,
+.btn-dock-cargo,
+.btn-dock-ready {
+  background: var(--cg-primary) !important;
+  border: 1px solid var(--cg-primary) !important;
+  color: #fffdf8 !important;
+  border-radius: 9px !important;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  min-height: 34px !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+.btn-inspect:hover,
+.btn-view-ledger:hover,
+.btn-primary:hover,
+.btn-dock-cargo:hover,
+.btn-dock-ready:hover {
+  background: var(--cg-primary-hover) !important;
+  border-color: var(--cg-primary-hover) !important;
+}
+
+.btn-secondary,
+[data-theme="light"] .btn-secondary {
+  background: var(--cg-bg-card) !important;
+  border: 1px solid var(--cg-border) !important;
+  color: var(--cg-text-main) !important;
+  border-radius: 9px !important;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  min-height: 34px !important;
+}
+
+.btn-secondary:hover,
+[data-theme="light"] .btn-secondary:hover {
+  background: var(--cg-bg-hover) !important;
+  border-color: var(--cg-border-strong) !important;
+}
+
+.btn-gate-arrival,
+[data-theme="light"] .btn-gate-arrival {
+  background: var(--cg-active-tab-bg) !important;
+  border: 1px solid var(--cg-info-border) !important;
+  color: var(--cg-active-tab-text) !important;
+  border-radius: 9px !important;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  min-height: 34px !important;
+}
+
+.btn-gate-arrival:hover,
+[data-theme="light"] .btn-gate-arrival:hover {
+  background: var(--cg-primary) !important;
+  border-color: var(--cg-primary) !important;
+  color: #fffdf8 !important;
+}
+
+.btn-disposition--admit {
+  background: var(--cg-success-bg) !important;
+  border-color: var(--cg-success-border) !important;
+  color: var(--cg-success) !important;
+  border-radius: 9px !important;
+}
+
+.btn-disposition--admit:hover:not(:disabled) {
+  background: var(--cg-success) !important;
+  color: #fffdf8 !important;
+}
+
+.btn-disposition--quarantine {
+  background: var(--cg-danger-bg) !important;
+  border-color: var(--cg-danger-border) !important;
+  color: var(--cg-danger) !important;
+  border-radius: 9px !important;
+}
+
+.btn-disposition--quarantine:hover:not(:disabled) {
+  background: var(--cg-danger) !important;
+  color: #fffdf8 !important;
+}
+
+/* Badges & Status Pills */
+.badge--admitted,
+.badge--docked,
+.badge--safe,
+.badge--normal,
+.pill--docked,
+.pill--normal,
+[data-theme="light"] .badge--docked,
+[data-theme="light"] .pill--docked {
+  background: var(--cg-success-bg) !important;
+  color: var(--cg-success) !important;
+  border: 1px solid var(--cg-success-border) !important;
+}
+
+.badge--intransit,
+.badge--pending,
+.pill--intransit,
+[data-theme="light"] .badge--intransit,
+[data-theme="light"] .pill--intransit {
+  background: var(--cg-info-bg) !important;
+  color: var(--cg-info) !important;
+  border: 1px solid var(--cg-info-border) !important;
+}
+
+.badge--quarantined,
+.badge--rejected,
+.badge--critical,
+.badge--breach,
+.pill--critical {
+  background: var(--cg-danger-bg) !important;
+  color: var(--cg-danger) !important;
+  border: 1px solid var(--cg-danger-border) !important;
+}
+
+.badge--gate,
+.pill--gate,
+[data-theme="light"] .badge--gate,
+[data-theme="light"] .pill--gate {
+  background: var(--cg-warning-bg) !important;
+  color: var(--cg-warning) !important;
+  border: 1px solid var(--cg-warning-border) !important;
+}
+
+/* Modals & Inputs */
+.modal-dialog,
+[data-theme="light"] .modal-dialog {
+  background: var(--cg-bg-card) !important;
+  border: 1px solid var(--cg-border) !important;
+  border-radius: 14px !important;
+  color: var(--cg-text-main) !important;
+  box-shadow: var(--cg-shadow-float) !important;
+}
+
+.modal-actions,
+[data-theme="light"] .modal-actions {
+  border-top: 1px solid var(--cg-border) !important;
+  background: var(--cg-bg-surface) !important;
+}
+
+.form-input,
+.form-select,
+.form-textarea,
+.compact-search input,
+.reports-search input,
+.account-details-card input,
+.account-details-card select,
+[data-theme="light"] .form-input,
+[data-theme="light"] .form-select,
+[data-theme="light"] .form-textarea,
+[data-theme="light"] .input-hospital-name {
+  background: var(--cg-bg-input) !important;
+  border-color: var(--cg-border) !important;
+  color: var(--cg-text-main) !important;
+  font-family: inherit !important;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus,
+[data-theme="light"] .form-input:focus,
+[data-theme="light"] .form-select:focus,
+[data-theme="light"] .form-textarea:focus {
+  border-color: var(--cg-primary) !important;
+  box-shadow: 0 0 0 3px var(--cg-primary-tint) !important;
+}
+
+[data-theme="light"] .account-details-card select,
+[data-theme="light"] .account-details-card input {
+  background: var(--cg-bg-input) !important;
+  border-color: var(--cg-border) !important;
+  color: var(--cg-text-main) !important;
+}
+
+.btn-primary--emerald {
+  background: var(--cg-success-accent) !important;
+  border-color: var(--cg-success-accent) !important;
+  color: #fffdf8 !important;
+}
+
+.btn-primary--emerald:hover {
+  background: var(--cg-success) !important;
+  border-color: var(--cg-success) !important;
+  box-shadow: none !important;
+}
+
+.btn-primary--rose {
+  background: var(--cg-danger-accent) !important;
+  border-color: var(--cg-danger-accent) !important;
+  color: #fffdf8 !important;
+}
+
+.btn-primary--rose:hover {
+  background: var(--cg-danger) !important;
+  border-color: var(--cg-danger) !important;
+  box-shadow: none !important;
+}
+
+.report-card__seal,
+[data-theme="light"] .report-card__seal {
+  background: var(--cg-bg-surface) !important;
+  border: 1px solid var(--cg-border) !important;
+}
+
+[data-theme="light"] .settings-theme-option {
+  background: var(--cg-bg-card) !important;
+  border-color: var(--cg-border) !important;
+  color: var(--cg-text-main) !important;
+}
+
+[data-theme="light"] .settings-theme-option:hover {
+  background: var(--cg-bg-hover) !important;
+  border-color: var(--cg-border-strong) !important;
+}
+
+[data-theme="light"] .settings-theme-option--selected {
+  background: var(--cg-active-tab-bg) !important;
+  border-color: var(--cg-primary) !important;
+  color: var(--cg-active-tab-text) !important;
+}
+
+[data-theme="light"] .telemetry-badge,
+[data-theme="light"] .detail-footer-telemetry {
+  background: var(--cg-bg-subtle) !important;
+  border-color: var(--cg-border) !important;
+  color: var(--cg-text-muted) !important;
+}
+
+[data-theme="light"] .metric-tile__lbl,
+[data-theme="light"] .metric-tile__sub,
+[data-theme="light"] .detail-subtitle,
+[data-theme="light"] .vehicle-card__cargo,
+[data-theme="light"] .vehicle-card__loc-tag,
+[data-theme="light"] .cargo-item .item-label,
+[data-theme="light"] .cargo-detail-chip .chip-label {
+  color: var(--cg-text-muted) !important;
+}
+
+[data-theme="light"] .metric-tile__val,
+[data-theme="light"] .vehicle-card__id,
+[data-theme="light"] .cargo-item .product-name,
+[data-theme="light"] .cargo-detail-chip .chip-value {
+  color: var(--cg-text-main) !important;
+}

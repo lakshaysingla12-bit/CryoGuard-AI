@@ -83,7 +83,7 @@ export default function SettingsView({ theme: propTheme, onToggleTheme, onLogout
             <RotateCcw size={16} />
             {resetting ? "Resetting..." : "Reset Demo Data"}
           </button>
-          {resetStatus && <span style={{ fontSize: "0.85rem", color: "#38bdf8" }}>{resetStatus}</span>}
+          {resetStatus && <span style={{ fontSize: "0.85rem", color: "var(--cg-primary)" }}>{resetStatus}</span>}
         </div>
       </div>
 
