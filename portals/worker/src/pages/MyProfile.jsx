@@ -153,7 +153,7 @@ export default function MyProfile() {
         </div>
 
         {error && (
-          <div style={{ color: "#f87171", fontSize: "0.875rem", marginTop: "0.85rem" }} role="alert">
+          <div style={{ color: "var(--cg-danger, #f87171)", fontSize: "0.875rem", marginTop: "0.85rem" }} role="alert">
             {error}
           </div>
         )}
@@ -163,7 +163,7 @@ export default function MyProfile() {
             {saving ? "Saving…" : "Save profile"}
           </button>
           {saved && (
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", color: "#4ade80", fontSize: "0.85rem" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", color: "var(--cg-success, #4ade80)", fontSize: "0.85rem" }}>
               <CheckCircle2 size={15} /> Profile saved
             </span>
           )}

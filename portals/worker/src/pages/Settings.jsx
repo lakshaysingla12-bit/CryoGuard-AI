@@ -143,7 +143,11 @@ function Settings() {
             <button
               type="button"
               className="save-settings"
-              style={{ background: "rgba(245, 158, 11, 0.14)", color: "#fbbf24", border: "1px solid rgba(245, 158, 11, 0.35)" }}
+              style={{
+                background: "var(--cg-warning-bg)",
+                color: "var(--cg-warning)",
+                border: "1px solid var(--cg-warning-border)",
+              }}
               disabled={resetting}
               onClick={async () => {
                 setResetting(true);

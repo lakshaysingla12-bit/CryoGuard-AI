@@ -1,5 +1,6 @@
 
 import { useMemo, useState } from "react";
+import { AlertOctagon, AlertTriangle, CheckCircle2 } from "lucide-react";
 import PageHeader from "../components/Alerts/PageHeader.jsx";
 import StatusBadge from "../components/Alerts/StatusBadge.jsx";
 import "./Alerts.css";
@@ -257,7 +258,6 @@ function WorkerAlerts() {
 
       <div className="mb-3">
         <AiPredictionCard
-          theme={activeTheme}
           telemetry={vehicleTelemetry}
           tempMax={vehicleTempMax}
           batchId={worker?.assignedShipmentId || assignedVehicleId}
@@ -306,22 +306,19 @@ function WorkerAlerts() {
         )}
 
         {!loading && alerts.length === 0 && (
-          <p className="text-secondary text-center my-4">
-            <i className="bi bi-check-circle text-success me-2"></i>
-            No alerts found for this filter.
+          <p className="text-secondary text-center my-4 d-flex align-items-center justify-content-center gap-2">
+            <CheckCircle2 size={16} strokeWidth={1.8} className="text-success" aria-hidden="true" />
+            <span>No alerts found for this filter.</span>
           </p>
         )}
 
         {alerts.map((alert) => (
           <div className="alert-row" key={alert.id}>
-            <i
-              className={
-                "bi alert-icon " +
-                (alert.level === "Critical"
-                  ? "bi-exclamation-octagon text-danger"
-                  : "bi-exclamation-triangle text-warning")
-              }
-            ></i>
+            {alert.level === "Critical" ? (
+              <AlertOctagon size={19} strokeWidth={1.8} className="alert-icon text-danger flex-shrink-0" aria-hidden="true" />
+            ) : (
+              <AlertTriangle size={19} strokeWidth={1.8} className="alert-icon text-warning flex-shrink-0" aria-hidden="true" />
+            )}
 
             <div className="flex-grow-1">
               <div className="fw-semibold">{alert.type}</div>
