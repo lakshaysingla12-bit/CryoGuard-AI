@@ -1,9 +1,9 @@
 import { useState } from "react";
+import { AlertTriangle, CheckCircle2, CheckSquare, Truck } from "lucide-react";
 import "./Worker.css";
 import Assignments from "./Assignments";
 import Temperature from "./Temperature";
 import TrainingProgress from "./TrainingProgress";
-import Messages from "./Messages";
 import WorkerHeader from "./WorkerHeader";
 import { useNavigate } from "react-router-dom";
 import { useWorker } from "../../context/WorkerContext";
@@ -13,7 +13,6 @@ import AiPredictionCard from "../../../../../src/components/AiPredictionCard";
 function Worker() {
   const [activeSection, setActiveSection] = useState("dashboard");
   const { settings } = useSettings();
-  const activeTheme = settings?.darkMode === false ? "light" : "dark";
   const {
     pendingTasks,
     completedTasks,
@@ -34,14 +33,14 @@ function Worker() {
       <div className="worker-main">
 
         
-        {/* Welcome + Driver Score */}
+        {/* Welcome + Worker Score */}
 <section className="welcome-section">
 
   {/* Welcome Banner */}
   <div className="welcome-card">
 
     <div className="welcome-content">
-      <h1>Welcome back, {worker.name?.split(" ")[0] || "Driver"}! 👋</h1>
+      <h1>Welcome back, {worker.name?.split(" ")[0] || "Driver"}</h1>
       <p>Stay safe and keep the cold chain unbroken.</p>
     </div>
 
@@ -55,7 +54,7 @@ function Worker() {
   </div>
 
 
-  {/* Driver Score */}
+  {/* Worker Score */}
   <div className="score-card">
 
     <h3>Driver Score</h3>
@@ -67,7 +66,7 @@ function Worker() {
     <p className="score-message">Great Job!</p>
 
     <span className="score-subtext">
-      Keep it up 🚀
+      On-target compliance
     </span>
 
   </div>
@@ -86,7 +85,9 @@ function Worker() {
             }`}
             onClick={() => setActiveSection("tasks")}
           >
-            <div className="summary-icon">☑️</div>
+            <div className="summary-icon summary-icon--blue">
+              <CheckSquare size={18} strokeWidth={1.8} aria-hidden="true" />
+            </div>
 
             <div>
               <h3>My Tasks</h3>
@@ -101,7 +102,9 @@ function Worker() {
             className="summary-card"
             onClick={() => navigate("/shipments")}
           >
-            <div className="summary-icon">🚚</div>
+            <div className="summary-icon summary-icon--indigo">
+              <Truck size={18} strokeWidth={1.8} aria-hidden="true" />
+            </div>
 
             <div>
               <h3>Active Shipments</h3>
@@ -115,7 +118,9 @@ function Worker() {
             className="summary-card"
             onClick={() => navigate("/alerts")}
           >
-            <div className="summary-icon">⚠️</div>
+            <div className="summary-icon summary-icon--amber">
+              <AlertTriangle size={18} strokeWidth={1.8} aria-hidden="true" />
+            </div>
 
             <div>
               <h3>Alerts</h3>
@@ -134,7 +139,9 @@ function Worker() {
             }`}
             onClick={() => setActiveSection("completed")}
           >
-            <div className="summary-icon">✓</div>
+            <div className="summary-icon summary-icon--green">
+              <CheckCircle2 size={18} strokeWidth={1.8} aria-hidden="true" />
+            </div>
 
             <div>
               <h3>Completed Today</h3>
@@ -178,7 +185,6 @@ function Worker() {
         {/* Predictive AI Thermal Warning for Assigned Vehicle */}
         <section style={{ marginBottom: "20px" }}>
           <AiPredictionCard
-            theme={activeTheme}
             telemetry={vehicleTelemetry}
             tempMax={vehicleTempMax}
             batchId={worker?.assignedShipmentId || assignedVehicleId}
@@ -194,8 +200,6 @@ function Worker() {
           <Temperature />
 
           <TrainingProgress />
-
-          <Messages />
 
         </section>
 

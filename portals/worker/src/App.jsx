@@ -6,6 +6,7 @@ import {
   Truck,
   Bell,
   History,
+  Inbox,
   Settings as SettingsIcon,
 } from "lucide-react";
 import Shipments from "./pages/Shipments";
@@ -17,7 +18,10 @@ import Users from "./pages/Users";
 import Settings from "./pages/Settings";
 import MyProfile from "./pages/MyProfile";
 import { WorkerProvider, useWorker } from "./context/WorkerContext";
-import { useState } from "react";
+import { WorkerInboxContext } from "./context/InboxContext";
+import WorkerInboxDrawer from "./components/Worker/WorkerInboxDrawer";
+import { useMessages } from "../../../src/hooks/useCryoData.js";
+import { useCallback, useMemo, useState } from "react";
 import CryoChatBot from "../../../src/components/CryoChatBot.jsx";
 import { predictThermalBreach } from "../../../src/utils/aiPredictor.js";
 import PortalShell from "../../../src/components/PortalShell/PortalShell.jsx";
@@ -28,6 +32,7 @@ const WORKER_NAV_ITEMS = [
   { id: "shipments", label: "My Shipments", icon: Truck, path: "/shipments" },
   { id: "alerts", label: "Alerts", icon: Bell, path: "/alerts", showAlertBadge: true },
   { id: "history", label: "Shipment History", icon: History, path: "/history" },
+  { id: "inbox", label: "Inbox", icon: Inbox, showInboxBadge: true, isDrawer: true },
   { id: "settings", label: "Settings", icon: SettingsIcon, path: "/settings" },
 ];
 
@@ -37,15 +42,74 @@ function WorkerShell({ collapsed, onToggleCollapsed, children }) {
   const { worker, vehicle, openAlertsCount } = useWorker();
   const { settings, updateSetting } = useSettings();
   const theme = settings?.darkMode === false ? "light" : "dark";
+  const [inboxOpen, setInboxOpen] = useState(false);
+  const [optimisticReadIds, setOptimisticReadIds] = useState(() => new Set());
+
+  const {
+    messages,
+    loading: messagesLoading,
+    error: messagesError,
+    reload: reloadMessages,
+  } = useMessages({
+    workerId: worker?.id,
+    enabled: Boolean(worker?.id),
+  });
+
+  const unreadCount = useMemo(() => {
+    if (!worker?.id) return 0;
+    return (Array.isArray(messages) ? messages : []).filter(
+      (msg) =>
+        msg.type !== "worker_problem_report" &&
+        msg.fromUserId !== worker.id &&
+        (msg.toUserId === worker.id || msg.workerId === worker.id) &&
+        msg.read !== true &&
+        !optimisticReadIds.has(msg.id)
+    ).length;
+  }, [messages, worker?.id, optimisticReadIds]);
+
+  const handleMarkLocalRead = useCallback((id) => {
+    setOptimisticReadIds((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  }, []);
+
+  const inboxContextValue = useMemo(
+    () => ({
+      inboxOpen,
+      unreadCount,
+      openInbox: () => setInboxOpen(true),
+      closeInbox: () => setInboxOpen(false),
+      toggleInbox: () => setInboxOpen((prev) => !prev),
+    }),
+    [inboxOpen, unreadCount]
+  );
 
   const navItems = WORKER_NAV_ITEMS.map((item) => ({
     ...item,
-    active:
-      location.pathname === item.path ||
-      (item.id === "dashboard" && location.pathname === "/") ||
-      (item.id === "history" && location.pathname === "/users"),
-    badge: item.showAlertBadge ? openAlertsCount : 0,
+    active: item.isDrawer
+      ? inboxOpen
+      : !inboxOpen &&
+        (location.pathname === item.path ||
+          (item.id === "dashboard" && location.pathname === "/") ||
+          (item.id === "history" && location.pathname === "/users")),
+    badge: item.showAlertBadge
+      ? openAlertsCount
+      : item.showInboxBadge
+      ? unreadCount
+      : 0,
   }));
+
+  const handleSelectNav = (item) => {
+    if (item.id === "inbox") {
+      setInboxOpen((prev) => !prev);
+      return;
+    }
+    setInboxOpen(false);
+    if (item.path) navigate(item.path);
+  };
 
   const handleLogout = () => {
     try {
@@ -58,28 +122,47 @@ function WorkerShell({ collapsed, onToggleCollapsed, children }) {
   };
 
   return (
-    <PortalShell
-      portalRole="worker"
-      theme={theme}
-      onToggleTheme={() => updateSetting("darkMode", theme !== "dark")}
-      collapsed={collapsed}
-      onToggleCollapsed={onToggleCollapsed}
-      navItems={navItems}
-      onSelectNav={(item) => navigate(item.path)}
-      statusConnected={true}
-      statusText="In-cab telemetry active"
-      contextLabel="VEHICLE COCKPIT"
-      contextTitle={vehicle?.route || worker?.companyName || "In-Cab Driver Portal"}
-      contextCode={vehicle?.id || worker?.vehicleId || ""}
-      alertCount={openAlertsCount}
-      onAlertClick={() => navigate("/alerts")}
-      userName={worker?.name || "Driver"}
-      userSubtitle={worker?.vehicleId ? `Driver · ${worker.vehicleId}` : "Driver"}
-      onProfileClick={() => navigate("/my-profile")}
-      onLogout={handleLogout}
-    >
-      {children}
-    </PortalShell>
+    <WorkerInboxContext.Provider value={inboxContextValue}>
+      <PortalShell
+        portalRole="worker"
+        theme={theme}
+        onToggleTheme={() => updateSetting("darkMode", theme !== "dark")}
+        collapsed={collapsed}
+        onToggleCollapsed={onToggleCollapsed}
+        navItems={navItems}
+        onSelectNav={handleSelectNav}
+        statusConnected={true}
+        statusText="In-cab telemetry active"
+        contextLabel="VEHICLE COCKPIT"
+        contextTitle={vehicle?.route || worker?.companyName || "In-Cab Driver Portal"}
+        contextCode={vehicle?.id || worker?.vehicleId || ""}
+        alertCount={openAlertsCount}
+        onAlertClick={() => {
+          setInboxOpen(false);
+          navigate("/alerts");
+        }}
+        userName={worker?.name || "Driver"}
+        userSubtitle={worker?.vehicleId ? `Driver · ${worker.vehicleId}` : "Driver"}
+        onProfileClick={() => {
+          setInboxOpen(false);
+          navigate("/my-profile");
+        }}
+        onLogout={handleLogout}
+      >
+        {children}
+      </PortalShell>
+      <WorkerInboxDrawer
+        isOpen={inboxOpen}
+        onClose={() => setInboxOpen(false)}
+        sidebarCollapsed={collapsed}
+        messages={messages}
+        loading={messagesLoading}
+        error={messagesError}
+        reload={reloadMessages}
+        optimisticReadIds={optimisticReadIds}
+        onMarkLocalRead={handleMarkLocalRead}
+      />
+    </WorkerInboxContext.Provider>
   );
 }
 
@@ -108,7 +191,7 @@ function WorkerChatMount() {
 }
 
 function App() {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   let session = null;
   try {
     session = JSON.parse(localStorage.getItem("cryoguard_demo_session") || "null");
