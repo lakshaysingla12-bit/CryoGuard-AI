@@ -10,7 +10,10 @@ import {
   Activity,
   MessageSquare,
   Droplets,
-  FlaskConical
+  FlaskConical,
+  Radio,
+  Snowflake,
+  AlertTriangle,
 } from "lucide-react";
 import AiPredictionCard from "../../../../src/components/AiPredictionCard";
 import { useTheme } from "../context/ThemeContext";
@@ -70,7 +73,9 @@ export default function InspectionPanel({
       <div className="panel-card panel-card--telemetry">
         <div className="panel-card__header">
           <div className="panel-card__title-group">
-            <span className="icon text-cyan">📡</span>
+            <span className="icon text-cyan" style={{ display: "inline-flex", alignItems: "center" }}>
+              <Radio size={17} strokeWidth={1.8} />
+            </span>
             <div>
               <h3>Telemetry</h3>
               <p className="subtitle">Chronological Thermal Stream</p>
@@ -110,12 +115,12 @@ export default function InspectionPanel({
                       <td className="mono">{dp.humidity}% RH</td>
                       <td>
                         {inSpec ? (
-                          <span className="condition-flag condition-flag--ok">
-                            ✓ In-Spec
+                          <span className="condition-flag condition-flag--ok" style={{ gap: "4px" }}>
+                            <CheckCircle2 size={12} strokeWidth={2} /> In-Spec
                           </span>
                         ) : (
-                          <span className="condition-flag condition-flag--warn">
-                            ⚠ EXCURSION
+                          <span className="condition-flag condition-flag--warn" style={{ gap: "4px" }}>
+                            <AlertTriangle size={12} strokeWidth={2} /> EXCURSION
                           </span>
                         )}
                       </td>
@@ -128,10 +133,10 @@ export default function InspectionPanel({
         </div>
 
         <AiPredictionCard
-          theme={theme}
           telemetry={c.timeSeriesData}
           tempMax={c.targetTempBand?.max}
           batchId={c.id}
+          theme={theme}
         />
       </div>
 
@@ -142,7 +147,9 @@ export default function InspectionPanel({
       <div className="panel-card panel-card--custody">
         <div className="panel-card__header">
           <div className="panel-card__title-group">
-            <span className="icon text-emerald">❄️</span>
+            <span className="icon text-cyan" style={{ display: "inline-flex", alignItems: "center" }}>
+              <Snowflake size={17} strokeWidth={1.8} />
+            </span>
             <div>
               <h3>Thermal Cargo Info</h3>
               <p className="subtitle">Driver, Vehicle, Live Temp &amp; Intake Disposition Hub</p>

@@ -454,10 +454,10 @@ export default function LiveTrackingView({
           </div>
 
           <AiPredictionCard
-            theme={contextTheme}
             telemetry={activeConsignment.timeSeriesData}
             tempMax={activeConsignment.targetTempBand?.max}
             batchId={activeConsignment.id}
+            theme={contextTheme}
           />
 
           {/* Inspection / Disposition Info & Receiving Decision Actions */}
@@ -494,7 +494,7 @@ export default function LiveTrackingView({
                   </div>
                 )}
                 {activeConsignment.quarantineReason && (
-                  <div style={{ color: "#fda4af" }}>
+                  <div style={{ color: "var(--cg-danger)" }}>
                     <strong>Reason:</strong> {activeConsignment.quarantineReason}{" "}
                     {activeConsignment.capaCode ? `(${activeConsignment.capaCode})` : ""}
                   </div>
@@ -522,8 +522,8 @@ export default function LiveTrackingView({
                   fontWeight: 600,
                   color:
                     activeConsignment.receiverDisposition === "ADMITTED"
-                      ? "#10b981"
-                      : "#f43f5e",
+                      ? "var(--cg-success)"
+                      : "var(--cg-danger)",
                 }}
               >
                 {activeConsignment.receiverDisposition === "ADMITTED" ? (

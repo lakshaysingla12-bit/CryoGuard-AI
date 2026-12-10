@@ -103,7 +103,7 @@ export default function App() {
   }, [profile?.facilityId]);
 
   // Local UI state
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [admitTarget, setAdmitTarget] = useState(null);
   const [decisionModal, setDecisionModal] = useState(null); // { consignment, mode: "QUARANTINED" | "REJECTED" }
   const [grnTarget, setGrnTarget] = useState(null);
@@ -114,7 +114,6 @@ export default function App() {
   const [loadingData, setLoadingData] = useState(true);
   const [dataError, setDataError] = useState("");
   const [toasts, setToasts] = useState([]);
-  const [auditorSearch, setAuditorSearch] = useState("");
   const unreadNotifs = useSelector((state) => (state.notifications?.items || []).filter((n) => n.unread).length);
 
   let authSession = null;
@@ -694,8 +693,10 @@ export default function App() {
               })
             }
             title={isSidebarCollapsed ? "Driver Messages" : undefined}
+            aria-label="Driver Messages"
+            data-tooltip={isSidebarCollapsed ? "Driver Messages" : undefined}
           >
-            <MessageSquare size={17} />
+            <MessageSquare size={19} strokeWidth={1.75} />
             {!isSidebarCollapsed && <span className="cg-nav-label">Driver Messages</span>}
           </button>
         }
@@ -710,21 +711,6 @@ export default function App() {
         userSubtitle={profile?.designation || "Receiving Quality Auditor"}
         onProfileClick={() => handleNavigate("profile")}
         onLogout={handleLogout}
-        searchPlaceholder="Search batch, vehicle, driver..."
-        searchValue={auditorSearch}
-        onSearchChange={(q) => {
-          setAuditorSearch(q);
-          if (q) {
-            const match = consignments.find(
-              (c) =>
-                c.id.toLowerCase().includes(q.toLowerCase()) ||
-                c.drugName.toLowerCase().includes(q.toLowerCase()) ||
-                c.vehicleId.toLowerCase().includes(q.toLowerCase()) ||
-                c.carrierDriver.toLowerCase().includes(q.toLowerCase())
-            );
-            if (match) dispatch(setActiveId(match.id));
-          }
-        }}
       >
         <div className="main-content__body">
           {dataError && (
