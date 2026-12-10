@@ -11,16 +11,24 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import FleetMap from "../components/LiveFleetMap.jsx";
 import TeamSupervision from "../components/TeamSupervision.jsx";
 import AiPredictionCard from "../../../../src/components/AiPredictionCard.jsx";
-import { alertIcon, timeAgo } from "../utils";
-import { useAuth } from "../context/AuthContext.jsx";
+import {
+  AlertOctagon,
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  FileText,
+  Truck,
+} from "lucide-react";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { timeAgo } from "../utils";
+import { useAuth } from "../context/AuthContext.jsx";
 import { setShipmentStatusFilter } from "../store/dashboardSlice.js";
 
 const shipmentFilterOptions = ["All", "In Transit", "Delayed", "Critical", "Delivered"];
 
 function Dashboard() {
-  const { theme } = useTheme();
   const { user } = useAuth();
+  const { theme } = useTheme();
   const { vehicles, alerts: liveAlerts, summary, tick, showToast } = useLive();
   const [selectedVehicleId, setSelectedVehicleId] = useState(null);
   const [exportingPdf, setExportingPdf] = useState(false);
@@ -84,10 +92,10 @@ function Dashboard() {
     .filter((shipment) => shipmentStatusFilter === "All" || shipment.displayStatus === shipmentStatusFilter)
     .slice(0, 5);
   const shipmentStatuses = [
-    { label: "On track", value: summary.statusBreakdown["On track"] || 0, color: "#38bdf8" },
-    { label: "Delayed", value: summary.statusBreakdown.Delayed || 0, color: "#fbbf24" },
-    { label: "Temp excursion", value: summary.statusBreakdown["Temp excursion"] || 0, color: "#f87171" },
-    { label: "Delivered", value: summary.statusBreakdown.Delivered || 0, color: "#4ade80" },
+    { label: "On track", value: summary.statusBreakdown["On track"] || 0, color: theme === "light" ? "#789dbf" : "#91aec9" },
+    { label: "Delayed", value: summary.statusBreakdown.Delayed || 0, color: theme === "light" ? "#d5b77d" : "#e2be78" },
+    { label: "Temp excursion", value: summary.statusBreakdown["Temp excursion"] || 0, color: theme === "light" ? "#c9827d" : "#e28d87" },
+    { label: "Delivered", value: summary.statusBreakdown.Delivered || 0, color: theme === "light" ? "#8baf91" : "#6ec486" },
   ];
   const pieData = shipmentStatuses.filter((status) => status.value > 0);
 
@@ -122,11 +130,11 @@ function Dashboard() {
       <PageHeader title="Dashboard" subtitle={user?.companyId ? `Cold-chain operations · ${user.companyName}` : "Live overview of your cold chain operations"}>
         <button
           type="button"
-          className="btn btn-outline-info btn-sm"
+          className="btn btn-outline-info btn-sm d-inline-flex align-items-center gap-1"
           onClick={handleExportDashboardPdf}
           disabled={exportingPdf}
         >
-          <i className="bi bi-file-earmark-pdf me-1" aria-hidden="true" />
+          <FileText size={14} strokeWidth={1.8} aria-hidden="true" />
           {exportingPdf ? "Generating PDF…" : "Download PDF"}
         </button>
       </PageHeader>
@@ -136,7 +144,7 @@ function Dashboard() {
         <div className="col-sm-6 col-xl">
           <StatCard
             icon="bi-box-seam"
-            color="success"
+            color="primary"
             value={summary.activeShipments}
             label="Active Shipments"
             note={`${summary.deliveredCount} delivered so far`}
@@ -186,10 +194,10 @@ function Dashboard() {
           <div className="card-box h-100">
             <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <h5 className="card-title-text mb-0">Live Fleet Tracking</h5>
-              <div className="d-flex gap-3 small">
-                <span><i className="bi bi-circle-fill text-success me-1"></i>Normal</span>
-                <span><i className="bi bi-circle-fill text-warning me-1"></i>Warning</span>
-                <span><i className="bi bi-circle-fill text-danger me-1"></i>Critical</span>
+              <div className="d-flex gap-3 small align-items-center">
+                <span className="d-inline-flex align-items-center gap-1"><span className="legend-status-dot legend-status-dot--success" />Normal</span>
+                <span className="d-inline-flex align-items-center gap-1"><span className="legend-status-dot legend-status-dot--warning" />Warning</span>
+                <span className="d-inline-flex align-items-center gap-1"><span className="legend-status-dot legend-status-dot--danger" />Critical</span>
               </div>
             </div>
             <FleetMap
@@ -199,35 +207,28 @@ function Dashboard() {
               height={360}
             />
             {selectedVehicle && (
-              <div
-                className="mt-2 p-2 rounded d-flex align-items-center justify-content-between"
-                style={{
-                  background: "rgba(12, 26, 43, 0.95)",
-                  border: "1px solid rgba(56, 189, 248, 0.35)",
-                  fontSize: "12px",
-                }}
-              >
-                <div>
-                  <span className="text-info fw-bold me-2">
-                    <i className="bi bi-truck me-1" aria-hidden="true" />
+              <div className="isolated-vehicle-banner mt-2 p-2 px-3 rounded d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div className="d-flex flex-wrap align-items-center gap-2">
+                  <span className="isolated-vehicle-label fw-semibold d-inline-flex align-items-center gap-1">
+                    <Truck size={14} strokeWidth={1.8} aria-hidden="true" />
                     Isolated Vehicle:
                   </span>
-                  <span className="fw-bold text-light me-2">{selectedVehicle.id}</span>
-                  <span className="text-secondary me-2">({selectedVehicle.cargo})</span>
-                  <span className="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-50 me-2">
+                  <span className="fw-bold">{selectedVehicle.id}</span>
+                  <span className="text-secondary">({selectedVehicle.cargo})</span>
+                  <span className="badge bg-info-subtle text-info-emphasis border border-info-subtle">
                     {selectedVehicle.route}
                   </span>
-                  <span className="text-light">
+                  <span>
                     Temp: <strong>{selectedVehicle.temp ?? selectedVehicle.temperature}°C</strong> · Driver: {selectedVehicle.driver}
                   </span>
                 </div>
                 <button
                   type="button"
-                  className="btn btn-sm btn-outline-info py-0 px-2"
+                  className="btn btn-sm btn-outline-info py-1 px-2"
                   style={{ fontSize: "11px" }}
                   onClick={() => setSelectedVehicleId(null)}
                 >
-                  Show All Fleet ✕
+                  Show All Fleet
                 </button>
               </div>
             )}
@@ -247,14 +248,18 @@ function Dashboard() {
 
             {recentAlerts.map((a) => (
               <div className="alert-row" key={a.id}>
-                <i className={"bi alert-icon " + alertIcon(a.level)}></i>
+                {a.level === "Critical" ? (
+                  <AlertOctagon size={19} strokeWidth={1.8} className="alert-icon text-danger flex-shrink-0" aria-hidden="true" />
+                ) : a.level === "Warning" ? (
+                  <AlertTriangle size={19} strokeWidth={1.8} className="alert-icon text-warning flex-shrink-0" aria-hidden="true" />
+                ) : (
+                  <CheckCircle2 size={19} strokeWidth={1.8} className="alert-icon text-success flex-shrink-0" aria-hidden="true" />
+                )}
                 <div className="flex-grow-1">
                   <div>{a.type && a.type !== "Vehicle" ? a.type : a.message || "Fleet Alert"}</div>
                   <small className="text-secondary">{a.vehicleId || a.shipmentId || a.companyId || "Fleet"} · {timeAgo(a.createdAt)}</small>
                 </div>
-                <span className={`badge ${a.resolved ? "bg-secondary" : a.level === "Critical" ? "bg-danger" : "bg-warning text-dark"}`}>
-                  {a.resolved ? "Resolved" : a.level}
-                </span>
+                <StatusBadge status={a.resolved ? "Idle" : a.level} />
               </div>
             ))}
           </div>
@@ -266,10 +271,10 @@ function Dashboard() {
       {previewVehicle && (
         <div className="mb-4">
           <AiPredictionCard
-            theme={theme}
             telemetry={previewTelemetry}
             tempMax={previewVehicle.maxTemp}
             batchId={previewVehicle.shipmentId || previewVehicle.id}
+            theme={theme}
           />
         </div>
       )}
@@ -294,7 +299,7 @@ function Dashboard() {
                   ))}
                 </select>
                 <Link to="/shipments" className="text-decoration-none small dashboard-view-all">
-                  View all <i className="bi bi-arrow-right" aria-hidden="true" />
+                  View all <ArrowRight size={13} strokeWidth={1.8} aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -349,22 +354,28 @@ function Dashboard() {
             <h5 className="card-title-text">Shipment Status</h5>
             <div className="shipment-status-chart">
               <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
-                  <Pie data={pieData} dataKey="value" nameKey="label" innerRadius={55} outerRadius={80} paddingAngle={3} stroke="none">
-                    {pieData.map((status) => <Cell key={status.label} fill={status.color} />)}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{ background: "#0f1520", border: "1px solid #1f2a3a", borderRadius: 8, color: "#e5e9f0" }}
-                    labelStyle={{ color: "#e5e9f0" }}
-                    itemStyle={{ color: "#e5e9f0" }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+              <PieChart>
+                <Pie data={pieData} dataKey="value" nameKey="label" innerRadius={55} outerRadius={80} paddingAngle={3} stroke="none">
+                  {pieData.map((status) => <Cell key={status.label} fill={status.color} />)}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    background: theme === "light" ? "#fffdf8" : "#182235",
+                    border: `1px solid ${theme === "light" ? "#eae8df" : "#28354c"}`,
+                    borderRadius: 10,
+                    color: theme === "light" ? "#38423d" : "#e7edf7",
+                    boxShadow: theme === "light" ? "0 6px 18px rgba(56, 66, 61, 0.08)" : "0 8px 20px rgba(0, 0, 0, 0.35)",
+                  }}
+                  labelStyle={{ color: theme === "light" ? "#858b82" : "#9ba8bf" }}
+                  itemStyle={{ color: theme === "light" ? "#38423d" : "#e7edf7" }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
             </div>
             <div className="d-flex flex-wrap gap-3 justify-content-center small">
               {shipmentStatuses.map((status) => (
-                <span key={status.label}>
-                  <i className="bi bi-circle-fill me-1" style={{ color: status.color }} />
+                <span key={status.label} className="d-inline-flex align-items-center gap-1">
+                  <span className="legend-status-dot" style={{ background: status.color }} />
                   {status.label} ({status.value})
                 </span>
               ))}

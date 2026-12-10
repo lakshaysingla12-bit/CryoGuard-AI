@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { Search, UserRound, Users } from "lucide-react";
 import { api } from "../api/client.js";
 import useFetch from "../context/useFetch.js";
 import { useLive } from "../context/LiveContext.jsx";
@@ -164,13 +165,13 @@ function TeamSupervision() {
             {rows.length} drivers · {activeCount} active tasks · {attentionCount} tasks linked to shipments that need attention
           </p>
         </div>
-        <Link to="/users" className="btn btn-outline-info manage-workers-button">
-          <i className="bi bi-people me-2" aria-hidden="true" />Manage drivers
+        <Link to="/users" className="btn btn-outline-info manage-workers-button d-inline-flex align-items-center gap-2">
+          <Users size={15} strokeWidth={1.8} aria-hidden="true" />Manage drivers
         </Link>
       </div>
 
       <label className="supervision-search mb-3">
-        <i className="bi bi-search" aria-hidden="true" />
+        <Search size={15} strokeWidth={1.8} className="supervision-search-icon" aria-hidden="true" />
         <input
           type="search"
           className="form-control"
@@ -210,7 +211,7 @@ function TeamSupervision() {
                     <div className="fw-semibold">{worker.name}</div>
                     <small className="d-block text-secondary">{worker.location || worker.team || "Driver"}</small>
                     <details className="worker-description-disclosure">
-                      <summary><i className="bi bi-person-lines-fill" aria-hidden="true" /> Driver details</summary>
+                      <summary><UserRound size={13} strokeWidth={1.8} aria-hidden="true" /> Driver details</summary>
                       <div className="worker-description-content">
                         <div><strong>Driver ID:</strong> {worker.id}</div>
                         <div><strong>Latest message:</strong> {latestMessage?.message || "No messages yet"}</div>
