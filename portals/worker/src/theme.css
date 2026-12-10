@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import "../../../src/styles/designTokens.css";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
   color-scheme: dark;
@@ -14,33 +15,33 @@
   --cg-border: #1f2a3a;
   --cg-text: #e5e9f0;
   --cg-muted: #8b98a9;
-  --cg-cyan: #38bdf8;
+  --cg-cyan: #7894ff;
   --ship-bg: #0f1117;
   --ship-panel: #151a23;
   --ship-border: #1f2a3a;
   --ship-text: #e5e9f0;
   --ship-muted: #8b98a9;
-  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 html[data-theme="light"], body[data-theme="light"] {
   color-scheme: light;
-  --w-bg: #f3f6fa;
+  --w-bg: #f5f7fc;
   --w-panel: #ffffff;
   --w-panel-soft: #f8fafc;
-  --w-border: #d9e2ec;
+  --w-border: #e9edf4;
   --w-text: #172033;
   --w-muted: #64748b;
-  --cg-bg: #f3f6fa;
+  --cg-bg: #f5f7fc;
   --cg-panel: #ffffff;
   --cg-panel-soft: #f8fafc;
-  --cg-border: #d9e2ec;
+  --cg-border: #e9edf4;
   --cg-text: #172033;
   --cg-muted: #64748b;
-  --cg-cyan: #0284c7;
-  --ship-bg: #f3f6fa;
+  --cg-cyan: #2454f5;
+  --ship-bg: #f5f7fc;
   --ship-panel: #ffffff;
-  --ship-border: #d9e2ec;
+  --ship-border: #e9edf4;
   --ship-text: #172033;
   --ship-muted: #64748b;
 }
@@ -59,7 +60,7 @@ html[data-theme="dark"], body[data-theme="dark"] {
   --cg-border: #1f2a3a;
   --cg-text: #e5e9f0;
   --cg-muted: #8b98a9;
-  --cg-cyan: #38bdf8;
+  --cg-cyan: #7894ff;
   --ship-bg: #0f1117;
   --ship-panel: #151a23;
   --ship-border: #1f2a3a;
@@ -250,17 +251,17 @@ body[data-theme="dark"] .worker-dashboard :is(.assignment-item:hover, .temperatu
   background: var(--w-panel-soft) !important;
 }
 body[data-theme="dark"] .worker-dashboard :is(.section-header button, .training-content button, .cancel-profile) {
-  background: var(--w-panel-soft) !important;
-  color: #b8d7ff !important;
-  border-color: var(--w-border) !important;
+  background: var(--cg-active-tab-bg) !important;
+  color: var(--cg-active-tab-text) !important;
+  border-color: var(--cg-info-border) !important;
 }
 body[data-theme="dark"] .worker-dashboard .progress-bar {
-  background: #334155 !important;
+  background: var(--cg-border) !important;
 }
 body[data-theme="dark"] .worker-dashboard .profile-form input {
-  background: #0b1627 !important;
+  background: var(--cg-bg-input) !important;
   color: var(--w-text) !important;
-  border-color: #33465e !important;
+  border-color: var(--cg-border) !important;
 }
 
 /* Delivery Tracking had fixed white list surfaces and dark text overrides. */
@@ -270,9 +271,9 @@ body[data-theme="dark"] .delivery-page :is(.delivery-shipment-list, .delivery-sh
   border-color: var(--w-border) !important;
 }
 body[data-theme="dark"] .delivery-page .delivery-shipment-option.selected {
-  background: #172b46 !important;
-  border-color: #3b82f6 !important;
-  box-shadow: inset 3px 0 #3b82f6;
+  background: var(--cg-active-tab-bg) !important;
+  border-color: var(--cg-primary) !important;
+  box-shadow: inset 3px 0 var(--cg-primary) !important;
 }
 body[data-theme="dark"] .delivery-page :is(.delivery-shipment-option strong, .delivery-destination strong, .delivery-stat strong, .delivery-detail-heading strong, .checkpoint-form h3, .checkpoint-form label, .journey-heading, .journey-stop-heading h4, .delivery-toolbar h2) {
   color: var(--w-text) !important;
@@ -356,7 +357,7 @@ body[data-theme="dark"] .inventory-page .inventory-empty {
   background: transparent !important;
   padding: 0 !important;
   min-height: 0 !important;
-  font-family: 'Manrope', sans-serif !important;
+  font-family: 'Inter', sans-serif !important;
   color: var(--w-text);
 }
 
@@ -365,7 +366,7 @@ body[data-theme="dark"] .inventory-page .inventory-empty {
 }
 
 :is(.worker-dashboard, .inventory-page, .shipments-page, .delivery-page, .monitoring-page, .alerts-page, .worker-alerts-page, .settings-page) :is(h1, .page-title) {
-  font-family: 'Manrope', sans-serif !important;
+  font-family: 'Inter', sans-serif !important;
   font-size: 25.6px !important;
   font-weight: 700 !important;
   line-height: 1.2 !important;
@@ -374,13 +375,42 @@ body[data-theme="dark"] .inventory-page .inventory-empty {
 
 html[data-theme="light"] .alerts-page .text-secondary,
 html[data-theme="light"] .alerts-page .stat-label {
-  color: #64748b !important;
+  color: var(--cg-text-muted) !important;
 }
 
-html[data-theme="light"] .alerts-page .btn-info {
-  background: #0284c7 !important;
-  border-color: #0284c7 !important;
-  color: #ffffff !important;
+html[data-theme="light"] .alerts-page .btn-info:not(.btn-sm),
+.alerts-page .btn-info:not(.btn-sm),
+.worker-alerts-page form button[type="submit"],
+.shipments-page .user-avatar {
+  background: var(--cg-primary) !important;
+  border-color: var(--cg-primary) !important;
+  color: #fffdf8 !important;
+  box-shadow: none !important;
+}
+
+.worker-alerts-page form button[type="submit"]:hover,
+.alerts-page .btn-info:not(.btn-sm):hover {
+  background: var(--cg-primary-hover) !important;
+  border-color: var(--cg-primary-hover) !important;
+  color: #fffdf8 !important;
+}
+
+.alerts-page .row.g-3 .card-box::before {
+  background: var(--cg-primary) !important;
+}
+
+html[data-theme="light"] .alerts-page .btn-sm.btn-info,
+.alerts-page .btn-sm.btn-info {
+  background: var(--cg-active-tab-bg) !important;
+  border-color: var(--cg-info-border) !important;
+  color: var(--cg-active-tab-text) !important;
+}
+
+html[data-theme="light"] .alerts-page .btn-sm.btn-info:hover,
+.alerts-page .btn-sm.btn-info:hover {
+  background: var(--cg-active-tab-bg) !important;
+  border-color: var(--cg-primary) !important;
+  color: var(--cg-active-tab-text) !important;
 }
 
 .worker-header {
@@ -444,8 +474,8 @@ html[data-theme="light"] .alerts-page .btn-info {
 
 .worker-profile-grid input:focus {
   outline: none;
-  border-color: var(--cg-cyan);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+  border-color: var(--cg-primary);
+  box-shadow: 0 0 0 3px var(--cg-primary-tint);
 }
 
 .worker-primary-btn {
@@ -453,7 +483,7 @@ html[data-theme="light"] .alerts-page .btn-info {
   border: 1px solid var(--cg-cyan);
   border-radius: 8px;
   background: var(--cg-cyan);
-  color: #0c1a2b;
+  color: #ffffff;
   font-weight: 600;
   font-size: 0.95rem;
   cursor: pointer;
@@ -466,5 +496,1061 @@ body[data-theme="light"] .worker-primary-btn {
 @media (max-width: 700px) {
   .worker-profile-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+
+/* Final shared dashboard tokens and typography for all existing worker views. */
+:root,
+html[data-theme="light"],
+body[data-theme="light"],
+html[data-theme="dark"],
+body[data-theme="dark"] {
+  --w-bg: var(--cg-bg-main);
+  --w-panel: var(--cg-bg-card);
+  --w-panel-soft: var(--cg-bg-subtle);
+  --w-border: var(--cg-border);
+  --w-text: var(--cg-text-main);
+  --w-muted: var(--cg-text-muted);
+  --cg-bg: var(--cg-bg-main);
+  --cg-panel: var(--cg-bg-card);
+  --cg-panel-soft: var(--cg-bg-subtle);
+  --cg-cyan: var(--cg-primary);
+  --ship-bg: var(--cg-bg-main);
+  --ship-panel: var(--cg-bg-card);
+  --ship-border: var(--cg-border);
+  --ship-text: var(--cg-text-main);
+  --ship-muted: var(--cg-text-muted);
+}
+
+:is(.worker-dashboard, .inventory-page, .shipments-page, .delivery-page, .monitoring-page, .alerts-page, .worker-alerts-page, .settings-page) {
+  font-family: 'Inter', sans-serif !important;
+}
+
+:is(.worker-dashboard, .inventory-page, .shipments-page, .delivery-page, .monitoring-page, .alerts-page, .worker-alerts-page, .settings-page) :is(h1, .page-title) {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 23px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--cg-text-main) !important;
+}
+
+:root, body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--cg-bg-main) !important;
+  color: var(--cg-text-main) !important;
+}
+
+/* ==========================================================================
+   MASTER REFERENCE DESIGN SYSTEM LAYER — WORKER PORTAL (LIGHT & DARK THEMES)
+   ========================================================================== */
+
+/* Unified Cards across Worker */
+.worker-dashboard .welcome-card,
+.worker-dashboard .score-card,
+.worker-dashboard .summary-card,
+.worker-dashboard .dashboard-card,
+.worker-dashboard .section-panel,
+.worker-dashboard .worker-header,
+.monitoring-page .monitoring-stat-card,
+.monitoring-page .monitoring-map-panel,
+.monitoring-page .monitoring-control-panel,
+.shipments-page .shipments-topbar,
+.shipments-page .shipment-stat,
+.shipments-page .shipment-table-card,
+.shipments-page .shipment-form,
+.delivery-page .delivery-profile,
+.delivery-page .delivery-stat,
+.delivery-page .delivery-panel,
+.alerts-page .card-box,
+.settings-page .settings-card {
+  background: var(--cg-bg-card) !important;
+  border: 1px solid var(--cg-border) !important;
+  border-radius: var(--cg-radius-lg) !important;
+  box-shadow: var(--cg-shadow-card) !important;
+}
+
+/* Standardized Local Page Headers (matches Manager PageHeader height & feel) */
+.shipments-page .shipments-topbar,
+.monitoring-page .monitoring-header,
+.delivery-page .delivery-header,
+.settings-page .settings-header {
+  border-radius: var(--cg-radius-lg) !important;
+}
+
+.monitoring-page .monitoring-header h1,
+.delivery-page .delivery-header h1,
+.settings-page .settings-header h1,
+.shipments-page .shipments-topbar h1 {
+  font-size: 23px !important;
+  font-weight: 700 !important;
+  color: var(--cg-text-main) !important;
+}
+
+/* Worker Welcome & Summary Cards */
+.worker-dashboard .welcome-card {
+  background: var(--cg-bg-card) !important;
+}
+
+.worker-dashboard .welcome-content h1 {
+  font-size: 23px !important;
+  font-weight: 700 !important;
+  color: var(--cg-text-main) !important;
+}
+
+.worker-dashboard .welcome-content p {
+  font-size: 13.5px !important;
+  color: var(--cg-text-muted) !important;
+}
+
+.worker-dashboard .score-circle {
+  background: transparent !important;
+  border: 8px solid var(--cg-active-tab-bg) !important;
+  border-top-color: var(--cg-primary) !important;
+  border-right-color: var(--cg-primary) !important;
+  border-bottom-color: var(--cg-primary) !important;
+}
+
+.worker-dashboard .score {
+  color: var(--cg-text-main) !important;
+}
+
+.worker-dashboard .score-message {
+  color: var(--cg-active-tab-text) !important;
+}
+
+.worker-dashboard .score-subtext {
+  color: var(--cg-text-muted) !important;
+}
+
+.worker-dashboard .training-card .progress-track {
+  background: var(--cg-bg-subtle) !important;
+  border: 1px solid var(--cg-border) !important;
+}
+
+.worker-dashboard .training-card .progress-fill {
+  background: var(--cg-primary) !important;
+}
+
+.worker-dashboard .temperature-line,
+.worker-dashboard .temperature-line svg {
+  color: var(--cg-primary) !important;
+}
+
+.worker-dashboard .temperature-edit-btn {
+  color: var(--cg-active-tab-text) !important;
+}
+
+.worker-dashboard .temperature-edit-btn:hover {
+  background: var(--cg-bg-hover) !important;
+}
+
+.worker-dashboard .summary-icon {
+  border-radius: 10px !important;
+  width: 44px !important;
+  height: 44px !important;
+}
+
+.worker-dashboard .summary-icon--blue,
+.worker-dashboard .summary-icon--indigo {
+  background: var(--cg-info-bg) !important;
+  color: var(--cg-info) !important;
+}
+
+.worker-dashboard .summary-icon--amber {
+  background: var(--cg-warning-bg) !important;
+  color: var(--cg-warning) !important;
+}
+
+.worker-dashboard .summary-icon--green {
+  background: var(--cg-success-bg) !important;
+  color: var(--cg-success) !important;
+}
+
+.worker-dashboard .summary-card strong {
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  color: var(--cg-text-main) !important;
+}
+
+.worker-dashboard .summary-card h3 {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: var(--cg-text-main) !important;
+}
+
+.worker-dashboard .summary-card p {
+  font-size: 12px !important;
+  color: var(--cg-text-muted) !important;
+}
+
+.worker-dashboard .active-summary-card {
+  border-color: var(--cg-primary) !important;
+  box-shadow: 0 0 0 2px var(--cg-primary-tint) !important;
+}
+
+.worker-dashboard .assignment-icon,
+.worker-dashboard .message-icon {
+  background: var(--cg-primary-tint) !important;
+  color: var(--cg-primary) !important;
+  border-radius: 9px !important;
+}
+
+.worker-dashboard .section-header button,
+.worker-dashboard .training-content button {
+  color: var(--cg-active-tab-text) !important;
+  background: var(--cg-active-tab-bg) !important;
+  border: 1px solid var(--cg-info-border) !important;
+  border-radius: 9px !important;
+  padding: 6px 12px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+
+.worker-dashboard .section-header button:hover,
+.worker-dashboard .training-content button:hover {
+  background: var(--cg-primary) !important;
+  color: #fffdf8 !important;
+  border-color: var(--cg-primary) !important;
+}
+
+/* Primary Action Buttons */
+.worker-dashboard .profile-button,
+.worker-dashboard .start-task-button,
+.worker-dashboard .save-profile,
+.worker-primary-btn,
+.monitoring-page .monitoring-primary-btn,
+.settings-page .save-settings {
+  background: var(--cg-primary) !important;
+  border-color: var(--cg-primary) !important;
+  color: #fffdf8 !important;
+  border-radius: 9px !important;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  min-height: 34px !important;
+  box-shadow: none !important;
+}
+
+.worker-dashboard .profile-button:hover,
+.worker-dashboard .start-task-button:hover,
+.worker-dashboard .save-profile:hover,
+.worker-primary-btn:hover,
+.monitoring-page .monitoring-primary-btn:hover,
+.settings-page .save-settings:hover {
+  background: var(--cg-primary-hover) !important;
+  border-color: var(--cg-primary-hover) !important;
+}
+
+/* Standardized Tabs & Filters across Worker (matches Manager 34px tab contract) */
+.shipments-page .shipment-filter,
+.alerts-page .btn-sm,
+.monitoring-page .monitoring-filter-pill {
+  height: var(--cg-tab-height) !important;
+  min-height: var(--cg-tab-height) !important;
+  padding: 0 13px !important;
+  border-radius: 9px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  border: 1px solid var(--cg-border) !important;
+  background: var(--cg-bg-card) !important;
+  color: var(--cg-text-muted) !important;
+  box-shadow: none !important;
+}
+
+.shipments-page .shipment-filter:hover,
+.alerts-page .btn-sm.btn-outline-secondary:hover,
+.monitoring-page .monitoring-filter-pill:hover {
+  background: var(--cg-bg-hover) !important;
+  color: var(--cg-text-main) !important;
+  border-color: var(--cg-border-strong) !important;
+}
+
+.shipments-page .shipment-filter.active,
+.alerts-page .btn-sm.btn-info,
+.monitoring-page .monitoring-filter-pill.active {
+  background: var(--cg-active-tab-bg) !important;
+  border-color: var(--cg-info-border) !important;
+  color: var(--cg-active-tab-text) !important;
+  font-weight: 600 !important;
+}
+
+/* Worker Monitoring */
+.monitoring-page .monitoring-stat-icon {
+  background: var(--cg-info-bg) !important;
+  border-color: var(--cg-info-border) !important;
+  color: var(--cg-info) !important;
+  border-radius: 10px !important;
+  width: 44px !important;
+  height: 44px !important;
+}
+
+.monitoring-page .monitoring-stat-content strong {
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  color: var(--cg-text-main) !important;
+}
+
+.monitoring-page .monitoring-stat-content span,
+.monitoring-page .monitoring-stat-content small,
+.monitoring-page .monitoring-subtitle {
+  color: var(--cg-text-muted) !important;
+}
+
+.monitoring-page .monitoring-refresh-btn,
+.monitoring-page .monitoring-secondary-btn,
+.monitoring-page .monitoring-sync-badge {
+  background: var(--cg-bg-subtle) !important;
+  border: 1px solid var(--cg-border) !important;
+  color: var(--cg-text-main) !important;
+  border-radius: 9px !important;
+}
+
+.monitoring-page .monitoring-status {
+  background: var(--cg-success-bg) !important;
+  color: var(--cg-success) !important;
+  border-color: var(--cg-success-border) !important;
+}
+
+.monitoring-page .monitoring-status.warning {
+  background: var(--cg-warning-bg) !important;
+  color: var(--cg-warning) !important;
+  border-color: var(--cg-warning-border) !important;
+}
+
+.monitoring-page .monitoring-status.danger {
+  background: var(--cg-danger-bg) !important;
+  color: var(--cg-danger) !important;
+  border-color: var(--cg-danger-border) !important;
+}
+
+/* Worker Shipments */
+.shipments-page .shipment-stat .stat-icon {
+  border-radius: 10px !important;
+  width: 44px !important;
+  height: 44px !important;
+}
+
+.shipments-page .shipment-stat .stat-icon.blue,
+.shipments-page .shipment-stat .stat-icon.cyan {
+  background: var(--cg-info-bg) !important;
+  color: var(--cg-info) !important;
+}
+
+.shipments-page .shipment-stat .stat-icon.yellow {
+  background: var(--cg-warning-bg) !important;
+  color: var(--cg-warning) !important;
+}
+
+.shipments-page .shipment-stat .stat-icon.red {
+  background: var(--cg-danger-bg) !important;
+  color: var(--cg-danger) !important;
+}
+
+.shipments-page .shipment-stat .stat-icon.green {
+  background: var(--cg-success-bg) !important;
+  color: var(--cg-success) !important;
+}
+
+.shipments-page .shipment-stat strong,
+.delivery-page .delivery-stat strong {
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  color: var(--cg-text-main) !important;
+}
+
+.shipments-page .shipment-table th {
+  background: var(--cg-bg-subtle) !important;
+  color: var(--cg-text-muted) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+}
+
+.shipments-page .shipment-table td {
+  color: var(--cg-text-main) !important;
+  border-color: var(--cg-border) !important;
+  font-size: 12.5px !important;
+}
+
+.shipments-page .shipment-table tbody tr:hover {
+  background: var(--cg-bg-hover) !important;
+}
+
+.shipments-page .shipment-search,
+.alerts-page .form-control,
+.alerts-page .form-select,
+.worker-dashboard input,
+.worker-dashboard select,
+.worker-dashboard textarea {
+  background: var(--cg-bg-input) !important;
+  border-color: var(--cg-border) !important;
+  color: var(--cg-text-main) !important;
+  border-radius: 9px !important;
+}
+
+.shipments-page .shipment-download-btn {
+  border-radius: 8px !important;
+  border-color: var(--cg-border) !important;
+  color: var(--cg-text-muted) !important;
+  background: var(--cg-bg-subtle) !important;
+}
+
+.shipments-page .shipment-download-btn:hover {
+  color: var(--cg-active-tab-text) !important;
+  border-color: var(--cg-primary) !important;
+  background: var(--cg-active-tab-bg) !important;
+}
+
+.shipments-page .status-in-transit {
+  background: var(--cg-info-bg) !important;
+  color: var(--cg-info) !important;
+  border-color: var(--cg-info-border) !important;
+}
+
+.shipments-page .status-delivered {
+  background: var(--cg-success-bg) !important;
+  color: var(--cg-success) !important;
+  border-color: var(--cg-success-border) !important;
+}
+
+.shipments-page .status-delayed {
+  background: var(--cg-warning-bg) !important;
+  color: var(--cg-warning) !important;
+  border-color: var(--cg-warning-border) !important;
+}
+
+.shipments-page .status-critical {
+  background: var(--cg-danger-bg) !important;
+  color: var(--cg-danger) !important;
+  border-color: var(--cg-danger-border) !important;
+}
+
+/* Worker Settings & Alerts & History */
+.settings-page .settings-icon,
+.settings-page .setting-item-icon {
+  background: var(--cg-active-tab-bg) !important;
+  color: var(--cg-active-tab-text) !important;
+  border-radius: 10px !important;
+}
+
+.settings-page .setting-info h3,
+.settings-page .settings-section-heading h2 {
+  color: var(--cg-text-main) !important;
+}
+
+.settings-page .setting-info p,
+.settings-page .settings-section-heading p,
+.settings-page .settings-header p {
+  color: var(--cg-text-muted) !important;
+}
+
+.settings-page .setting-item,
+.settings-page .settings-footer {
+  border-color: var(--cg-border) !important;
+}
+
+.alerts-page .alert-row {
+  border-color: var(--cg-border) !important;
+}
+
+.alerts-page .alert-row:hover {
+  background: var(--cg-bg-hover) !important;
+}
+
+.alerts-page .badge.bg-danger {
+  background: var(--cg-danger-bg) !important;
+  color: var(--cg-danger) !important;
+  border: 1px solid var(--cg-danger-border) !important;
+}
+
+.alerts-page .badge.bg-warning {
+  background: var(--cg-warning-bg) !important;
+  color: var(--cg-warning) !important;
+  border: 1px solid var(--cg-warning-border) !important;
+}
+
+.alerts-page .badge.bg-info,
+.alerts-page .badge.bg-primary {
+  background: var(--cg-info-bg) !important;
+  color: var(--cg-info) !important;
+  border: 1px solid var(--cg-info-border) !important;
+}
+
+.alerts-page .badge.bg-success {
+  background: var(--cg-success-bg) !important;
+  color: var(--cg-success) !important;
+  border: 1px solid var(--cg-success-border) !important;
+}
+
+.delivery-page .delivery-shipment-option.selected {
+  background: var(--cg-active-tab-bg) !important;
+  border-color: var(--cg-primary) !important;
+  box-shadow: inset 3px 0 0 var(--cg-primary) !important;
+}
+
+.delivery-page .delivery-status.status-delivered {
+  background: var(--cg-success-bg) !important;
+  color: var(--cg-success) !important;
+  border: 1px solid var(--cg-success-border) !important;
+}
+
+.worker-dashboard .profile-modal {
+  background: var(--cg-bg-card) !important;
+  border: 1px solid var(--cg-border) !important;
+  border-radius: 14px !important;
+  color: var(--cg-text-main) !important;
+}
+
+.worker-dashboard .temperature-details {
+  background: var(--cg-bg-card) !important;
+  border: 1px solid var(--cg-border) !important;
+  border-radius: 12px !important;
+  color: var(--cg-text-main) !important;
+}
+
+.cg-header-unread-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--cg-active-tab-bg);
+  color: var(--cg-active-tab-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   WORKER SLIDE-OUT INBOX DRAWER (LIGHT & DARK THEMES)
+   ========================================================================== */
+.cg-inbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10010;
+  background: rgba(15, 22, 36, 0.28);
+  backdrop-filter: blur(2px);
+}
+
+.cg-inbox-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: auto;
+  width: 430px;
+  max-width: 100vw;
+  background: var(--cg-bg-card);
+  border-left: 1px solid var(--cg-border);
+  box-shadow: var(--cg-shadow-float);
+  display: flex;
+  flex-direction: column;
+  z-index: 10020;
+  color: var(--cg-text-main);
+  font-family: var(--cg-font-sans);
+  animation: cgInboxSlideInRight 180ms ease-out;
+}
+
+.cg-inbox-drawer.is-wide-sidebar {
+  right: 0;
+  left: auto;
+}
+
+@keyframes cgInboxSlideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.cg-inbox-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  background: var(--cg-bg-side);
+  border-bottom: 1px solid var(--cg-border);
+}
+
+.cg-inbox-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.cg-inbox-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--cg-active-tab-bg);
+  border: 1px solid var(--cg-info-border);
+  color: var(--cg-active-tab-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cg-inbox-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cg-inbox-heading-row h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--cg-text-main);
+}
+
+.cg-inbox-title-group p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--cg-text-muted);
+}
+
+.cg-inbox-unread-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--cg-active-tab-bg);
+  border: 1px solid var(--cg-info-border);
+  color: var(--cg-active-tab-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cg-inbox-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--cg-border);
+  background: var(--cg-bg-card);
+  color: var(--cg-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.cg-inbox-close-btn:hover {
+  background: var(--cg-bg-hover);
+  color: var(--cg-text-main);
+}
+
+.cg-inbox-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  background: var(--cg-bg-surface);
+  border-bottom: 1px solid var(--cg-border);
+}
+
+.cg-inbox-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cg-inbox-toolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cg-inbox-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cg-border);
+  background: var(--cg-bg-card);
+  color: var(--cg-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cg-inbox-text-btn:hover {
+  background: var(--cg-bg-hover);
+  color: var(--cg-text-main);
+}
+
+.cg-inbox-compose-btn,
+.cg-inbox-send-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--cg-primary);
+  background: var(--cg-primary);
+  color: #fffdf8;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cg-inbox-compose-btn:hover,
+.cg-inbox-send-btn:hover:not(:disabled) {
+  background: var(--cg-primary-hover);
+  border-color: var(--cg-primary-hover);
+}
+
+.cg-inbox-send-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cg-inbox-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px 16px 20px;
+  background: var(--cg-bg-main);
+  scrollbar-width: thin;
+  scrollbar-color: var(--cg-border-strong) transparent;
+}
+
+.cg-inbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cg-inbox-item {
+  width: 100%;
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--cg-border);
+  background: var(--cg-bg-card);
+  color: var(--cg-text-main);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.cg-inbox-item:hover {
+  background: var(--cg-bg-hover);
+  border-color: var(--cg-border-strong);
+}
+
+.cg-inbox-item--unread {
+  background: var(--cg-info-bg);
+  border-color: var(--cg-info-border);
+}
+
+.cg-inbox-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cg-inbox-item-sender {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cg-inbox-item-sender strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cg-text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cg-unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cg-primary-hover);
+  flex-shrink: 0;
+}
+
+.cg-inbox-role-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--cg-bg-surface);
+  border: 1px solid var(--cg-border);
+  color: var(--cg-text-muted);
+  flex-shrink: 0;
+}
+
+.cg-inbox-item-time {
+  font-size: 11px;
+  color: var(--cg-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cg-inbox-item-subject {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--cg-text-main);
+}
+
+.cg-inbox-status-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--cg-text-muted);
+}
+
+.cg-inbox-status-label.is-unread {
+  color: var(--cg-active-tab-text);
+}
+
+.cg-inbox-item-preview {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--cg-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cg-inbox-empty {
+  margin: 36px 12px;
+  padding: 28px 20px;
+  border-radius: 12px;
+  border: 1px dashed var(--cg-border-strong);
+  background: var(--cg-bg-card);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--cg-text-muted);
+}
+
+.cg-inbox-empty strong {
+  color: var(--cg-text-main);
+  font-size: 14px;
+}
+
+.cg-inbox-empty span {
+  font-size: 12.5px;
+  max-width: 280px;
+}
+
+.cg-inbox-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cg-inbox-back-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--cg-border);
+  background: var(--cg-bg-card);
+  color: var(--cg-text-main);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cg-inbox-back-btn:hover {
+  background: var(--cg-bg-hover);
+}
+
+.cg-inbox-detail-card {
+  background: var(--cg-bg-card);
+  border: 1px solid var(--cg-border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cg-inbox-detail-card h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cg-text-main);
+}
+
+.cg-inbox-detail-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--cg-text-muted);
+}
+
+.cg-inbox-detail-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cg-inbox-sender-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--cg-active-tab-bg);
+  border: 1px solid var(--cg-info-border);
+  color: var(--cg-active-tab-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cg-inbox-sender-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.cg-inbox-sender-info strong {
+  font-size: 13px;
+  color: var(--cg-text-main);
+}
+
+.cg-inbox-sender-info span {
+  font-size: 11.5px;
+  color: var(--cg-text-muted);
+}
+
+.cg-inbox-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--cg-text-muted);
+}
+
+.cg-inbox-subject {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--cg-border);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--cg-text-main);
+}
+
+.cg-inbox-shipment-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--cg-info-bg);
+  border: 1px solid var(--cg-info-border);
+  color: var(--cg-active-tab-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cg-inbox-message-body {
+  background: var(--cg-bg-surface);
+  border: 1px solid var(--cg-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--cg-text-main);
+  white-space: pre-wrap;
+}
+
+.cg-inbox-reply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--cg-border);
+}
+
+.cg-inbox-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cg-inbox-field span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--cg-text-muted);
+}
+
+.cg-inbox-field select,
+.cg-inbox-field textarea {
+  width: 100%;
+  background: var(--cg-bg-input);
+  border: 1px solid var(--cg-border);
+  border-radius: 9px;
+  padding: 8px 10px;
+  color: var(--cg-text-main);
+  font-family: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.cg-inbox-field select:focus,
+.cg-inbox-field textarea:focus {
+  outline: none;
+  border-color: var(--cg-primary);
+  box-shadow: 0 0 0 3px var(--cg-primary-tint);
+}
+
+.cg-inbox-reply-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cg-inbox-error {
+  font-size: 12px;
+  color: var(--cg-danger);
+}
+
+@media (max-width: 720px) {
+  .cg-inbox-drawer,
+  .cg-inbox-drawer.is-wide-sidebar {
+    right: 0;
+    left: auto;
+    width: 100vw;
+    max-width: 100vw;
   }
 }
