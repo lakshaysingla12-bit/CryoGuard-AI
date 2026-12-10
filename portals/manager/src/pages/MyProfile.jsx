@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CheckCircle2 } from "lucide-react";
 import {
   getMyProfile,
   updateMyProfile,
@@ -236,7 +237,7 @@ export default function MyProfile() {
             {saving ? "Saving…" : "Save profile"}
           </button>
 
-          {saved && <span className="text-success small"><i className="bi bi-check-circle me-1" />Profile saved</span>}
+          {saved && <span className="text-success small d-inline-flex align-items-center gap-1"><CheckCircle2 size={15} strokeWidth={1.8} />Profile saved</span>}
         </div>
       </form>
     </div>

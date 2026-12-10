@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { UserPlus } from "lucide-react";
 import {
   getUsers,
   addUser,
@@ -62,7 +63,7 @@ export default function Users() {
     setForm({
       name: user.name || "",
       email: user.email || "",
-      role: user.role === "Worker" ? "Driver" : user.role || "Driver",
+      role: user.role === "Worker" ? "Driver" : (user.role || "Driver"),
       team: user.team || "",
       status: user.status || "Active",
       location: user.location || "",
@@ -83,7 +84,7 @@ export default function Users() {
   function handleChange(event) {
     const { name, value } = event.target;
     setForm((current) => {
-      if (name === "name" && currentUser.companyId && current.role === "Driver" && !editingId) {
+      if (name === "name" && currentUser.companyId && ["Worker", "Driver"].includes(current.role) && !editingId) {
         const suffix = currentUser.companyId.toLowerCase();
         const localName = value.toLowerCase().trim().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "");
         return { ...current, name: value, email: localName ? `${localName}.${suffix}@example.com` : "" };
@@ -113,7 +114,8 @@ export default function Users() {
         const sequence = id.startsWith(driverIdPrefix) ? Number(id.slice(driverIdPrefix.length)) : 0;
         return Math.max(max, sequence || 0);
       }, 0) + 1;
-      const userId = form.role === "Auditor" ? facility.id : (editingId || (currentUser.companyId && form.role === "Driver"
+      const isDriverRole = ["Worker", "Driver"].includes(form.role);
+      const userId = form.role === "Auditor" ? facility.id : (editingId || (currentUser.companyId && isDriverRole
         ? `DR-${companyId}-${String(nextCompanyDriverNumber).padStart(2, "0")}`
         : `usr-${Date.now()}`));
       const userPayload = form.role === "Auditor"
@@ -128,7 +130,7 @@ export default function Users() {
             location: facility.location,
             locationId: facility.locationId,
           }
-        : { ...form, id: userId, ...(form.role === "Driver" ? { accountId: userId } : {}) };
+        : { ...form, id: userId, ...(isDriverRole ? { accountId: userId } : {}) };
 
       if (editingId) {
         const previous = users.find((user) => user.id === editingId);
@@ -155,7 +157,7 @@ export default function Users() {
 
       closeForm();
       await loadUsers();
-      const roleWord = form.role;
+      const roleWord = form.role === "Worker" ? "Driver" : form.role;
       showToast({ title: wasEditing ? `${roleWord} updated` : `${roleWord} added`, message: `${savedName} · ${userId}`, kind: "success" });
     } catch (err) {
       setError(err.message || "Could not save driver details.");
@@ -198,10 +200,10 @@ export default function Users() {
 
         <button
           type="button"
-          className="btn btn-info"
+          className="btn btn-info d-inline-flex align-items-center gap-2"
           onClick={openAddForm}
         >
-          <i className="bi bi-person-plus me-2" />
+          <UserPlus size={16} strokeWidth={1.8} aria-hidden="true" />
           {currentUser?.companyId ? "Add driver" : "Add user"}
         </button>
       </div>

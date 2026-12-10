@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { AlertTriangle } from "lucide-react";
 import { api } from "../api/client.js";
 import PageHeader from "../components/PageHeader.jsx";
 import StatsRow from "../components/StatsRow.jsx";
@@ -99,7 +100,7 @@ function WorkerProfile() {
           <div className="worker-reports-list">
             {workerReports.map((report) => (
               <article className="worker-report-row" key={report.id}>
-                <div className="worker-report-mark" aria-hidden="true"><i className="bi bi-exclamation-triangle" /></div>
+                <div className="worker-report-mark" aria-hidden="true"><AlertTriangle size={16} strokeWidth={1.85} /></div>
                 <div className="worker-report-copy flex-grow-1">
                   <div className="d-flex flex-wrap align-items-center gap-2">
                     <strong>{report.type || "Problem report"}</strong>

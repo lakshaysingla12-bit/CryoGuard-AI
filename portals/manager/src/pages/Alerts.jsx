@@ -6,9 +6,9 @@ import useFetch from "../context/useFetch.js";
 import PageHeader from "../components/PageHeader.jsx";
 import StatsRow from "../components/StatsRow.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
-import { alertIcon, timeAgo } from "../utils";
+import { timeAgo } from "../utils";
 import { predictThermalBreach } from "../../../../src/utils/aiPredictor.js";
-import { BrainCircuit, AlertTriangle, AlertOctagon, ShieldCheck } from "lucide-react";
+import { BrainCircuit, AlertTriangle, AlertOctagon, ShieldCheck, CheckCircle2 } from "lucide-react";
 
 const levels = ["All", "Critical", "Warning"];
 
@@ -91,16 +91,12 @@ function Alerts() {
       </div>
 
       {/* AI Predictive Early Warnings */}
-      <div
-        className="card-box mb-3"
-        style={{
-          border: "1px solid rgba(56, 189, 248, 0.28)",
-          background: "linear-gradient(145deg, rgba(3, 8, 20, 0.9), rgba(15, 23, 42, 0.95))",
-        }}
-      >
+      <div className="card-box ai-predictive-banner mb-3">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div className="d-flex align-items-center gap-2">
-            <BrainCircuit size={18} style={{ color: "#38bdf8" }} />
+            <span className="ai-banner-icon">
+              <BrainCircuit size={18} strokeWidth={1.8} />
+            </span>
             <div>
               <h5 className="card-title-text mb-0">AI Predictive Breach Alerts</h5>
               <small className="text-secondary">
@@ -114,48 +110,44 @@ function Alerts() {
         </div>
 
         {predictiveAlerts.length === 0 ? (
-          <div className="d-flex align-items-center gap-2 small" style={{ color: "#10b981" }}>
-            <ShieldCheck size={16} />
+          <div className="d-flex align-items-center gap-2 small text-success fw-medium">
+            <ShieldCheck size={16} strokeWidth={1.8} />
             <span>All monitored in-transit vehicles show stable thermal trajectories (no breach projected).</span>
           </div>
         ) : (
           <div className="d-flex flex-column gap-2">
             {predictiveAlerts.map(({ vehicle, prediction }) => {
               const isCritical = prediction.riskLevel === "CRITICAL";
-              const color = isCritical ? "#f43f5e" : "#f59e0b";
               return (
                 <div
                   key={vehicle.id}
-                  className="p-2 rounded d-flex flex-wrap align-items-center justify-content-between gap-2"
-                  style={{
-                    background: "rgba(3, 8, 20, 0.72)",
-                    border: `1px solid ${isCritical ? "rgba(244, 63, 94, 0.38)" : "rgba(245, 158, 11, 0.38)"}`,
-                  }}
+                  className={`ai-predictive-row p-3 rounded d-flex flex-wrap align-items-center justify-content-between gap-2 ${
+                    isCritical ? "ai-predictive-row--critical" : "ai-predictive-row--warning"
+                  }`}
                 >
                   <div className="d-flex align-items-start gap-2">
                     {isCritical ? (
-                      <AlertOctagon size={17} style={{ color, marginTop: "2px" }} />
+                      <AlertOctagon size={17} strokeWidth={1.8} className="text-danger mt-1 flex-shrink-0" />
                     ) : (
-                      <AlertTriangle size={17} style={{ color, marginTop: "2px" }} />
+                      <AlertTriangle size={17} strokeWidth={1.8} className="text-warning mt-1 flex-shrink-0" />
                     )}
                     <div>
-                      <div className="fw-semibold small text-light">
+                      <div className="fw-semibold small">
                         {vehicle.id} · {vehicle.shipmentId || vehicle.cargo} ({vehicle.route})
                       </div>
                       <div className="small text-secondary">{prediction.message}</div>
-                      <div className="small" style={{ color: "#38bdf8" }}>
+                      <div className="small ai-action-hint">
                         Action: {prediction.recommendedAction}
                       </div>
                     </div>
                   </div>
                   <div className="text-end">
                     <span
-                      className="badge"
-                      style={{
-                        color,
-                        background: isCritical ? "rgba(244, 63, 94, 0.14)" : "rgba(245, 158, 11, 0.14)",
-                        border: `1px solid ${color}`,
-                      }}
+                      className={`badge ${
+                        isCritical
+                          ? "bg-danger-subtle text-danger-emphasis border border-danger-subtle"
+                          : "bg-warning-subtle text-warning-emphasis border border-warning-subtle"
+                      }`}
                     >
                       {prediction.riskLevel} · ~{prediction.minutesToBreach}m (+{prediction.slope}°C/tick)
                     </span>
@@ -196,15 +188,21 @@ function Alerts() {
         </div>
 
         {!loading && data?.length === 0 && (
-          <p className="text-secondary text-center my-4">
-            <i className="bi bi-check-circle text-success me-2"></i>
-            {status === "open" ? "No open alerts. Everything looks good." : "No resolved alerts to show."}
+          <p className="text-secondary text-center my-4 d-flex align-items-center justify-content-center gap-2">
+            <CheckCircle2 size={16} strokeWidth={1.8} className="text-success" />
+            <span>{status === "open" ? "No open alerts. Everything looks good." : "No resolved alerts to show."}</span>
           </p>
         )}
 
         {data?.map((a) => (
           <div className="alert-row" key={a.id}>
-            <i className={"bi alert-icon " + alertIcon(a.level)}></i>
+            {a.level === "Critical" ? (
+              <AlertOctagon size={19} strokeWidth={1.8} className="alert-icon text-danger flex-shrink-0" />
+            ) : a.level === "Warning" ? (
+              <AlertTriangle size={19} strokeWidth={1.8} className="alert-icon text-warning flex-shrink-0" />
+            ) : (
+              <CheckCircle2 size={19} strokeWidth={1.8} className="alert-icon text-success flex-shrink-0" />
+            )}
 
             <div className="flex-grow-1">
               <div className="fw-medium">{a.type}</div>
