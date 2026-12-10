@@ -1,0 +1,173 @@
+/* ==========================================================================
+   CryoGuard-AI Master Design Tokens (Warm Ivory + Soft Beige + Powder Blue)
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+  color-scheme: light;
+
+  /* Core Warm Neutral Surfaces (Light Theme — Standardized Palette) */
+  --cg-bg-main: #f8f7f2;
+  --cg-bg-side: #f1efe7;
+  --cg-bg-card: #fffdf8;
+  --cg-bg-top: #fffdf8;
+  --cg-bg-surface: #f3f1e9;
+  --cg-bg-subtle: #f3f1e9;
+  --cg-bg-input: #faf9f5;
+  --cg-bg-hover: #edf3f8;
+
+  /* Powder / Soft Blue Accents */
+  --cg-primary: #789dbf;
+  --cg-primary-hover: #526f8c;
+  --cg-secondary-accent: #91aec9;
+  --cg-primary-soft: #eaf2fa;
+  --cg-primary-tint: #eaf2fa;
+  --cg-active-tab-bg: #dceaf7;
+  --cg-active-tab-text: #526f8c;
+
+  /* Text Hierarchy */
+  --cg-text-main: #38423d;
+  --cg-text-secondary: #58615b;
+  --cg-text-muted: #858b82;
+  --cg-text-dim: #9ca298;
+
+  /* Borders & Dividers */
+  --cg-border: #eae8df;
+  --cg-border-strong: #d8d5ca;
+
+  /* Soft Muted Semantic Status Tokens */
+  --cg-success: #4c7754;
+  --cg-success-accent: #8baf91;
+  --cg-success-bg: #eaf3ec;
+  --cg-success-border: #cde0d1;
+
+  --cg-warning: #8c6e35;
+  --cg-warning-accent: #d5b77d;
+  --cg-warning-bg: #f9f4e7;
+  --cg-warning-border: #eadbc0;
+
+  --cg-danger: #994f4a;
+  --cg-danger-accent: #c9827d;
+  --cg-danger-bg: #faeceb;
+  --cg-danger-border: #e8c7c4;
+
+  --cg-info: #526f8c;
+  --cg-info-bg: #eaf2fa;
+  --cg-info-border: #c5d9ec;
+
+  /* Elevation & Geometry */
+  --cg-radius-sm: 8px;
+  --cg-radius-md: 9px;
+  --cg-radius-lg: 12px;
+  --cg-radius-xl: 14px;
+  --cg-shadow-sm: 0 1px 2px rgba(56, 66, 61, 0.04);
+  --cg-shadow-card: 0 1px 3px rgba(56, 66, 61, 0.04), 0 1px 2px rgba(56, 66, 61, 0.02);
+  --cg-shadow-float: 0 6px 18px rgba(56, 66, 61, 0.07);
+
+  /* Typography */
+  --cg-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --cg-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Master Shell Dimensions (Matched across Manager, Auditor, Worker) */
+  --cg-sidebar-slim: 74px;
+  --cg-sidebar-expanded: 228px;
+  --cg-topbar-height: 64px;
+  --cg-tab-height: 34px;
+}
+
+html[data-theme="dark"],
+body[data-theme="dark"],
+.cg-shell[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Separated Cohesive Dark Surfaces */
+  --cg-bg-main: #0f1624;
+  --cg-bg-side: #141d2e;
+  --cg-bg-card: #182235;
+  --cg-bg-top: #141d2e;
+  --cg-bg-surface: #1f2b42;
+  --cg-bg-subtle: #121a2a;
+  --cg-bg-input: #121a2a;
+  --cg-bg-hover: #222f47;
+
+  /* Coordinated Soft Blue Accents for Dark Mode */
+  --cg-primary: #789dbf;
+  --cg-primary-hover: #6489ac;
+  --cg-secondary-accent: #91aec9;
+  --cg-primary-soft: rgba(120, 157, 191, 0.18);
+  --cg-primary-tint: rgba(120, 157, 191, 0.14);
+  --cg-active-tab-bg: rgba(120, 157, 191, 0.24);
+  --cg-active-tab-text: #b7d2eb;
+
+  --cg-text-main: #e7edf7;
+  --cg-text-secondary: #c1cbdb;
+  --cg-text-muted: #9ba8bf;
+  --cg-text-dim: #73829c;
+
+  --cg-border: #28354c;
+  --cg-border-strong: #364765;
+
+  --cg-success: #6ec486;
+  --cg-success-accent: #6ec486;
+  --cg-success-bg: rgba(110, 196, 134, 0.14);
+  --cg-success-border: rgba(110, 196, 134, 0.32);
+
+  --cg-warning: #e2be78;
+  --cg-warning-accent: #e2be78;
+  --cg-warning-bg: rgba(226, 190, 120, 0.14);
+  --cg-warning-border: rgba(226, 190, 120, 0.32);
+
+  --cg-danger: #e28d87;
+  --cg-danger-accent: #e28d87;
+  --cg-danger-bg: rgba(226, 141, 135, 0.14);
+  --cg-danger-border: rgba(226, 141, 135, 0.32);
+
+  --cg-info: #91aec9;
+  --cg-info-bg: rgba(120, 157, 191, 0.16);
+  --cg-info-border: rgba(145, 174, 201, 0.34);
+
+  --cg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.22);
+  --cg-shadow-card: 0 2px 6px rgba(0, 0, 0, 0.22);
+  --cg-shadow-float: 0 10px 26px rgba(0, 0, 0, 0.38);
+}
+
+/* Standardized Tab & Filter Pill Contract across All 3 Portals */
+.cg-tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cg-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--cg-tab-height);
+  min-height: var(--cg-tab-height);
+  padding: 0 13px;
+  border-radius: var(--cg-radius-md);
+  border: 1px solid var(--cg-border);
+  background: var(--cg-bg-card);
+  color: var(--cg-text-muted);
+  font-family: var(--cg-font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.cg-tab-btn:hover {
+  background: var(--cg-bg-hover);
+  color: var(--cg-text-main);
+  border-color: var(--cg-border-strong);
+}
+
+.cg-tab-btn--active {
+  background: var(--cg-active-tab-bg);
+  color: var(--cg-active-tab-text);
+  border-color: var(--cg-info-border);
+}
