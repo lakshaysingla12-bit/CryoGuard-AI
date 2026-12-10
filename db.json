@@ -20974,6 +20974,18 @@
       "message": "Copy that, Kabir. Crossing Lonavala ghat now at -19.6°C, ETA ~45 mins.",
       "sentAt": "2026-12-07T08:12:00.000Z",
       "read": true
+    },
+    {
+      "id": "MSG-1796844878551",
+      "workerId": "DR-MCPE-001-01",
+      "toUserId": "DR-MCPE-001-01",
+      "fromUserId": "cmgr-001",
+      "fromName": "Arvind Kapoor",
+      "companyId": "MCPE-001",
+      "companyName": "Mumbai Coastal Protein Exports",
+      "message": "Hello Hello",
+      "sentAt": "2026-12-09T19:34:38.551Z",
+      "read": true
     }
   ],
   "hospitals": [
