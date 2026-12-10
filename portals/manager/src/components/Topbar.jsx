@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Bell, Building2, LogOut, Moon, Sun } from "lucide-react";
 import { useLive } from "../context/LiveContext";
 import { getMyProfile } from "../api/myProfileApi.js";
 import { useTheme } from "../context/ThemeContext.jsx";
@@ -39,7 +40,7 @@ function Topbar() {
     <header className="topbar">
       {user?.companyId && (
         <div className="company-context d-none d-lg-flex" title={`${user.companyName} · ${user.companyId}`}>
-          <span className="company-context-icon"><i className="bi bi-buildings" /></span>
+          <span className="company-context-icon"><Building2 size={17} strokeWidth={1.75} /></span>
           <span className="company-context-copy">
             <small>COMPANY PORTAL</small>
             <strong>{user.companyName}</strong>
@@ -48,9 +49,9 @@ function Topbar() {
         </div>
       )}
 
-      <div className="d-flex align-items-center gap-3">
+      <div className="d-flex align-items-center topbar-actions-group">
         <Link to="/alerts" className="icon-btn position-relative" aria-label="Alerts">
-          <i className="bi bi-bell"></i>
+          <Bell size={17} strokeWidth={1.75} />
           {summary?.openAlerts > 0 && (
             <span className="notif-count">{summary.openAlerts}</span>
           )}
@@ -63,7 +64,7 @@ function Topbar() {
           title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
           aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
         >
-          <i className={`bi ${theme === "dark" ? "bi-sun" : "bi-moon-stars"}`} />
+          {theme === "dark" ? <Sun size={17} strokeWidth={1.75} /> : <Moon size={17} strokeWidth={1.75} />}
         </button>
 
         <Link
@@ -85,7 +86,7 @@ function Topbar() {
           title="Log out"
           aria-label="Log out"
         >
-          <i className="bi bi-box-arrow-right"></i>
+          <LogOut size={17} strokeWidth={1.75} />
         </button>
 
       </div>
