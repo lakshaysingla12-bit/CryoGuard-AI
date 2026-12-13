@@ -62,9 +62,6 @@ export function useSyncedCollection(resource, params = {}, { intervalMs = 5000, 
   return { data, loading, error, reload, setData };
 }
 
-/**
- * Fetches telemetry checkpoints for a given vehicleId.
- */
 export function useTelemetry(vehicleId) {
   const { data, loading, error, reload } = useSyncedCollection(
     "temperatureReadings",
@@ -74,9 +71,6 @@ export function useTelemetry(vehicleId) {
   return { telemetry: data, loading, error, reload };
 }
 
-/**
- * Fetches persisted messages for a driver/facility conversation.
- */
 export function useMessages({ workerId, facilityId, companyId, enabled = true } = {}) {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(Boolean(enabled));

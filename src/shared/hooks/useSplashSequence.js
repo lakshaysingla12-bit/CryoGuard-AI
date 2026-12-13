@@ -70,7 +70,7 @@ export default function useSplashSequence({
     const t = setTimeout(() => setStepIndex((i) => i + 1), stepDuration);
     timers.current.push(t);
     return clearTimers;
-  }, [phase, stepIndex]);
+  }, [phase, stepIndex, prefersReducedMotion, skipIntro, stepDuration, steps.length, clearTimers]);
 
   useEffect(() => clearTimers, [clearTimers]);
 
