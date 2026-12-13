@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { api } from "../api/client";
-import { useAuth } from "../context/AuthContext";
-import PageHeader from "../components/PageHeader.jsx";
-import { useLive } from "../context/LiveContext.jsx";
-import { resetDemoDatabase } from "../../../../src/api/cryoApi.js";
+import { api } from "@manager/api/client.js";
+import { useAuth } from "@manager/context/AuthContext.jsx";
+import PageHeader from "@shared/components/Feedback/PageHeader.jsx";
+import { useLive } from "@manager/context/LiveContext.jsx";
+import { resetDemoDatabase } from "@shared/api/cryoApi.js";
 
 function Settings() {
   const { user } = useAuth();

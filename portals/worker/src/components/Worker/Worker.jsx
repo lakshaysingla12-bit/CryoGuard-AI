@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, CheckSquare, Truck } from "lucide-react";
-import "./Worker.css";
 import Assignments from "./Assignments";
 import Temperature from "./Temperature";
 import TrainingProgress from "./TrainingProgress";
 import WorkerHeader from "./WorkerHeader";
 import { useNavigate } from "react-router-dom";
-import { useWorker } from "../../context/WorkerContext";
-import { useSettings } from "../../context/SettingsContext";
-import AiPredictionCard from "../../../../../src/components/AiPredictionCard";
+import { useWorker } from "@worker/context/WorkerContext.jsx";
+import { useSettings } from "@worker/context/SettingsContext.jsx";
+import AiPredictionCard from "@shared/components/AiPredictionCard.jsx";
 
 function Worker() {
   const [activeSection, setActiveSection] = useState("dashboard");
@@ -160,20 +159,6 @@ function Worker() {
     <p>You have {pendingTasks} pending tasks.</p>
   </div>
 )}
-
-        {activeSection === "shipments" && (
-          <div className="section-panel">
-            <h2>Active Shipments</h2>
-            <p>You have {activeShipmentsCount} active shipment(s) currently assigned to you.</p>
-          </div>
-        )}
-
-        {activeSection === "alerts" && (
-          <div className="section-panel">
-            <h2>Alerts</h2>
-            <p>You have {openAlertsCount} open alert(s) requiring attention.</p>
-          </div>
-        )}
 
        {activeSection === "completed" && (
   <div className="section-panel">

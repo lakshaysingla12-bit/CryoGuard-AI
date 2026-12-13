@@ -1,9 +1,12 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock, Download, Package, Search, Truck } from "lucide-react";
-import { useWorker } from "../context/WorkerContext";
-import LogoutButton from "../components/LogoutButton.jsx";
-import { isShipmentCompletedForDriver } from "../../../../src/utils/statusConstants.js";
-import "./Shipments.css";
+import { useWorker } from "@worker/context/WorkerContext.jsx";
+import { useDebounce } from "@shared/hooks/useDebounce.js";
+import { usePagination } from "@shared/hooks/usePagination.js";
+import Pagination from "@shared/components/ui/Pagination/Pagination.jsx";
+import Tabs from "@shared/components/ui/Tabs/Tabs.jsx";
+import { isShipmentCompletedForDriver } from "@shared/constants/statusConstants.js";
+import { getInitials } from "@shared/utils/format.js";
 
 const filters = ["All", "In Transit", "Delayed", "Critical", "Delivered"];
 
@@ -23,6 +26,7 @@ function Shipments() {
   const { worker, shipments: rawShipments, loading, error } = useWorker();
   const [activeFilter, setActiveFilter] = useState("All");
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 180);
 
   // Enforce strict driver-only shipment visibility
   const shipments = useMemo(
@@ -59,7 +63,7 @@ function Shipments() {
   );
 
   const visibleShipments = useMemo(() => {
-    const query = search.toLowerCase().trim();
+    const query = debouncedSearch.toLowerCase().trim();
     return shipments.filter((shipment) => {
       const matchesFilter = activeFilter === "All" || shipment.status === activeFilter;
       const matchesSearch =
@@ -74,7 +78,17 @@ function Shipments() {
         ].some((value) => String(value).toLowerCase().includes(query));
       return matchesFilter && matchesSearch;
     });
-  }, [shipments, activeFilter, search]);
+  }, [shipments, activeFilter, debouncedSearch]);
+
+  const {
+    pageItems: pagedShipments,
+    currentPage,
+    totalPages,
+    totalItems,
+    startIndex,
+    endIndex,
+    setPage,
+  } = usePagination(visibleShipments, { pageSize: 15, resetKey: `${activeFilter}:${debouncedSearch}` });
 
   const handleDownload = (shipment) => {
     const text = [
@@ -117,12 +131,11 @@ function Shipments() {
         </div>
 
         <div className="shipments-user">
-          <div className="user-avatar">{worker.name?.[0] || "D"}</div>
+          <div className="user-avatar">{getInitials(worker.name, "D")}</div>
           <div>
             <strong>{worker.name}</strong>
             <span>Driver Portal · {worker.id}</span>
           </div>
-          <LogoutButton />
         </div>
       </header>
 
@@ -183,18 +196,15 @@ function Shipments() {
 
       <section className="shipment-table-card">
         <div className="shipment-table-toolbar">
-          <div className="shipment-filters">
-            {filters.map((filter) => (
-              <button
-                type="button"
-                key={filter}
-                className={`shipment-filter ${activeFilter === filter ? "active" : ""}`}
-                onClick={() => setActiveFilter(filter)}
-              >
-                {filter}
-              </button>
-            ))}
-          </div>
+          <Tabs
+            items={filters}
+            value={activeFilter}
+            onChange={setActiveFilter}
+            ariaLabel="Filter shipments by status"
+            className="shipment-filters"
+            buttonClassName="shipment-filter"
+            activeClassName="active"
+          />
 
           <div className="shipment-search table-search">
             <input
@@ -232,7 +242,7 @@ function Shipments() {
                   </td>
                 </tr>
               ) : (
-                visibleShipments.map((shipment) => (
+                pagedShipments.map((shipment) => (
                   <tr key={shipment.id}>
                     <td className="shipment-id-cell">{shipment.id}</td>
                     <td className="shipment-cargo-cell">{shipment.cargo}</td>
@@ -293,8 +303,17 @@ function Shipments() {
         </div>
 
         <div className="shipment-table-footer">
-          Showing {visibleShipments.length} of {shipments.length} assigned shipments
+          Showing {pagedShipments.length} of {visibleShipments.length} matching shipments ({shipments.length} assigned)
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          startIndex={startIndex}
+          endIndex={endIndex}
+          onPageChange={setPage}
+          itemLabel="shipments"
+        />
       </section>
     </div>
   );

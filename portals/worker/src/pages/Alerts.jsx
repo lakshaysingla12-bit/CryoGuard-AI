@@ -1,14 +1,15 @@
 
 import { useMemo, useState } from "react";
 import { AlertOctagon, AlertTriangle, CheckCircle2 } from "lucide-react";
-import PageHeader from "../components/Alerts/PageHeader.jsx";
-import StatusBadge from "../components/Alerts/StatusBadge.jsx";
-import "./Alerts.css";
-import LogoutButton from "../components/LogoutButton.jsx";
-import { useWorker } from "../context/WorkerContext.jsx";
-import { useSettings } from "../context/SettingsContext.jsx";
-import AiPredictionCard from "../../../../src/components/AiPredictionCard.jsx";
-import { postResource } from "../../../../src/api/cryoApi.js";
+import PageHeader from "@shared/components/Feedback/PageHeader.jsx";
+import StatusBadge from "@shared/components/Feedback/StatusBadge.jsx";
+import Pagination from "@shared/components/ui/Pagination/Pagination.jsx";
+import Tabs from "@shared/components/ui/Tabs/Tabs.jsx";
+import { usePagination } from "@shared/hooks/usePagination.js";
+import { useWorker } from "@worker/context/WorkerContext.jsx";
+import { useSettings } from "@worker/context/SettingsContext.jsx";
+import AiPredictionCard from "@shared/components/AiPredictionCard.jsx";
+import { postResource } from "@shared/api/cryoApi.js";
 
 const levels = ["All", "Critical", "Warning"];
 
@@ -52,12 +53,23 @@ function WorkerAlerts() {
     [openDriverAlerts, level]
   );
 
+  const {
+    pageItems: pagedAlerts,
+    currentPage,
+    totalPages,
+    totalItems,
+    startIndex,
+    endIndex,
+    setPage,
+  } = usePagination(alerts, { pageSize: 15, resetKey: level });
+
   const criticalCount = openDriverAlerts.filter(
     (alert) => alert.level === "Critical"
   ).length;
 
   async function reportIssue(e) {
     e.preventDefault();
+    if (submitting) return;
     setMessage("");
 
     if (!form.description.trim()) {
@@ -113,7 +125,7 @@ function WorkerAlerts() {
       <PageHeader
         title="My Alerts"
         subtitle="View shipment warnings and report issues that need attention."
-      ><LogoutButton /></PageHeader>
+      />
 
       <div className="row g-3 mb-3">
         <div className="col-sm-6 col-xl-4">
@@ -275,20 +287,16 @@ function WorkerAlerts() {
           </div>
 
           <div className="d-flex flex-wrap gap-2">
-            {levels.map((item) => (
-              <button
-                key={item}
-                className={
-                  "btn btn-sm " +
-                  (level === item
-                    ? "btn-info"
-                    : "btn-outline-secondary")
-                }
-                onClick={() => setLevel(item)}
-              >
-                {item}
-              </button>
-            ))}
+            <Tabs
+              items={levels}
+              value={level}
+              onChange={setLevel}
+              ariaLabel="Filter alerts by severity"
+              className="d-flex flex-wrap gap-2"
+              buttonClassName="btn btn-sm"
+              activeClassName="btn-info"
+              inactiveClassName="btn-outline-secondary"
+            />
 
             <button
               className="btn btn-sm btn-outline-secondary"
@@ -312,7 +320,7 @@ function WorkerAlerts() {
           </p>
         )}
 
-        {alerts.map((alert) => (
+        {pagedAlerts.map((alert) => (
           <div className="alert-row" key={alert.id}>
             {alert.level === "Critical" ? (
               <AlertOctagon size={19} strokeWidth={1.8} className="alert-icon text-danger flex-shrink-0" aria-hidden="true" />
@@ -334,6 +342,16 @@ function WorkerAlerts() {
             <StatusBadge status={alert.level} />
           </div>
         ))}
+
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          startIndex={startIndex}
+          endIndex={endIndex}
+          onPageChange={setPage}
+          itemLabel="alerts"
+        />
       </div>
     </div>
   );

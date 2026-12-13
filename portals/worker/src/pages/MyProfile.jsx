@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { useWorker } from "../context/WorkerContext.jsx";
 import { useSettings } from "../context/SettingsContext.jsx";
+import { getInitials } from "../../../../src/shared/utils/format.js";
+import { isValidContactPhone, isValidEmail, validateFullName } from "../../../../src/shared/utils/validation.js";
 
 export default function MyProfile() {
   const { worker, vehicle, updateWorker } = useWorker();
@@ -35,16 +37,22 @@ export default function MyProfile() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (saving) return;
     const cleanName = form.name.trim();
     const cleanEmail = form.email.trim();
     const cleanPhone = form.phone.trim();
 
-    if (!cleanName || cleanName.length < 2) {
-      setError("Full name is required.");
+    const nameErr = validateFullName(cleanName, 2);
+    if (nameErr) {
+      setError(nameErr);
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    if (!isValidEmail(cleanEmail)) {
       setError("Please enter a valid email address.");
+      return;
+    }
+    if (!isValidContactPhone(cleanPhone)) {
+      setError("Please enter a valid contact phone number.");
       return;
     }
 
@@ -65,13 +73,7 @@ export default function MyProfile() {
     }
   };
 
-  const initials = (form.name || "DR")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0] || "")
-    .join("")
-    .toUpperCase();
+  const initials = getInitials(form.name || "DR");
 
   return (
     <div className="worker-my-profile">

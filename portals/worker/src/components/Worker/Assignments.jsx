@@ -2,7 +2,6 @@ import { useWorker } from "../../context/WorkerContext";
 import { useState } from "react";
 import {
   FileText,
-  Truck,
   MapPin,
   ArrowRight,
   Clock,
@@ -10,69 +9,6 @@ import {
   CheckCircle,
   Play,
 } from "lucide-react";
-
-const initialAssignments = [
-  {
-    id: "SHP-7821",
-    title: "Check Temperature – Shipment #SHP-7821",
-    location: "Cold Room 2",
-    due: "Due in 45m",
-    type: "Temperature Check",
-    icon: FileText,
-    priority: "warning",
-    description:
-      "Check and record the current temperature of Shipment #SHP-7821.",
-    status: "Pending",
-  },
-  {
-    id: "SHP-7822",
-    title: "Inspect Packaging – Shipment #SHP-7822",
-    location: "Dock Area 1",
-    due: "Due in 1h 30m",
-    type: "Packaging Inspection",
-    icon: Truck,
-    priority: "",
-    description:
-      "Inspect the packaging and make sure the shipment is properly sealed.",
-    status: "Pending",
-  },
-  {
-    id: "SHP-7823",
-    title: "Load Shipment – #SHP-7823",
-    location: "Loading Bay 3",
-    due: "Due in 2h",
-    type: "Shipment Loading",
-    icon: Truck,
-    priority: "",
-    description:
-      "Load the shipment safely and maintain cold-chain requirements.",
-    status: "Pending",
-  },
-  {
-    id: "SHP-7824",
-    title: "Verify Storage Conditions – SHP-7824",
-    location: "Cold Room 1",
-    due: "Due in 3h",
-    type: "Storage Inspection",
-    icon: FileText,
-    priority: "",
-    description:
-      "Inspect the storage conditions and verify that the shipment is stored correctly.",
-    status: "Pending",
-  },
-  {
-    id: "SHP-7825",
-    title: "Confirm Dispatch – SHP-7825",
-    location: "Loading Bay 2",
-    due: "Due in 4h",
-    type: "Dispatch Check",
-    icon: Truck,
-    priority: "",
-    description:
-      "Verify shipment details and confirm that the shipment is ready for dispatch.",
-    status: "Pending",
-  },
-];
 
 function Assignments() {
   const { assignments, startAssignment, completeAssignment } = useWorker();

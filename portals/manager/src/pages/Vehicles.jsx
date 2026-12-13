@@ -1,7 +1,7 @@
-import { useLive } from "../context/LiveContext";
-import PageHeader from "../components/PageHeader.jsx";
-import StatCard from "../components/StatsRow.jsx";
-import StatusBadge from "../components/StatusBadge.jsx";
+import { useLive } from "@manager/context/LiveContext.jsx";
+import PageHeader from "@shared/components/Feedback/PageHeader.jsx";
+import StatCard from "@shared/components/Feedback/StatsRow.jsx";
+import StatusBadge from "@shared/components/Feedback/StatusBadge.jsx";
 
 const statusLabel = { normal: "Normal", warning: "Warning", critical: "Critical", idle: "Idle" };
 

@@ -11,20 +11,9 @@ import {
   User,
   CheckCheck,
 } from "lucide-react";
-import { useWorker } from "../../context/WorkerContext";
-import { sendDirectMessage, patchResource } from "../../../../../src/api/cryoApi.js";
-
-function formatInboxTime(sentAt) {
-  if (!sentAt) return "";
-  const date = new Date(sentAt);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
+import { useWorker } from "@worker/context/WorkerContext.jsx";
+import { sendDirectMessage, patchResource } from "@shared/api/cryoApi.js";
+import { formatMessageTimestamp } from "@shared/utils/format.js";
 
 export default function WorkerInboxDrawer({
   isOpen,
@@ -379,7 +368,7 @@ export default function WorkerInboxDrawer({
                   </div>
                   <span className="cg-inbox-time">
                     <Clock size={12} />
-                    {formatInboxTime(selectedMessage.sentAt)}
+                    {formatMessageTimestamp(selectedMessage.sentAt)}
                   </span>
                 </div>
 
@@ -505,7 +494,7 @@ export default function WorkerInboxDrawer({
                         <strong>{senderName}</strong>
                         <span className="cg-inbox-role-tag">{roleLabel}</span>
                       </div>
-                      <span className="cg-inbox-item-time">{formatInboxTime(msg.sentAt)}</span>
+                      <span className="cg-inbox-item-time">{formatMessageTimestamp(msg.sentAt)}</span>
                     </div>
 
                     <div className="cg-inbox-item-subject">

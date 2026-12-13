@@ -12,6 +12,9 @@ import {
   RotateCcw,
   Clock,
 } from "lucide-react";
+import { useDebounce } from "@shared/hooks/useDebounce.js";
+import { usePagination } from "@shared/hooks/usePagination.js";
+import Pagination from "@shared/components/ui/Pagination/Pagination.jsx";
 import { generateTripSummaryPDF, generateLedgerReportPDF, exportToCSV } from "../utils/reportUtils";
 
 export default function IntakeLedgerView({
@@ -34,6 +37,7 @@ export default function IntakeLedgerView({
   const [endDate, setEndDate] = useState(todayISO);
 
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 180);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [sortField, setSortField] = useState("date");
   const [sortOrder, setSortOrder] = useState("desc");
@@ -71,13 +75,14 @@ export default function IntakeLedgerView({
 
   // 3. SEARCH & STATUS FILTER
   const displayTrips = useMemo(() => {
+    const query = debouncedSearch.toLowerCase();
     return dateFilteredTrips
       .filter((c) => {
         const matchSearch =
-          c.id.toLowerCase().includes(search.toLowerCase()) ||
-          c.drugName.toLowerCase().includes(search.toLowerCase()) ||
-          c.vehicleId.toLowerCase().includes(search.toLowerCase()) ||
-          c.carrierDriver.toLowerCase().includes(search.toLowerCase());
+          c.id.toLowerCase().includes(query) ||
+          c.drugName.toLowerCase().includes(query) ||
+          c.vehicleId.toLowerCase().includes(query) ||
+          c.carrierDriver.toLowerCase().includes(query);
 
         const matchStatus = statusFilter === "ALL" ||
           (statusFilter === "REJECTED_QUARANTINED"
@@ -100,7 +105,17 @@ export default function IntakeLedgerView({
         if (valA > valB) return sortOrder === "asc" ? 1 : -1;
         return 0;
       });
-  }, [dateFilteredTrips, search, statusFilter, sortField, sortOrder]);
+  }, [dateFilteredTrips, debouncedSearch, statusFilter, sortField, sortOrder]);
+
+  const {
+    pageItems: pagedTrips,
+    currentPage,
+    totalPages,
+    totalItems,
+    startIndex,
+    endIndex,
+    setPage,
+  } = usePagination(displayTrips, { pageSize: 15, resetKey: `${dateMode}:${startDate}:${endDate}:${statusFilter}:${debouncedSearch}:${sortField}:${sortOrder}` });
 
   // Date Range Label
   const dateRangeLabel = useMemo(() => {
@@ -267,7 +282,7 @@ export default function IntakeLedgerView({
                   onClick={(e) => {
                     try {
                       e.target.showPicker?.();
-                    } catch (err) {}
+                    } catch {}
                   }}
                 />
               </div>
@@ -284,7 +299,7 @@ export default function IntakeLedgerView({
                   onClick={(e) => {
                     try {
                       e.target.showPicker?.();
-                    } catch (err) {}
+                    } catch {}
                   }}
                 />
               </div>
@@ -426,7 +441,7 @@ export default function IntakeLedgerView({
                 </td>
               </tr>
             ) : (
-              displayTrips.map((c) => {
+              pagedTrips.map((c) => {
                 const isActive = c.id === activeId;
                 const isInSpec =
                   c.currentTemp >= c.targetTempBand.min &&
@@ -550,6 +565,16 @@ export default function IntakeLedgerView({
           </tbody>
         </table>
       </div>
+
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        startIndex={startIndex}
+        endIndex={endIndex}
+        onPageChange={setPage}
+        itemLabel="ledger records"
+      />
     </div>
   );
 }

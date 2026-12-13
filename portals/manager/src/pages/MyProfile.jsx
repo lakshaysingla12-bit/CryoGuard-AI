@@ -3,9 +3,11 @@ import { CheckCircle2 } from "lucide-react";
 import {
   getMyProfile,
   updateMyProfile,
-} from "../api/myProfileApi.js";
-import { useAuth } from "../context/AuthContext.jsx";
-import { useLive } from "../context/LiveContext.jsx";
+} from "@manager/api/client.js";
+import { useAuth } from "@manager/context/AuthContext.jsx";
+import { useLive } from "@manager/context/LiveContext.jsx";
+import { getInitials } from "@shared/utils/format.js";
+import { isValidContactPhone, isValidEmail, validateFullName } from "@shared/utils/validation.js";
 
 export default function MyProfile() {
   const { user, updateCurrentUser } = useAuth();
@@ -49,6 +51,20 @@ export default function MyProfile() {
 
   async function submit(event) {
     event.preventDefault();
+    if (saving) return;
+    const nameErr = validateFullName(form?.name, 2);
+    if (nameErr) {
+      setError(nameErr);
+      return;
+    }
+    if (!isValidEmail(form?.email)) {
+      setError("Please enter a valid company email address.");
+      return;
+    }
+    if (!isValidContactPhone(form?.phone)) {
+      setError("Please enter a valid phone number.");
+      return;
+    }
     setSaving(true);
     setError("");
     setSaved(false);
@@ -58,13 +74,7 @@ export default function MyProfile() {
         ...form,
         role: "Manager",
         team: "Manager",
-        avatar: form.name
-          .trim()
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((part) => part[0])
-          .join("")
-          .toUpperCase(),
+        avatar: getInitials(form.name),
       });
 
       setForm({
@@ -116,15 +126,7 @@ export default function MyProfile() {
     );
   }
 
-  const initials =
-    form.avatar ||
-    form.name
-      ?.trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase();
+  const initials = form.avatar || getInitials(form.name);
 
   return (
     <div className="profiles-page">

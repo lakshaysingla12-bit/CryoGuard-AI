@@ -1,19 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { MessageSquare, Send, Truck, User, X, Loader2 } from "lucide-react";
-import { useMessages } from "../../../../src/hooks/useCryoData.js";
-import { sendDirectMessage } from "../../../../src/api/cryoApi.js";
-
-function formatTimestamp(sentAt) {
-  if (!sentAt) return "";
-  const d = new Date(sentAt);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+import { useMessages } from "../../../../src/shared/hooks/useCryoData.js";
+import { sendDirectMessage } from "../../../../src/shared/api/cryoApi.js";
+import { formatMessageTimestamp } from "../../../../src/shared/utils/format.js";
 
 export default function DriverMessagingModal({
   consignments = [],
@@ -281,7 +270,7 @@ export default function DriverMessagingModal({
                               {msg.fromName || (isAuditor ? "Auditor" : "Driver")} ({msg.fromRole || (msg.facilityId ? "Auditor" : "Manager")})
                             </span>
                             <span style={{ color: "var(--text-muted, #94a3b8)", fontWeight: 500 }}>
-                              {formatTimestamp(msg.sentAt)}
+                              {formatMessageTimestamp(msg.sentAt)}
                             </span>
                           </div>
                           <div style={{ fontSize: "0.82rem", color: "var(--text-primary, #f1f5f9)", lineHeight: 1.45 }}>

@@ -1,7 +1,7 @@
 import React from "react";
 import { Navigation } from "lucide-react";
-import { useTheme } from "../context/ThemeContext";
-import UnifiedTripMap from "../../../../src/components/UI/UnifiedTripMap";
+import { useTheme } from "../../../../src/shared/contexts/ThemeContext.jsx";
+import UnifiedTripMap from "../../../../src/shared/components/Map/UnifiedTripMap.jsx";
 
 export default function ShipmentMap({
   consignments = [],

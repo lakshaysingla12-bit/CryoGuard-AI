@@ -9,10 +9,8 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useState } from "react";
-import { useSettings } from "../context/SettingsContext";
-import LogoutButton from "../components/LogoutButton.jsx";
-import { resetDemoDatabase } from "../../../../src/api/cryoApi.js";
-import "./Settings.css";
+import { useSettings } from "@worker/context/SettingsContext.jsx";
+import { resetDemoDatabase } from "@shared/api/cryoApi.js";
 
 function Settings() {
   const { settings, updateSetting, showToast } = useSettings();
@@ -35,7 +33,6 @@ function Settings() {
           <div className="settings-icon">
             <SettingsIcon size={22} />
           </div>
-          <LogoutButton />
         </div>
       </div>
 

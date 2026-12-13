@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
-import { useWorker } from "../context/WorkerContext";
-import LogoutButton from "../components/LogoutButton.jsx";
-import { isShipmentCompletedForDriver } from "../../../../src/utils/statusConstants.js";
-import "./Users.css";
+import { useWorker } from "@worker/context/WorkerContext.jsx";
+import { useDebounce } from "@shared/hooks/useDebounce.js";
+import { usePagination } from "@shared/hooks/usePagination.js";
+import Pagination from "@shared/components/ui/Pagination/Pagination.jsx";
+import { isShipmentCompletedForDriver } from "@shared/constants/statusConstants.js";
+import { getInitials } from "@shared/utils/format.js";
 
 function formatDate(value) {
   if (!value) return "Date unavailable";
@@ -18,6 +20,7 @@ function formatDate(value) {
 function ShipmentHistory() {
   const { worker, completedShipments, loading, error } = useWorker();
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 180);
   const [dispositionFilter, setDispositionFilter] = useState("ALL");
   const [selectedId, setSelectedId] = useState(null);
 
@@ -33,7 +36,7 @@ function ShipmentHistory() {
   }, [completedShipments, worker?.id]);
 
   const filteredTrips = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const query = debouncedSearch.trim().toLowerCase();
     return driverCompletedTrips.filter((s) => {
       const disposition = String(s.receiverDisposition || "PENDING").toUpperCase();
       const matchesDisp =
@@ -49,7 +52,17 @@ function ShipmentHistory() {
         ].some((val) => String(val || "").toLowerCase().includes(query));
       return matchesDisp && matchesQuery;
     });
-  }, [driverCompletedTrips, search, dispositionFilter]);
+  }, [driverCompletedTrips, debouncedSearch, dispositionFilter]);
+
+  const {
+    pageItems: pagedTrips,
+    currentPage,
+    totalPages,
+    totalItems,
+    startIndex,
+    endIndex,
+    setPage,
+  } = usePagination(filteredTrips, { pageSize: 15, resetKey: `${dispositionFilter}:${debouncedSearch}` });
 
   const selectedShipment =
     filteredTrips.find((s) => s.id === selectedId) || filteredTrips[0] || null;
@@ -66,12 +79,11 @@ function ShipmentHistory() {
         </div>
 
         <div className="delivery-profile">
-          <div className="delivery-avatar">{worker.name?.[0] || "D"}</div>
+          <div className="delivery-avatar">{getInitials(worker.name, "D")}</div>
           <div>
             <strong>{worker.name}</strong>
             <span>Driver · {worker.vehicleId || "Assigned Vehicle"}</span>
           </div>
-          <LogoutButton />
         </div>
       </header>
 
@@ -168,7 +180,7 @@ function ShipmentHistory() {
             <aside className="delivery-shipment-list">
               <h3>Completed Trips ({filteredTrips.length})</h3>
 
-              {filteredTrips.map((shipment) => (
+              {pagedTrips.map((shipment) => (
                 <button
                   type="button"
                   key={shipment.id}
@@ -198,6 +210,15 @@ function ShipmentHistory() {
               {filteredTrips.length === 0 && (
                 <p className="delivery-empty">No completed trips found for your driver profile.</p>
               )}
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalItems}
+                startIndex={startIndex}
+                endIndex={endIndex}
+                onPageChange={setPage}
+                itemLabel="trips"
+              />
             </aside>
 
             {selectedShipment ? (

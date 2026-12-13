@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Building2, Camera, Pencil, Save, ShieldCheck, X } from "lucide-react";
+import { getInitials } from "../../../../src/shared/utils/format.js";
+import { isValidContactPhone, isValidEmail, validateFullName } from "../../../../src/shared/utils/validation.js";
 
 export default function ProfileView({ profile = {}, onUpdateProfile, onToast, onAddAuditLog }) {
   const [editing, setEditing] = useState(false);
@@ -39,12 +41,14 @@ export default function ProfileView({ profile = {}, onUpdateProfile, onToast, on
 
   const save = async (event) => {
     event.preventDefault();
+    if (saving) return;
     const name = form.name.trim();
     const email = form.email.trim().toLowerCase();
     const phone = form.contactNo.trim();
-    if (name.length < 2) { setError("Enter a full name with at least 2 characters."); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError("Enter a valid email address."); return; }
-    if (phone && !/^[+\d][\d\s().-]{6,19}$/.test(phone)) { setError("Enter a valid phone number."); return; }
+    const nameErr = validateFullName(name, 2);
+    if (nameErr) { setError(nameErr); return; }
+    if (!isValidEmail(email)) { setError("Enter a valid email address."); return; }
+    if (!isValidContactPhone(phone)) { setError("Enter a valid phone number."); return; }
     setSaving(true);
     setError("");
     try {
@@ -59,7 +63,7 @@ export default function ProfileView({ profile = {}, onUpdateProfile, onToast, on
     } finally { setSaving(false); }
   };
 
-  const initials = (profile.name || "AU").trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
+  const initials = getInitials(profile.name, "AU");
 
   return (
     <section className="account-page" aria-labelledby="profile-title">

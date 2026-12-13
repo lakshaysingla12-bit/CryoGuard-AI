@@ -15,8 +15,8 @@ import {
   Snowflake,
   AlertTriangle,
 } from "lucide-react";
-import AiPredictionCard from "../../../../src/components/AiPredictionCard";
-import { useTheme } from "../context/ThemeContext";
+import AiPredictionCard from "../../../../src/shared/components/AiPredictionCard.jsx";
+import { useTheme } from "../../../../src/shared/contexts/ThemeContext.jsx";
 import { isAssignmentDocked } from "../utils/decisionSupport";
 
 export default function InspectionPanel({

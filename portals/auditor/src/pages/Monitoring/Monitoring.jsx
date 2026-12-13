@@ -1,4 +1,3 @@
-import React from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Truck,
@@ -17,11 +16,12 @@ import {
   Clock,
   FileText,
 } from "lucide-react";
-import ShipmentMap from "./ShipmentMap";
-import { useTheme } from "../context/ThemeContext";
-import AiPredictionCard from "../../../../src/components/AiPredictionCard";
-import { MONITORING_FILTERS } from "../../../../src/utils/statusConstants.js";
-import { isAssignmentDocked } from "../utils/decisionSupport";
+import ShipmentMap from "@auditor/components/ShipmentMap.jsx";
+import { useTheme } from "@shared/contexts/ThemeContext.jsx";
+import AiPredictionCard from "@shared/components/AiPredictionCard.jsx";
+import { MONITORING_FILTERS } from "@shared/constants/statusConstants.js";
+import { isAssignmentDocked } from "@auditor/utils/decisionSupport.js";
+import { useAuditor } from "@auditor/context/AuditorContext.jsx";
 
 const FILTER_OPTIONS = [
   { key: MONITORING_FILTERS.ALL, label: "All" },
@@ -31,20 +31,21 @@ const FILTER_OPTIONS = [
   { key: MONITORING_FILTERS.QUARANTINED, label: "Quarantined" },
 ];
 
-export default function LiveTrackingView({
-  consignments = [],
-  activeId,
-  onSelect,
-  onDockCargo,
-  onArriveAtGate,
-  onNavigate,
-  onOpenAdmit,
-  onOpenReject,
-  onOpenQuarantine,
-  onContactDriver,
-  theme: propTheme,
-}) {
+export default function MonitoringPage() {
   const { theme: contextTheme } = useTheme();
+  const {
+    consignments,
+    activeId,
+    theme: propTheme,
+    handleSelect,
+    handleDockCargo,
+    handleArriveAtGate,
+    handleNavigate,
+    setAdmitTarget,
+    setDecisionModal,
+    setMessagingContext,
+  } = useAuditor();
+
   const theme = propTheme || contextTheme;
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -184,7 +185,7 @@ export default function LiveTrackingView({
           <ShipmentMap
             consignments={filteredConsignments}
             activeId={activeConsignment?.id}
-            onSelect={onSelect}
+            onSelect={handleSelect}
             theme={theme}
           />
         </div>
@@ -234,7 +235,7 @@ export default function LiveTrackingView({
                     className={`vehicle-card ${isActive ? "vehicle-card--active" : ""} ${
                       hasExcursion ? "vehicle-card--excursion" : ""
                     }`}
-                    onClick={() => onSelect(c.id)}
+                    onClick={() => handleSelect(c.id)}
                   >
                     <div className="vehicle-card__row-top">
                       <span className="vehicle-card__id">
@@ -327,11 +328,14 @@ export default function LiveTrackingView({
 
             <div className="detail-actions" style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
               {/* Contact Driver Action */}
-              {onContactDriver && activeConsignment.workerId && (
+              {activeConsignment.workerId && (
                 <button
                   type="button"
                   className="btn-view-ledger"
-                  onClick={() => onContactDriver(activeConsignment)}
+                  onClick={() => setMessagingContext({
+                    driverId: activeConsignment.workerId,
+                    shipmentId: activeConsignment.id,
+                  })}
                   title={`Message ${activeConsignment.carrierDriver}`}
                 >
                   <MessageSquare size={14} />
@@ -359,21 +363,19 @@ export default function LiveTrackingView({
 
               {/* 3-Stage Arrival / Docking Workflow */}
               {isSelectedDocked ? (
-                onNavigate && (
-                  <button
-                    type="button"
-                    className="btn-view-ledger"
-                    onClick={() => onNavigate("ledger")}
-                  >
-                    <ExternalLink size={14} />
-                    <span>View in Intake Ledger</span>
-                  </button>
-                )
+                <button
+                  type="button"
+                  className="btn-view-ledger"
+                  onClick={() => handleNavigate("ledger")}
+                >
+                  <ExternalLink size={14} />
+                  <span>View in Intake Ledger</span>
+                </button>
               ) : isSelectedAtGate ? (
                 <button
                   type="button"
                   className="btn-dock-cargo btn-dock-ready"
-                  onClick={() => onDockCargo && onDockCargo(activeConsignment.id)}
+                  onClick={() => handleDockCargo(activeConsignment.id)}
                 >
                   <CheckCircle2 size={15} />
                   <span>Authorize &amp; Dock at Bay</span>
@@ -389,16 +391,14 @@ export default function LiveTrackingView({
                     <Lock size={13} />
                     <span>Docking Locked</span>
                   </button>
-                  {onArriveAtGate && (
-                    <button
-                      type="button"
-                      className="btn-gate-arrival"
-                      onClick={() => onArriveAtGate(activeConsignment.id)}
-                    >
-                      <MapPin size={13} className="text-cyan" />
-                      <span>Simulate Gate Arrival</span>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="btn-gate-arrival"
+                    onClick={() => handleArriveAtGate(activeConsignment.id)}
+                  >
+                    <MapPin size={13} className="text-cyan" />
+                    <span>Simulate Gate Arrival</span>
+                  </button>
                 </div>
               )}
             </div>
@@ -538,38 +538,36 @@ export default function LiveTrackingView({
               </div>
             ) : (
               <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-                {isAssignmentDocked(activeConsignment) ? <>
-                {onOpenAdmit && (
-                  <button
-                    type="button"
-                    className="btn-disposition btn-disposition--admit"
-                    onClick={() => onOpenAdmit(activeConsignment)}
-                  >
-                    <CheckCircle2 size={16} />
-                    <span>Admit</span>
-                  </button>
+                {isAssignmentDocked(activeConsignment) ? (
+                  <>
+                    <button
+                      type="button"
+                      className="btn-disposition btn-disposition--admit"
+                      onClick={() => setAdmitTarget(activeConsignment)}
+                    >
+                      <CheckCircle2 size={16} />
+                      <span>Admit</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-disposition btn-disposition--quarantine"
+                      onClick={() => setDecisionModal({ consignment: activeConsignment, mode: "REJECTED" })}
+                    >
+                      <AlertOctagon size={16} />
+                      <span>Reject</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-disposition btn-disposition--quarantine"
+                      onClick={() => setDecisionModal({ consignment: activeConsignment, mode: "QUARANTINED" })}
+                    >
+                      <ShieldAlert size={16} />
+                      <span>Quarantine</span>
+                    </button>
+                  </>
+                ) : (
+                  <span className="decision-gate-note">Admit, Reject, and Quarantine become available after this assignment is docked.</span>
                 )}
-                {onOpenReject && (
-                  <button
-                    type="button"
-                    className="btn-disposition btn-disposition--quarantine"
-                    onClick={() => onOpenReject(activeConsignment)}
-                  >
-                    <AlertOctagon size={16} />
-                    <span>Reject</span>
-                  </button>
-                )}
-                {onOpenQuarantine && (
-                  <button
-                    type="button"
-                    className="btn-disposition btn-disposition--quarantine"
-                    onClick={() => onOpenQuarantine(activeConsignment)}
-                  >
-                    <ShieldAlert size={16} />
-                    <span>Quarantine</span>
-                  </button>
-                )}
-                </> : <span className="decision-gate-note">Admit, Reject, and Quarantine become available after this assignment is docked.</span>}
               </div>
             )}
           </div>

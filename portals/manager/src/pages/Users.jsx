@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
 import { UserPlus } from "lucide-react";
 import {
+  api,
   getUsers,
   addUser,
   updateUser,
   deleteUser,
-} from "../api/usersApi.js";
-import { api } from "../api/client.js";
-import useFetch from "../context/useFetch.js";
-import { useAuth } from "../context/AuthContext.jsx";
-import { useLive } from "../context/LiveContext.jsx";
+} from "@manager/api/client.js";
+import { useFetch } from "@shared/hooks/useFetch.js";
+import { usePagination } from "@shared/hooks/usePagination.js";
+import Pagination from "@shared/components/ui/Pagination/Pagination.jsx";
+import { useAuth } from "@manager/context/AuthContext.jsx";
+import { useLive } from "@manager/context/LiveContext.jsx";
+import { isValidContactPhone, isValidEmail, validateFullName } from "@shared/utils/validation.js";
 
 const emptyForm = {
   name: "",
@@ -32,8 +35,17 @@ export default function Users() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const { data: facilities } = useFetch("/facilities");
-  const { data: destinationAuditors } = useFetch("/destination-auditors");
+  const { data: facilities } = useFetch(api, "/facilities");
+  const { data: destinationAuditors } = useFetch(api, "/destination-auditors");
+  const {
+    pageItems: pagedUsers,
+    currentPage,
+    totalPages,
+    totalItems,
+    startIndex,
+    endIndex,
+    setPage,
+  } = usePagination(users, { pageSize: 15 });
 
   async function loadUsers() {
     try {
@@ -95,6 +107,20 @@ export default function Users() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (saving) return;
+    const nameErr = validateFullName(form.name, 2);
+    if (nameErr) {
+      setError(nameErr);
+      return;
+    }
+    if (!isValidEmail(form.email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (!isValidContactPhone(form.phone)) {
+      setError("Please enter a valid contact phone number.");
+      return;
+    }
     setSaving(true);
     setError("");
     const wasEditing = Boolean(editingId);
@@ -403,7 +429,7 @@ export default function Users() {
               </thead>
 
               <tbody>
-                {users.map((user) => (
+                {pagedUsers.map((user) => (
                   <tr key={user.id}>
                     <td>{user.name}</td>
                     <td>{user.email}</td>
@@ -439,6 +465,15 @@ export default function Users() {
                 ))}
               </tbody>
             </table>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={totalItems}
+              startIndex={startIndex}
+              endIndex={endIndex}
+              onPageChange={setPage}
+              itemLabel="profiles"
+            />
           </div>
         )}
       </section>

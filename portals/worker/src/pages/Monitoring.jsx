@@ -10,12 +10,10 @@ import {
   Truck,
   X,
 } from "lucide-react";
-import "./Monitoring.css";
-import LogoutButton from "../components/LogoutButton.jsx";
-import UnifiedTripMap from "../../../../src/components/UI/UnifiedTripMap.jsx";
-import AiPredictionCard from "../../../../src/components/AiPredictionCard.jsx";
-import { useWorker } from "../context/WorkerContext.jsx";
-import { useSettings } from "../context/SettingsContext.jsx";
+import UnifiedTripMap from "@shared/components/Map/UnifiedTripMap.jsx";
+import AiPredictionCard from "@shared/components/AiPredictionCard.jsx";
+import { useWorker } from "@worker/context/WorkerContext.jsx";
+import { useSettings } from "@worker/context/SettingsContext.jsx";
 
 const getTemperatureStatus = (vehicle) => {
   if (!vehicle) return "Normal";
@@ -83,7 +81,7 @@ function Monitoring() {
   };
 
   const saveTemperature = async () => {
-    if (!vehicle) return;
+    if (!vehicle || saving) return;
     const parsed = Number(editTemperature);
     if (!Number.isFinite(parsed) || parsed < -80 || parsed > 25) {
       setSaveError("Enter a valid setpoint between -80°C and 25°C.");
@@ -120,7 +118,6 @@ function Monitoring() {
             <RefreshCw size={15} />
             Refresh
           </button>
-          <LogoutButton />
         </div>
       </header>
 
@@ -223,7 +220,6 @@ function Monitoring() {
                 telemetry={vehicleTelemetry}
                 tempMax={vehicle.maxTemp ?? vehicle.maxTemperature ?? -18}
                 batchId={activeShipment?.id || vehicle.id}
-                theme={mapTheme}
               />
             </div>
 

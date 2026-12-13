@@ -1,50 +1,79 @@
 import { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
-import Sidebar from "./Sidebar.jsx";
-import Topbar from "./Topbar.jsx";
-import Toasts from "./Toasts.jsx";
-import { useLive } from "../context/LiveContext.jsx";
-import { api } from "../api/client.js";
-import { predictThermalBreach } from "../../../../src/utils/aiPredictor.js";
-import CryoChatBot from "../../../../src/components/CryoChatBot.jsx";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+  Bell,
+  Boxes,
+  Cpu,
+  FileText,
+  LayoutDashboard,
+  Package,
+  Radio,
+  Settings,
+  Truck,
+  UserRound,
+  Users,
+} from "lucide-react";
+import PortalShell from "@shared/components/PortalShell/PortalShell.jsx";
+import ToastStack from "@shared/components/Toast/ToastStack.jsx";
+import CryoChatBot from "@shared/components/CryoChatBot.jsx";
+import { useTheme } from "@shared/contexts/ThemeContext.jsx";
+import { useAuth } from "@manager/context/AuthContext.jsx";
+import { useLive } from "@manager/context/LiveContext.jsx";
+import { getMyProfile } from "@manager/api/client.js";
+import { useFleetPredictions } from "@manager/hooks/useFleetTelemetry.js";
+
+const MENU_ITEMS = [
+  { path: "/", label: "Dashboard", icon: LayoutDashboard },
+  { path: "/monitoring", label: "Monitoring", icon: Radio },
+  { path: "/shipments", label: "Shipments", icon: Package },
+  { path: "/inventory", label: "Inventory", icon: Boxes },
+  { path: "/vehicles", label: "Vehicles", icon: Truck },
+  { path: "/alerts", label: "Alerts", icon: Bell, showAlertCount: true },
+  { path: "/ai", label: "AI Predictions", icon: Cpu },
+  { path: "/reports", label: "Reports", icon: FileText },
+  { path: "/users", label: "Drivers & Team", icon: Users, managerOnly: true },
+  { path: "/my-profile", label: "My Profile", icon: UserRound },
+  { path: "/settings", label: "Settings", icon: Settings },
+];
 
 function Layout() {
-  const { vehicles, shipments, alerts, summary } = useLive();
-  const [aiPredictions, setAiPredictions] = useState([]);
-
-  const activeVehicles = (vehicles || []).filter((v) => v.status === "In Transit").slice(0, 12);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { theme, toggleTheme } = useTheme();
+  const { user, logout } = useAuth();
+  const { vehicles, shipments, alerts, summary, connected, toasts, dismissToast } = useLive();
+  const [collapsed, setCollapsed] = useState(true);
+  const [profile, setProfile] = useState({ name: "Aarav Sharma" });
 
   useEffect(() => {
-    if (activeVehicles.length === 0) {
-      setAiPredictions([]);
-      return;
-    }
-    let cancelled = false;
-    Promise.all(
-      activeVehicles.map(async (v) => {
-        try {
-          const rows = await api(`/vehicles/${encodeURIComponent(v.id)}/telemetry`);
-          const prediction = predictThermalBreach(rows, v.maxTemp);
-          return {
-            vehicleId: v.id,
-            shipmentId: v.shipmentId,
-            cargo: v.cargo,
-            route: v.route,
-            currentTemp: v.temp ?? v.temperature,
-            maxTemp: v.maxTemp,
-            ...prediction,
-          };
-        } catch {
-          return null;
-        }
+    const handleProfileUpdate = (event) => setProfile(event.detail);
+    window.addEventListener("cryoguard-demo-profile-updated", handleProfileUpdate);
+    getMyProfile()
+      .then((myProfile) => {
+        if (myProfile) setProfile(myProfile);
       })
-    ).then((items) => {
-      if (!cancelled) setAiPredictions(items.filter(Boolean));
-    });
+      .catch(() => {});
+
     return () => {
-      cancelled = true;
+      window.removeEventListener("cryoguard-demo-profile-updated", handleProfileUpdate);
     };
-  }, [vehicles?.length]);
+  }, []);
+
+  const activeVehicles = (vehicles || []).filter((v) => v.status === "In Transit").slice(0, 12);
+  const { predictions: aiPredictions } = useFleetPredictions(vehicles, 12);
+
+  const navItems = MENU_ITEMS.filter(
+    (item) => !item.managerOnly || user?.role === "Manager"
+  ).map((item) => ({
+    ...item,
+    active: item.path === "/" ? pathname === "/" : pathname.startsWith(item.path),
+    badge: item.showAlertCount ? summary?.openAlerts || 0 : 0,
+  }));
+
+  const displayName = user?.companyId ? user.name : profile.name;
+  const userSubtitle = user?.companyId
+    ? `Manager · ${user.accountId || user.companyId}`
+    : "My Profile";
 
   const liveContext = {
     portal: "manager",
@@ -56,19 +85,36 @@ function Layout() {
   };
 
   return (
-    <div className="app-shell">
-      <Sidebar />
+    <>
+      <PortalShell
+        portalRole="manager"
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        collapsed={collapsed}
+        onToggleCollapsed={() => setCollapsed((v) => !v)}
+        dense
+        hideContextBelowLg
+        navItems={navItems}
+        onSelectNav={(item) => navigate(item.path)}
+        statusConnected={connected}
+        statusText={connected ? "Live data connected" : "Reconnecting..."}
+        showContext={Boolean(user?.companyId)}
+        contextLabel="COMPANY PORTAL"
+        contextTitle={user?.companyName || ""}
+        contextCode={user?.companyId || ""}
+        alertCount={summary?.openAlerts || 0}
+        onAlertClick={() => navigate("/alerts")}
+        userName={displayName}
+        userSubtitle={userSubtitle}
+        onProfileClick={() => navigate("/my-profile")}
+        onLogout={logout}
+      >
+        <Outlet />
+      </PortalShell>
 
-      <div className="main-area">
-        <Topbar />
-        <main className="page-content">
-          <Outlet />
-        </main>
-      </div>
-
-      <Toasts />
+      <ToastStack toasts={toasts} onDismiss={dismissToast} />
       <CryoChatBot liveContext={liveContext} />
-    </div>
+    </>
   );
 }
 

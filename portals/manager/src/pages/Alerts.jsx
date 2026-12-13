@@ -1,13 +1,16 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../api/client";
-import { useLive } from "../context/LiveContext.jsx";
-import useFetch from "../context/useFetch.js";
-import PageHeader from "../components/PageHeader.jsx";
-import StatsRow from "../components/StatsRow.jsx";
-import StatusBadge from "../components/StatusBadge.jsx";
-import { timeAgo } from "../utils";
-import { predictThermalBreach } from "../../../../src/utils/aiPredictor.js";
+import { api } from "@manager/api/client.js";
+import { useLive } from "@manager/context/LiveContext.jsx";
+import { useFetch } from "@shared/hooks/useFetch.js";
+import { usePagination } from "@shared/hooks/usePagination.js";
+import { useFleetPredictions } from "@manager/hooks/useFleetTelemetry.js";
+import PageHeader from "@shared/components/Feedback/PageHeader.jsx";
+import StatsRow from "@shared/components/Feedback/StatsRow.jsx";
+import StatusBadge from "@shared/components/Feedback/StatusBadge.jsx";
+import Pagination from "@shared/components/ui/Pagination/Pagination.jsx";
+import Tabs from "@shared/components/ui/Tabs/Tabs.jsx";
+import { timeAgo } from "@shared/utils/format.js";
 import { BrainCircuit, AlertTriangle, AlertOctagon, ShieldCheck, CheckCircle2 } from "lucide-react";
 
 const levels = ["All", "Critical", "Warning"];
@@ -16,48 +19,23 @@ function Alerts() {
   const { alertCount, showToast, vehicles } = useLive();
   const [status, setStatus] = useState("open");
   const [level, setLevel] = useState("All");
-  const [predictiveAlerts, setPredictiveAlerts] = useState([]);
-  const [checkedFleetCount, setCheckedFleetCount] = useState(0);
 
   const inTransitVehicles = (vehicles || []).filter((v) => v.status === "In Transit");
+  const { predictions, checkedCount: checkedFleetCount } = useFleetPredictions(vehicles, 12);
+  const predictiveAlerts = predictions.filter((entry) => entry.prediction.riskLevel !== "SAFE");
 
-  useEffect(() => {
-    if (inTransitVehicles.length === 0) {
-      setPredictiveAlerts([]);
-      setCheckedFleetCount(0);
-      return;
-    }
-    let cancelled = false;
-    const sample = inTransitVehicles.slice(0, 12);
-    Promise.all(
-      sample.map(async (v) => {
-        try {
-          const rows = await api(`/vehicles/${encodeURIComponent(v.id)}/telemetry`);
-          const prediction = predictThermalBreach(rows, v.maxTemp);
-          return { vehicle: v, prediction };
-        } catch {
-          return {
-            vehicle: v,
-            prediction: predictThermalBreach([], v.maxTemp),
-          };
-        }
-      })
-    ).then((results) => {
-      if (cancelled) return;
-      setCheckedFleetCount(results.length);
-      setPredictiveAlerts(
-        results.filter((entry) => entry.prediction.riskLevel !== "SAFE")
-      );
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [vehicles?.length]);
-
-  // reloads by itself when a new alert arrives or a filter changes
   const query = `/alerts?status=${status}` + (level !== "All" ? `&level=${level}` : "");
-  const { data, loading, reload } = useFetch(query, [alertCount]);
-  const { data: openAlertsData, reload: reloadOpenAlerts } = useFetch("/alerts?status=open", [alertCount]);
+  const { data, loading, reload } = useFetch(api, query, [alertCount]);
+  const { data: openAlertsData, reload: reloadOpenAlerts } = useFetch(api, "/alerts?status=open", [alertCount]);
+  const {
+    pageItems: visibleAlerts,
+    currentPage,
+    totalPages,
+    totalItems,
+    startIndex,
+    endIndex,
+    setPage,
+  } = usePagination(data || [], { pageSize: 15, resetKey: `${status}:${level}` });
   const openAlerts = openAlertsData || [];
   const openCount = openAlerts.length;
   const criticalCount = openAlerts.filter((alert) => alert.level === "Critical").length;
@@ -175,15 +153,16 @@ function Alerts() {
 
           <div className="d-flex flex-wrap align-items-center gap-2">
             <span className="small text-secondary align-self-center">Severity</span>
-            {levels.map((l) => (
-              <button
-                key={l}
-                className={"btn btn-sm " + (level === l ? "btn-info" : "btn-outline-secondary")}
-                onClick={() => setLevel(l)}
-              >
-                {l}
-              </button>
-            ))}
+            <Tabs
+              items={levels}
+              value={level}
+              onChange={setLevel}
+              ariaLabel="Filter alerts by severity"
+              className="d-flex flex-wrap align-items-center gap-2"
+              buttonClassName="btn btn-sm"
+              activeClassName="btn-info"
+              inactiveClassName="btn-outline-secondary"
+            />
           </div>
         </div>
 
@@ -194,7 +173,7 @@ function Alerts() {
           </p>
         )}
 
-        {data?.map((a) => (
+        {visibleAlerts.map((a) => (
           <div className="alert-row" key={a.id}>
             {a.level === "Critical" ? (
               <AlertOctagon size={19} strokeWidth={1.8} className="alert-icon text-danger flex-shrink-0" />
@@ -224,6 +203,16 @@ function Alerts() {
             )}
           </div>
         ))}
+
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          startIndex={startIndex}
+          endIndex={endIndex}
+          onPageChange={setPage}
+          itemLabel="alerts"
+        />
       </div>
     </>
   );

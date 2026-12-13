@@ -1,4 +1,3 @@
-import "./App.css";
 import { HashRouter, Navigate, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -17,14 +16,14 @@ import Alerts from "./pages/Alerts";
 import Users from "./pages/Users";
 import Settings from "./pages/Settings";
 import MyProfile from "./pages/MyProfile";
-import { WorkerProvider, useWorker } from "./context/WorkerContext";
+import { WorkerProvider, resolveWorkerSession, useWorker } from "./context/WorkerContext";
 import { WorkerInboxContext } from "./context/InboxContext";
 import WorkerInboxDrawer from "./components/Worker/WorkerInboxDrawer";
-import { useMessages } from "../../../src/hooks/useCryoData.js";
+import { useMessages } from "@shared/hooks/useCryoData.js";
 import { useCallback, useMemo, useState } from "react";
-import CryoChatBot from "../../../src/components/CryoChatBot.jsx";
-import { predictThermalBreach } from "../../../src/utils/aiPredictor.js";
-import PortalShell from "../../../src/components/PortalShell/PortalShell.jsx";
+import CryoChatBot from "@shared/components/CryoChatBot.jsx";
+import { predictThermalBreach } from "@shared/utils/aiPredictor.js";
+import PortalShell from "@shared/components/PortalShell/PortalShell.jsx";
 
 const WORKER_NAV_ITEMS = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
@@ -192,51 +191,7 @@ function WorkerChatMount() {
 
 function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
-  let session = null;
-  try {
-    session = JSON.parse(localStorage.getItem("cryoguard_demo_session") || "null");
-  } catch {
-    session = null;
-  }
-  if (String(session?.role || "").toLowerCase() !== "worker") {
-    session = {
-      role: "worker",
-      accountId: "DR-MCPE-001-01",
-      user: {
-        id: "DR-MCPE-001-01",
-        name: "Priya Singh",
-        email: "worker@example.com",
-        phone: "+91 98765 10000",
-        role: "Driver",
-        companyId: "MCPE-001",
-        companyName: "Mumbai Coastal Protein Exports",
-        companyManagerId: "cmgr-001",
-        companyManagerName: "Arvind Kapoor",
-        sourceName: "Mumbai Frozen Foods Processing Plant",
-        location: "Mumbai",
-        vehicleId: "TRK-01",
-        assignedShipmentId: "SHP-1021",
-      },
-    };
-    try {
-      localStorage.setItem("cryoguard_demo_session", JSON.stringify(session));
-      localStorage.setItem("cryoguard_token", "demo-token:DR-MCPE-001-01:company:MCPE-001");
-    } catch {
-      // ignore
-    }
-  } else if (["DR-129", "DR-001", "wrk-mcpe-001-01"].includes(session.user?.id)) {
-    session = {
-      ...session,
-      accountId: "DR-MCPE-001-01",
-      user: { ...session.user, id: "DR-MCPE-001-01", accountId: "DR-MCPE-001-01", role: "Driver" },
-    };
-    try {
-      localStorage.setItem("cryoguard_demo_session", JSON.stringify(session));
-      localStorage.setItem("cryoguard_token", `demo-token:DR-MCPE-001-01:company:${session.user.companyId || "MCPE-001"}`);
-    } catch {
-      // Keep this tab working even when storage is unavailable.
-    }
-  }
+  resolveWorkerSession();
 
   return (
     <SettingsProvider>

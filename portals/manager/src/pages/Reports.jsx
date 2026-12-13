@@ -1,20 +1,32 @@
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
-import { downloadFile } from "../api/client";
-import useFetch from "../context/useFetch";
-import PageHeader from "../components/PageHeader.jsx";
-import StatCard from "../components/StatsRow.jsx";
-import StatusBadge from "../components/StatusBadge.jsx";
-import { ErrorMessage, Loading } from "../components/Loading.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
-import { useLive } from "../context/LiveContext.jsx";
+import { api } from "@manager/api/client.js";
+import { downloadFile } from "@manager/services/reportPdfService.js";
+import { useFetch } from "@shared/hooks/useFetch.js";
+import { usePagination } from "@shared/hooks/usePagination.js";
+import PageHeader from "@shared/components/Feedback/PageHeader.jsx";
+import StatCard from "@shared/components/Feedback/StatsRow.jsx";
+import StatusBadge from "@shared/components/Feedback/StatusBadge.jsx";
+import Pagination from "@shared/components/ui/Pagination/Pagination.jsx";
+import { ErrorMessage, Loading } from "@shared/components/Feedback/Loading.jsx";
+import { useAuth } from "@manager/context/AuthContext.jsx";
+import { useLive } from "@manager/context/LiveContext.jsx";
 
 function Reports() {
   const { user } = useAuth();
   const { showToast } = useLive();
-  const { data, loading, error, reload } = useFetch("/reports");
+  const { data, loading, error, reload } = useFetch(api, "/reports");
   const [downloading, setDownloading] = useState("");
   const reports = data || [];
+  const {
+    pageItems: pagedReports,
+    currentPage,
+    totalPages,
+    totalItems,
+    startIndex,
+    endIndex,
+    setPage,
+  } = usePagination(reports, { pageSize: 15 });
   const passed = reports.filter((report) => /passed|compliant/i.test(report.status || "")).length;
   const needsReview = reports.length - passed;
 
@@ -86,7 +98,7 @@ function Reports() {
                 </tr>
               </thead>
               <tbody>
-                {reports.map((report) => {
+                {pagedReports.map((report) => {
                   const isPassed = /passed|compliant/i.test(report.status || "");
                   return (
                     <tr key={report.id}>
@@ -131,6 +143,15 @@ function Reports() {
             {!loading && reports.length === 0 && (
               <p className="text-secondary text-center mt-3 mb-0">No reports are available yet.</p>
             )}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={totalItems}
+              startIndex={startIndex}
+              endIndex={endIndex}
+              onPageChange={setPage}
+              itemLabel="reports"
+            />
           </div>
         )}
       </div>

@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { Search, Calendar, ClipboardList, AlertTriangle } from "lucide-react";
-import { predictThermalBreach } from "../../../../src/utils/aiPredictor";
+import { useDebounce } from "../../../../src/shared/hooks/useDebounce.js";
+import { predictThermalBreach } from "../../../../src/shared/utils/aiPredictor.js";
 
 export default function IntakeLedger({
   consignments: propConsignments,
@@ -13,11 +14,12 @@ export default function IntakeLedger({
   const consignments = propConsignments || reduxConsignments || [];
 
   const [localSearch, setLocalSearch] = useState("");
+  const debouncedSearch = useDebounce(localSearch, 180);
 
   const filtered = consignments.filter((c) => {
     const fields = [c.id, c.grnId, c.drugName, c.vehicleId, c.carrierDriver, c.companyName, c.status];
     const matchSearch =
-      fields.some((value) => String(value || "").toLowerCase().includes(localSearch.toLowerCase()));
+      fields.some((value) => String(value || "").toLowerCase().includes(debouncedSearch.toLowerCase()));
 
     if (filterType === "ADMITTED") return matchSearch && c.receiverDisposition === "ADMITTED";
     if (filterType === "QUARANTINED") return matchSearch && c.receiverDisposition === "QUARANTINED";

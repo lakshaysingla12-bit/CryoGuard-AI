@@ -1,23 +1,22 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ChevronDown, FileText, Plus } from "lucide-react";
-import { api, downloadFile } from "../api/client";
-import { useLive } from "../context/LiveContext";
-import { useAuth } from "../context/AuthContext";
-import useFetch from "../context/useFetch";
-import PageHeader from "../components/PageHeader.jsx";
-import StatusBadge from "../components/StatusBadge.jsx";
-import Modal from "../components/Modal.jsx";
-import StatsRow from "../components/StatsRow.jsx";
-import SearchableDestinationSelect from "../components/SearchableDestinationSelect.jsx";
-import { formatDateTime } from "../utils";
-
-function formatDeliveryDate(value) {
-  if (!value) return "Date not set";
-  const date = new Date(`${String(value).slice(0, 10)}T12:00:00`);
-  if (Number.isNaN(date.getTime())) return "Date not set";
-  return date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-}
+import { api } from "@manager/api/client.js";
+import { downloadFile } from "@manager/services/reportPdfService.js";
+import { useLive } from "@manager/context/LiveContext.jsx";
+import { useAuth } from "@manager/context/AuthContext.jsx";
+import { useFetch } from "@shared/hooks/useFetch.js";
+import { useDebounce } from "@shared/hooks/useDebounce.js";
+import { usePagination } from "@shared/hooks/usePagination.js";
+import PageHeader from "@shared/components/Feedback/PageHeader.jsx";
+import StatusBadge from "@shared/components/Feedback/StatusBadge.jsx";
+import Modal from "@shared/components/ui/Modal/Modal.jsx";
+import StatsRow from "@shared/components/Feedback/StatsRow.jsx";
+import Pagination from "@shared/components/ui/Pagination/Pagination.jsx";
+import Tabs from "@shared/components/ui/Tabs/Tabs.jsx";
+import SearchableDestinationSelect from "@manager/components/SearchableDestinationSelect.jsx";
+import { formatDateTime, formatDeliveryDate } from "@shared/utils/format.js";
+import { validateTempRange } from "@shared/utils/validation.js";
 
 const filters = ["All", "In Transit", "Delayed", "Critical", "Delivered"];
 
@@ -26,13 +25,14 @@ function Shipments() {
   const { tick, vehicles } = useLive();
   const [params, setParams] = useSearchParams();
   const search = params.get("q") || "";
+  const debouncedSearch = useDebounce(search, 180);
 
   const [filter, setFilter] = useState("All");
   const [showForm, setShowForm] = useState(false);
 
-  const { data, loading, reload } = useFetch("/shipments", [tick]);
+  const { data, loading, reload } = useFetch(api, "/shipments", [tick]);
 
-  const text = search.toLowerCase();
+  const text = debouncedSearch.toLowerCase();
   const list = (data || [])
     .filter((s) => filter === "All" || s.displayStatus === filter)
     .filter(
@@ -42,6 +42,15 @@ function Shipments() {
           String(field || "").toLowerCase().includes(text)
         )
     );
+  const {
+    pageItems: pagedList,
+    currentPage,
+    totalPages,
+    totalItems,
+    startIndex,
+    endIndex,
+    setPage,
+  } = usePagination(list, { pageSize: 15, resetKey: `${filter}:${text}` });
 
   const canCreate = user.role === "Manager" || user.role === "Dispatcher";
   const hasIdleVehicle = vehicles.some((v) => v.status === "Idle");
@@ -73,17 +82,16 @@ function Shipments() {
 
       <div className="card-box">
         <div className="d-flex flex-wrap justify-content-between gap-3 mb-3">
-          <div className="d-flex flex-wrap gap-2">
-            {filters.map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={"btn btn-sm " + (filter === f ? "btn-info" : "btn-outline-secondary")}
-              >
-                {f}
-              </button>
-            ))}
-          </div>
+          <Tabs
+            items={filters}
+            value={filter}
+            onChange={setFilter}
+            ariaLabel="Filter shipments by status"
+            className="d-flex flex-wrap gap-2"
+            buttonClassName="btn btn-sm"
+            activeClassName="btn-info"
+            inactiveClassName="btn-outline-secondary"
+          />
 
           <input
             className="form-control form-control-sm w-auto"
@@ -115,7 +123,7 @@ function Shipments() {
               </tr>
             </thead>
             <tbody>
-              {list.map((s) => (
+              {pagedList.map((s) => (
                 <tr key={s.id}>
                   <td className="fw-semibold">{s.id}</td>
                   <td>{s.cargo}</td>
@@ -181,6 +189,15 @@ function Shipments() {
           {!loading && list.length === 0 && (
             <p className="text-secondary text-center mt-4 mb-0">No shipments match your filters.</p>
           )}
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            startIndex={startIndex}
+            endIndex={endIndex}
+            onPageChange={setPage}
+            itemLabel="shipments"
+          />
         </div>
       </div>
 
@@ -201,7 +218,7 @@ function Shipments() {
 function NewShipmentForm({ hasIdleVehicle, onClose, onCreated }) {
   const { vehicles, showToast } = useLive();
   const { user } = useAuth();
-  const options = useFetch("/options");
+  const options = useFetch(api, "/options");
 
   const [form, setForm] = useState({
     cargo: "Pharmaceuticals & Vaccines",
@@ -264,8 +281,9 @@ function NewShipmentForm({ hasIdleVehicle, onClose, onCreated }) {
       setError("Please select an available vehicle.");
       return;
     }
-    if (Number(form.minTemp) >= Number(form.maxTemp)) {
-      setError("Minimum temperature must be less than maximum temperature.");
+    const tempError = validateTempRange(form.minTemp, form.maxTemp);
+    if (tempError) {
+      setError(tempError);
       return;
     }
     setBusy(true);

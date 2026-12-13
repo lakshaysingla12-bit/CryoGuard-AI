@@ -1,27 +1,41 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { api } from "../api/client";
-import { useFetch } from "../hooks/useFetch";
-import PageHeader from "../components/PageHeader";
-import StatusBadge from "../components/StatusBadge";
-import StatsRow from "../components/StatsRow";
-import Modal from "../components/Modal";
-import { ErrorMessage, Loading } from "../components/Loading";
-import { useLive } from "../context/LiveContext.jsx";
+import { api } from "@manager/api/client.js";
+import { useFetch } from "@shared/hooks/useFetch.js";
+import { useDebounce } from "@shared/hooks/useDebounce.js";
+import { usePagination } from "@shared/hooks/usePagination.js";
+import PageHeader from "@shared/components/Feedback/PageHeader.jsx";
+import StatusBadge from "@shared/components/Feedback/StatusBadge.jsx";
+import StatsRow from "@shared/components/Feedback/StatsRow.jsx";
+import Modal from "@shared/components/ui/Modal/Modal.jsx";
+import Pagination from "@shared/components/ui/Pagination/Pagination.jsx";
+import { ErrorMessage, Loading } from "@shared/components/Feedback/Loading.jsx";
+import { useLive } from "@manager/context/LiveContext.jsx";
 
 function Inventory() {
-  const { data, loading, error, reload } = useFetch("/inventory", { interval: 10000 });
+  const { data, loading, error, reload } = useFetch(api, "/inventory", { interval: 10000 });
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 180);
   const [editing, setEditing] = useState(null);
   const [adding, setAdding] = useState(false);
+
+  const items = data?.items || [];
+  const filteredItems = items.filter((item) =>
+    `${item.name} ${item.sku}`.toLowerCase().includes(debouncedSearch.toLowerCase())
+  );
+  const {
+    pageItems: pagedItems,
+    currentPage,
+    totalPages,
+    totalItems,
+    startIndex,
+    endIndex,
+    setPage,
+  } = usePagination(filteredItems, { pageSize: 15, resetKey: debouncedSearch });
 
   if (loading && !data) return <Loading />;
   if (!data?.items || !data?.units) return <ErrorMessage message={error || "Inventory could not be loaded."} />;
 
-  const items = data.items;
-  const filteredItems = items.filter((item) =>
-    `${item.name} ${item.sku}`.toLowerCase().includes(search.toLowerCase())
-  );
   const lowCount = items.filter((item) => item.status === "Low").length;
 
   return (
@@ -74,7 +88,7 @@ function Inventory() {
               </tr>
             </thead>
             <tbody>
-              {filteredItems.map((item) => (
+              {pagedItems.map((item) => (
                 <tr key={item.id}>
                   <td>
                     <div className="fw-semibold">{item.name}</div>
@@ -94,6 +108,15 @@ function Inventory() {
           {filteredItems.length === 0 && (
             <p className="text-secondary text-center mt-3 mb-0">No items found.</p>
           )}
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            startIndex={startIndex}
+            endIndex={endIndex}
+            onPageChange={setPage}
+            itemLabel="items"
+          />
         </div>
       </div>
       {editing && <UpdateStockModal item={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); }} />}

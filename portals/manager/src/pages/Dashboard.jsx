@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { api, downloadDashboardSummaryPdf } from "../api/client.js";
-import { useLive } from "../context/LiveContext.jsx";
-import useFetch from "../context/useFetch.js";
-import PageHeader from "../components/PageHeader.jsx";
-import StatCard from "../components/StatsRow.jsx";
-import StatusBadge from "../components/StatusBadge.jsx";
-import FleetMap from "../components/LiveFleetMap.jsx";
-import TeamSupervision from "../components/TeamSupervision.jsx";
-import AiPredictionCard from "../../../../src/components/AiPredictionCard.jsx";
+import { api } from "@manager/api/client.js";
+import { downloadDashboardSummaryPdf } from "@manager/services/reportPdfService.js";
+import { useLive } from "@manager/context/LiveContext.jsx";
+import { useFetch } from "@shared/hooks/useFetch.js";
+import { useVehicleTelemetry } from "@manager/hooks/useFleetTelemetry.js";
+import PageHeader from "@shared/components/Feedback/PageHeader.jsx";
+import StatCard from "@shared/components/Feedback/StatsRow.jsx";
+import StatusBadge from "@shared/components/Feedback/StatusBadge.jsx";
+import FleetMap from "@manager/components/LiveFleetMap.jsx";
+import TeamSupervision from "@manager/components/TeamSupervision.jsx";
+import AiPredictionCard from "@shared/components/AiPredictionCard.jsx";
 import {
   AlertOctagon,
   AlertTriangle,
@@ -19,10 +21,10 @@ import {
   FileText,
   Truck,
 } from "lucide-react";
-import { useTheme } from "../context/ThemeContext.jsx";
-import { timeAgo } from "../utils";
-import { useAuth } from "../context/AuthContext.jsx";
-import { setShipmentStatusFilter } from "../store/dashboardSlice.js";
+import { useTheme } from "@shared/contexts/ThemeContext.jsx";
+import { timeAgo } from "@shared/utils/format.js";
+import { useAuth } from "@manager/context/AuthContext.jsx";
+import { setShipmentStatusFilter } from "@manager/store/dashboardSlice.js";
 
 const shipmentFilterOptions = ["All", "In Transit", "Delayed", "Critical", "Delivered"];
 
@@ -35,7 +37,7 @@ function Dashboard() {
   const dispatch = useDispatch();
   const shipmentStatusFilter = useSelector((state) => state.dashboard.shipmentStatusFilter);
 
-  const shipments = useFetch("/shipments", [tick]);
+  const shipments = useFetch(api, "/shipments", [tick]);
 
   const inTransitVehicles = useMemo(() => {
     return (vehicles || []).filter((v) => {
@@ -60,31 +62,10 @@ function Dashboard() {
   }, [vehicles, selectedVehicleId]);
 
   const previewVehicle = selectedVehicle || inTransitVehicles[0] || null;
-  const [previewTelemetry, setPreviewTelemetry] = useState([]);
-
-  useEffect(() => {
-    if (!previewVehicle?.id) {
-      setPreviewTelemetry([]);
-      return;
-    }
-    let cancelled = false;
-    api(`/vehicles/${encodeURIComponent(previewVehicle.id)}/telemetry`)
-      .then((rows) => {
-        if (!cancelled && Array.isArray(rows)) {
-          setPreviewTelemetry(rows);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setPreviewTelemetry([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [previewVehicle?.id]);
+  const previewTelemetry = useVehicleTelemetry(previewVehicle?.id);
 
   if (!summary) return <p className="text-secondary">Loading dashboard...</p>;
 
-  const inTransit = (shipments.data || []).filter((s) => s.status === "In Transit").slice(0, 5);
   const recentAlerts = [...(liveAlerts || [])]
     .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
     .slice(0, 2);
@@ -332,11 +313,6 @@ function Dashboard() {
                       <td><StatusBadge status={s.displayStatus} /></td>
                     </tr>
                   ))}
-                  {visibleShipments.length === 0 && (
-                    <tr>
-                      <td colSpan="5" className="text-center text-secondary py-4">No shipments match this status.</td>
-                    </tr>
-                  )}
                   {visibleShipments.length === 0 && (
                     <tr>
                       <td colSpan="5" className="text-center text-secondary py-4">

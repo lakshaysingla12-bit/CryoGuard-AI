@@ -1,37 +1,19 @@
-import { useEffect, useState } from "react";
-import { api } from "../api/client";
-import { useLive } from "../context/LiveContext.jsx";
-import PageHeader from "../components/PageHeader.jsx";
-import AiPredictionCard from "../../../../src/components/AiPredictionCard.jsx";
-import { useTheme } from "../context/ThemeContext.jsx";
+import { useState } from "react";
+import { useLive } from "@manager/context/LiveContext.jsx";
+import { useVehicleTelemetry } from "@manager/hooks/useFleetTelemetry.js";
+import PageHeader from "@shared/components/Feedback/PageHeader.jsx";
+import AiPredictionCard from "@shared/components/AiPredictionCard.jsx";
+import { useTheme } from "@shared/contexts/ThemeContext.jsx";
 
 function AiPredictions() {
   const { theme } = useTheme();
   const { vehicles } = useLive();
   const activeVehicles = (vehicles || []).filter((v) => v.status === "In Transit");
   const [selectedId, setSelectedId] = useState("");
-  const [telemetryByVehicle, setTelemetryByVehicle] = useState({});
 
   const selectedVehicle =
     activeVehicles.find((v) => v.id === selectedId) || activeVehicles[0] || null;
-
-  useEffect(() => {
-    if (!selectedVehicle?.id) return;
-    let cancelled = false;
-    api(`/vehicles/${encodeURIComponent(selectedVehicle.id)}/telemetry`)
-      .then((rows) => {
-        if (!cancelled && Array.isArray(rows)) {
-          setTelemetryByVehicle((prev) => ({
-            ...prev,
-            [selectedVehicle.id]: rows,
-          }));
-        }
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedVehicle?.id]);
+  const selectedTelemetry = useVehicleTelemetry(selectedVehicle?.id);
 
   return (
     <>
@@ -83,7 +65,7 @@ function AiPredictions() {
               </small>
               <AiPredictionCard
                 theme={theme}
-                telemetry={telemetryByVehicle[selectedVehicle.id] || []}
+                telemetry={selectedTelemetry}
                 tempMax={selectedVehicle.maxTemp}
                 batchId={selectedVehicle.shipmentId || selectedVehicle.id}
               />

@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AlertTriangle } from "lucide-react";
-import { api } from "../api/client.js";
-import PageHeader from "../components/PageHeader.jsx";
-import StatsRow from "../components/StatsRow.jsx";
-import StatusBadge from "../components/StatusBadge.jsx";
-import WorkerTasksPanel from "../components/WorkerTasksPanel.jsx";
-import useFetch from "../context/useFetch.js";
-import { useLive } from "../context/LiveContext.jsx";
-import { formatDateTime } from "../utils";
+import { api } from "@manager/api/client.js";
+import PageHeader from "@shared/components/Feedback/PageHeader.jsx";
+import StatsRow from "@shared/components/Feedback/StatsRow.jsx";
+import StatusBadge from "@shared/components/Feedback/StatusBadge.jsx";
+import WorkerTasksPanel from "@manager/components/WorkerTasksPanel.jsx";
+import { useFetch } from "@shared/hooks/useFetch.js";
+import { useLive } from "@manager/context/LiveContext.jsx";
+import { formatDateTime, getInitials } from "@shared/utils/format.js";
 
 function WorkerProfile() {
   const { workerId } = useParams();
   const { tick, showToast } = useLive();
-  const { data: users } = useFetch("/users");
-  const { data: shipments, loading } = useFetch("/shipments", [tick]);
-  const { data: alerts, reload: reloadAlerts } = useFetch("/alerts", [tick]);
+  const { data: users } = useFetch(api, "/users");
+  const { data: shipments, loading } = useFetch(api, "/shipments", [tick]);
+  const { data: alerts, reload: reloadAlerts } = useFetch(api, "/alerts", [tick]);
   const [reviewingReportId, setReviewingReportId] = useState(null);
 
   async function reviewReport(report, reviewStatus) {
@@ -73,7 +73,7 @@ function WorkerProfile() {
 
       <div className="card-box mb-4 d-flex flex-wrap align-items-center gap-3">
         <div className="rounded-circle bg-info-subtle text-info-emphasis d-flex align-items-center justify-content-center fw-bold" style={{ width: 52, height: 52 }}>
-          {worker.name.split(" ").map((part) => part[0]).join("").slice(0, 2)}
+          {getInitials(worker.name)}
         </div>
         <div>
           <div className="fw-semibold">{worker.name}</div>

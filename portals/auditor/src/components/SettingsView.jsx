@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { LogOut, Monitor, Moon, RotateCcw, Sun } from "lucide-react";
-import { useTheme } from "../context/ThemeContext";
-import { resetDemoDatabase } from "../../../../src/api/cryoApi.js";
+import { useTheme } from "../../../../src/shared/contexts/ThemeContext.jsx";
+import { resetDemoDatabase } from "../../../../src/shared/api/cryoApi.js";
 
 export default function SettingsView({ theme: propTheme, onToggleTheme, onLogout }) {
   const { theme: contextTheme, setTheme } = useTheme();

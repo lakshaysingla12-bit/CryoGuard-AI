@@ -1,6 +1,6 @@
 import React from "react";
-import UnifiedTripMap from "../../../../src/components/UI/UnifiedTripMap";
-import { useTheme } from "../context/ThemeContext";
+import UnifiedTripMap from "../../../../src/shared/components/Map/UnifiedTripMap.jsx";
+import { useTheme } from "../../../../src/shared/contexts/ThemeContext.jsx";
 
 export default function LiveFleetMap({
   vehicles = [],
