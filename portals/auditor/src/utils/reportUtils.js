@@ -1,39 +1,10 @@
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
+import {
+  renderPdfTable as renderTable,
+  createPdfDocument,
+  exportRowsToCSV,
+} from "../../../../src/shared/services/pdfReportService.js";
 
-function renderTable(doc, options) {
-  if (typeof autoTable === "function") {
-    autoTable(doc, options);
-  } else if (autoTable && typeof autoTable.default === "function") {
-    autoTable.default(doc, options);
-  } else if (typeof doc.autoTable === "function") {
-    doc.autoTable(options);
-  }
-}
-
-/**
- * Exports tabular data array to a downloadable CSV file.
- */
-export function exportToCSV(filename, rows) {
-  const processRow = (row) => {
-    return row.map(val => {
-      let v = val === null || val === undefined ? "" : String(val);
-      if (v.includes(",") || v.includes('"') || v.includes("\n")) {
-        v = `"${v.replace(/"/g, '""')}"`;
-      }
-      return v;
-    }).join(",");
-  };
-
-  const csvContent = "data:text/csv;charset=utf-8," + rows.map(processRow).join("\n");
-  const encodedUri = encodeURI(csvContent);
-  const link = document.createElement("a");
-  link.setAttribute("href", encodedUri);
-  link.setAttribute("download", filename);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-}
+export const exportToCSV = exportRowsToCSV;
 
 /**
  * Generates an official GxP Goods Receiving Note (GRN) PDF.
@@ -41,7 +12,7 @@ export function exportToCSV(filename, rows) {
 export function generateGRN(consignment, options = {}) {
   try {
     const c = consignment;
-    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const doc = createPdfDocument("portrait");
     const now = options.timestamp || new Date().toLocaleString("en-US", {
       year: "numeric",
       month: "long",
@@ -265,7 +236,7 @@ export function generateGRN(consignment, options = {}) {
  */
 export function generateLedgerReportPDF(entries, dateRangeLabel = "Today") {
   try {
-    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const doc = createPdfDocument("landscape");
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
     const now = new Date().toLocaleString("en-US", {
@@ -373,15 +344,15 @@ export function generateLedgerReportPDF(entries, dateRangeLabel = "Today") {
         if (data.section === "body") {
           if (data.column.index === 8) {
             if (String(data.cell.raw).includes("Compliant")) {
-              data.cell.styles.textColor = [16, 185, 129];
+              data.cell.styles.textColor = "#10B981";
               data.cell.styles.fontStyle = "bold";
             } else if (String(data.cell.raw).includes("Deviation")) {
-              data.cell.styles.textColor = [244, 63, 94];
+              data.cell.styles.textColor = "#F43F5E";
               data.cell.styles.fontStyle = "bold";
             }
           }
           if (data.column.index === 7 && String(data.cell.raw).includes("Breach")) {
-            data.cell.styles.textColor = [244, 63, 94];
+            data.cell.styles.textColor = "#F43F5E";
             data.cell.styles.fontStyle = "bold";
           }
         }
@@ -433,7 +404,7 @@ export function generateLedgerReportPDF(entries, dateRangeLabel = "Today") {
 export function generateTripSummaryPDF(consignment) {
   try {
     const c = consignment;
-    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const doc = createPdfDocument("portrait");
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
     const now = new Date().toLocaleString("en-US", {

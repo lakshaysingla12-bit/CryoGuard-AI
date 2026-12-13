@@ -80,7 +80,6 @@ body[data-theme="dark"],
 .cg-shell[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Separated Cohesive Dark Surfaces */
   --cg-bg-main: #0f1624;
   --cg-bg-side: #141d2e;
   --cg-bg-card: #182235;
@@ -90,7 +89,6 @@ body[data-theme="dark"],
   --cg-bg-input: #121a2a;
   --cg-bg-hover: #222f47;
 
-  /* Coordinated Soft Blue Accents for Dark Mode */
   --cg-primary: #789dbf;
   --cg-primary-hover: #6489ac;
   --cg-secondary-accent: #91aec9;

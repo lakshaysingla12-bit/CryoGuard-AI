@@ -1,6 +1,10 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { Download, Eye, ShieldCheck, Search } from "lucide-react";
+import { useDebounce } from "@shared/hooks/useDebounce.js";
+import { usePagination } from "@shared/hooks/usePagination.js";
+import Pagination from "@shared/components/ui/Pagination/Pagination.jsx";
+import Tabs from "@shared/components/ui/Tabs/Tabs.jsx";
 import { generateGRN } from "../utils/reportUtils";
 
 export default function GRNReportsView({ consignments: propConsignments, onPreviewGRN, onToast }) {
@@ -8,18 +12,30 @@ export default function GRNReportsView({ consignments: propConsignments, onPrevi
   const consignments = propConsignments || reduxConsignments || [];
 
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 180);
   const [filter, setFilter] = useState("all");
 
   const filtered = consignments.filter((c) => {
+    const q = debouncedSearch.toLowerCase();
     const matchSearch =
-      c.id.toLowerCase().includes(search.toLowerCase()) ||
-      c.drugName.toLowerCase().includes(search.toLowerCase()) ||
-      c.carrierDriver.toLowerCase().includes(search.toLowerCase());
+      c.id.toLowerCase().includes(q) ||
+      c.drugName.toLowerCase().includes(q) ||
+      c.carrierDriver.toLowerCase().includes(q);
 
     if (filter === "admitted") return matchSearch && c.receiverDisposition === "ADMITTED";
     if (filter === "quarantined") return matchSearch && c.receiverDisposition === "QUARANTINED";
     return matchSearch;
   });
+
+  const {
+    pageItems: pagedNotes,
+    currentPage,
+    totalPages,
+    totalItems,
+    startIndex,
+    endIndex,
+    setPage,
+  } = usePagination(filtered, { pageSize: 15, resetKey: `${filter}:${debouncedSearch}` });
 
   const handleDownload = (c) => {
     generateGRN(c);
@@ -57,30 +73,23 @@ export default function GRNReportsView({ consignments: propConsignments, onPrevi
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className="reports-tabs">
-          <button
-            className={`tab-btn ${filter === "all" ? "tab-btn--active" : ""}`}
-            onClick={() => setFilter("all")}
-          >
-            All Notes ({consignments.length})
-          </button>
-          <button
-            className={`tab-btn ${filter === "admitted" ? "tab-btn--active" : ""}`}
-            onClick={() => setFilter("admitted")}
-          >
-            Admitted ({consignments.filter((c) => c.receiverDisposition === "ADMITTED").length})
-          </button>
-          <button
-            className={`tab-btn ${filter === "quarantined" ? "tab-btn--active" : ""}`}
-            onClick={() => setFilter("quarantined")}
-          >
-            Quarantined ({consignments.filter((c) => c.receiverDisposition === "QUARANTINED").length})
-          </button>
-        </div>
+        <Tabs
+          items={[
+            { value: "all", label: "All Notes", count: consignments.length },
+            { value: "admitted", label: "Admitted", count: consignments.filter((c) => c.receiverDisposition === "ADMITTED").length },
+            { value: "quarantined", label: "Quarantined", count: consignments.filter((c) => c.receiverDisposition === "QUARANTINED").length },
+          ]}
+          value={filter}
+          onChange={setFilter}
+          ariaLabel="Filter GRN archive"
+          className="reports-tabs"
+          buttonClassName="tab-btn"
+          activeClassName="tab-btn--active"
+        />
       </div>
 
       <div className="reports-grid">
-        {filtered.map((c) => {
+        {pagedNotes.map((c) => {
           const isAdmitted = c.receiverDisposition === "ADMITTED";
           const isQuarantined = c.receiverDisposition === "QUARANTINED";
 
@@ -147,6 +156,16 @@ export default function GRNReportsView({ consignments: propConsignments, onPrevi
           );
         })}
       </div>
+
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        startIndex={startIndex}
+        endIndex={endIndex}
+        onPageChange={setPage}
+        itemLabel="GRN notes"
+      />
     </div>
   );
 }
