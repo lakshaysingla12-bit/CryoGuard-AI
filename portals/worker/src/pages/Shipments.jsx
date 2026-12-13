@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, Clock, Download, Package, Search, Truck } 
 import { useWorker } from "@worker/context/WorkerContext.jsx";
 import { useDebounce } from "@shared/hooks/useDebounce.js";
 import { usePagination } from "@shared/hooks/usePagination.js";
+import { downloadDriverShipmentPdf } from "@shared/services/pdfReportService.js";
 import Pagination from "@shared/components/ui/Pagination/Pagination.jsx";
 import Tabs from "@shared/components/ui/Tabs/Tabs.jsx";
 import { isShipmentCompletedForDriver } from "@shared/constants/statusConstants.js";
@@ -91,27 +92,7 @@ function Shipments() {
   } = usePagination(visibleShipments, { pageSize: 15, resetKey: `${activeFilter}:${debouncedSearch}` });
 
   const handleDownload = (shipment) => {
-    const text = [
-      "CRYOGUARD AI - DRIVER SHIPMENT SUMMARY",
-      "--------------------------------------",
-      `Shipment ID: ${shipment.id}`,
-      `Driver: ${worker?.name || "Driver"} (${worker?.id || "—"})`,
-      `Cargo: ${shipment.cargo}`,
-      `Route: ${shipment.route}`,
-      `Vehicle: ${shipment.vehicle}`,
-      `Safe temperature range: ${shipment.minTemp}°C to ${shipment.maxTemp}°C`,
-      `Current temperature: ${shipment.temperature}°C`,
-      `Delivery status: ${shipment.status}`,
-      `Receiving disposition: ${shipment.receiverDisposition}`,
-      `Started: ${shipment.started}`,
-    ].join("\n");
-
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${shipment.id}-driver-summary.txt`;
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadDriverShipmentPdf(shipment, worker);
   };
 
   return (

@@ -1,6 +1,10 @@
 import {
+  PDF_THEME,
+  applyPdfFooters,
   createPdfDocument,
   drawReportHeaderBanner,
+  drawSectionHeading,
+  getPdfTableThemeDefaults,
   renderPdfTable,
 } from "@shared/services/pdfReportService.js";
 
@@ -10,16 +14,19 @@ import {
 export async function downloadFile(_path, filename = "cryoguard-report.pdf", report = {}) {
   const safeReport = report && typeof report === "object" ? report : {};
   const pdf = createPdfDocument("portrait");
-  const pageWidth = pdf.internal.pageSize.getWidth();
-  const pageHeight = pdf.internal.pageSize.getHeight();
   const generatedAt = new Date().toLocaleString("en-IN");
+  const refId = safeReport.id || safeReport.shipmentId || "N/A";
 
   drawReportHeaderBanner(pdf, {
-    height: 34,
+    height: 36,
     title: "CryoGuard AI",
     subtitle: "SHIPMENT & COLD-CHAIN COMPLIANCE REPORT",
-    meta: `Reference: ${safeReport.id || safeReport.shipmentId || "N/A"}  |  Generated: ${generatedAt}`,
+    meta: `Reference: ${refId}  |  Generated: ${generatedAt}`,
+    badgeTitle: "COMPLIANCE",
+    badgeSubtitle: safeReport.displayStatus || safeReport.status || "Audit Record",
   });
+
+  const y = drawSectionHeading(pdf, "1. Shipment & Cold-Chain Verification", 45);
 
   const details = [
     ["Report Title", safeReport.title || "Shipment compliance report"],
@@ -48,35 +55,38 @@ export async function downloadFile(_path, filename = "cryoguard-report.pdf", rep
     ["Audit Notes", safeReport.auditNotes || safeReport.notes || "—"],
   ];
 
-  renderPdfTable(pdf, {
-    startY: 42,
-    head: [["Attribute", "Recorded Value"]],
-    body: details,
-    theme: "grid",
-    styles: {
-      fontSize: 9,
-      cellPadding: 2.8,
-      textColor: [15, 23, 42],
-      lineColor: [203, 213, 225],
-      lineWidth: 0.2,
-    },
-    headStyles: {
-      fillColor: [15, 23, 42],
-      textColor: [56, 189, 248],
-      fontStyle: "bold",
-    },
-    columnStyles: {
-      0: { fontStyle: "bold", cellWidth: 52, fillColor: [241, 245, 249] },
-    },
-    alternateRowStyles: {
-      fillColor: [248, 250, 252],
-    },
-    margin: { left: 14, right: 14 },
-  });
+  renderPdfTable(
+    pdf,
+    getPdfTableThemeDefaults({
+      startY: y,
+      head: [["Attribute", "Recorded Value"]],
+      body: details,
+      styles: { fontSize: 8.8, cellPadding: 2.8 },
+      columnStyles: {
+        0: { fontStyle: "bold", cellWidth: 54, fillColor: PDF_THEME.bgSurface, textColor: PDF_THEME.blueDeep },
+      },
+      didParseCell: (data) => {
+        if (data.section === "body" && data.column.index === 1) {
+          const val = String(data.cell.raw || "");
+          if (val === "Yes" || val.includes("ADMITTED")) {
+            data.cell.styles.textColor = PDF_THEME.success;
+            data.cell.styles.fillColor = PDF_THEME.successBg;
+            data.cell.styles.fontStyle = "bold";
+          } else if (val === "No" || val.includes("QUARANTINED")) {
+            data.cell.styles.textColor = PDF_THEME.danger;
+            data.cell.styles.fillColor = PDF_THEME.dangerBg;
+            data.cell.styles.fontStyle = "bold";
+          }
+        }
+      },
+    })
+  );
 
-  pdf.setFontSize(8);
-  pdf.setTextColor(100, 116, 139);
-  pdf.text("CryoGuard AI — Cold-Chain Monitoring & Quality Assurance Platform", pageWidth > 0 ? 14 : 14, pageHeight - 10);
+  applyPdfFooters(pdf, {
+    leftText: "CryoGuard AI — Cold-Chain Monitoring & Quality Assurance Platform",
+    subLeftText: `Shipment Compliance Record · Ref ${refId}`,
+    rightMeta: `Generated: ${generatedAt}`,
+  });
 
   const safeName = String(filename || "cryoguard-report").replace(/\.(pdf|txt)$/i, "") + ".pdf";
   pdf.save(safeName);
@@ -94,8 +104,6 @@ export async function downloadDashboardSummaryPdf({
   user = null,
 } = {}) {
   const pdf = createPdfDocument("portrait");
-  const pageWidth = pdf.internal.pageSize.getWidth();
-  const pageHeight = pdf.internal.pageSize.getHeight();
   const generatedAt = new Date().toLocaleString("en-IN");
 
   drawReportHeaderBanner(pdf, {
@@ -103,14 +111,11 @@ export async function downloadDashboardSummaryPdf({
     title: "CryoGuard AI — Fleet Operations Report",
     subtitle: `${user?.companyName || "Fleet Operations"}${user?.companyId ? ` (${user.companyId})` : ""}`,
     meta: `Manager: ${user?.name || "Fleet Manager"}  |  Generated: ${generatedAt}`,
+    badgeTitle: "OPERATIONS",
+    badgeSubtitle: "Executive Summary",
   });
 
-  let y = 44;
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(11);
-  pdf.setTextColor(15, 23, 42);
-  pdf.text("1. Operational KPI Summary", 14, y);
-  y += 3;
+  let y = drawSectionHeading(pdf, "1. Operational KPI Summary", 45);
 
   const kpiRows = [
     ["Active Shipments", String(summary?.activeShipments ?? 0), "Delivered Shipments", String(summary?.deliveredCount ?? 0)],
@@ -119,26 +124,25 @@ export async function downloadDashboardSummaryPdf({
     ["On-Time Delivery", `${summary?.onTimePercent ?? 96}%`, "Total Tracked Shipments", String(shipments.length)],
   ];
 
-  renderPdfTable(pdf, {
-    startY: y,
-    head: [["Metric", "Value", "Metric", "Value"]],
-    body: kpiRows,
-    theme: "grid",
-    styles: { fontSize: 8.5, cellPadding: 2.5, textColor: [15, 23, 42] },
-    headStyles: { fillColor: [15, 23, 42], textColor: [56, 189, 248], fontStyle: "bold" },
-    columnStyles: {
-      0: { fontStyle: "bold", fillColor: [241, 245, 249] },
-      2: { fontStyle: "bold", fillColor: [241, 245, 249] },
-    },
-    margin: { left: 14, right: 14 },
-  });
+  renderPdfTable(
+    pdf,
+    getPdfTableThemeDefaults({
+      startY: y,
+      head: [["Metric", "Value", "Metric", "Value"]],
+      body: kpiRows,
+      styles: { fontSize: 8.4, cellPadding: 2.5 },
+      columnStyles: {
+        0: { fontStyle: "bold", cellWidth: 46, fillColor: PDF_THEME.bgSurface, textColor: PDF_THEME.blueDeep },
+        1: { fontStyle: "bold", cellWidth: 45 },
+        2: { fontStyle: "bold", cellWidth: 46, fillColor: PDF_THEME.bgSurface, textColor: PDF_THEME.blueDeep },
+        3: { fontStyle: "bold", cellWidth: 45 },
+      },
+    })
+  );
 
-  y = (pdf.lastAutoTable?.finalY || 80) + 8;
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(11);
-  pdf.setTextColor(15, 23, 42);
-  pdf.text("2. Fleet Shipments Overview", 14, y);
-  y += 3;
+  y = drawSectionHeading(pdf, "2. Fleet Shipments Overview", (pdf.lastAutoTable?.finalY || 82) + 8, {
+    minSpaceNeeded: 32,
+  });
 
   const shipmentRows =
     shipments.length > 0
@@ -153,27 +157,41 @@ export async function downloadDashboardSummaryPdf({
         ])
       : [["—", "No shipment records available", "—", "—", "—", "—", "—"]];
 
-  renderPdfTable(pdf, {
-    startY: y,
-    head: [["Shipment", "Cargo", "Route", "Vehicle", "Temp", "Lifecycle", "Disposition"]],
-    body: shipmentRows,
-    theme: "grid",
-    styles: { fontSize: 7.8, cellPadding: 2, textColor: [15, 23, 42] },
-    headStyles: { fillColor: [15, 23, 42], textColor: [56, 189, 248], fontStyle: "bold" },
-    alternateRowStyles: { fillColor: [248, 250, 252] },
-    margin: { left: 14, right: 14 },
-  });
+  renderPdfTable(
+    pdf,
+    getPdfTableThemeDefaults({
+      startY: y,
+      head: [["Shipment", "Cargo", "Route", "Vehicle", "Temp", "Lifecycle", "Disposition"]],
+      body: shipmentRows,
+      styles: { fontSize: 7.5, cellPadding: 2 },
+      headStyles: { fontSize: 7.4 },
+      columnStyles: {
+        0: { cellWidth: 22, fontStyle: "bold" },
+        1: { cellWidth: 32 },
+        2: { cellWidth: 42 },
+        3: { cellWidth: 18 },
+        4: { cellWidth: 15 },
+        5: { cellWidth: 26 },
+        6: { cellWidth: 27 },
+      },
+      didParseCell: (data) => {
+        if (data.section === "body" && data.column.index === 6) {
+          const val = String(data.cell.raw || "");
+          if (val.includes("ADMITTED")) {
+            data.cell.styles.textColor = PDF_THEME.success;
+            data.cell.styles.fontStyle = "bold";
+          } else if (val.includes("QUARANTINED")) {
+            data.cell.styles.textColor = PDF_THEME.danger;
+            data.cell.styles.fontStyle = "bold";
+          }
+        }
+      },
+    })
+  );
 
-  y = (pdf.lastAutoTable?.finalY || 140) + 8;
-  if (y > pageHeight - 40) {
-    pdf.addPage();
-    y = 20;
-  }
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(11);
-  pdf.setTextColor(15, 23, 42);
-  pdf.text("3. Active Fleet Alerts", 14, y);
-  y += 3;
+  y = drawSectionHeading(pdf, "3. Active Fleet Alerts", (pdf.lastAutoTable?.finalY || 140) + 8, {
+    minSpaceNeeded: 32,
+  });
 
   const openAlertsList = (alerts || []).filter((a) => !a.resolved);
   const alertRows =
@@ -187,25 +205,45 @@ export async function downloadDashboardSummaryPdf({
         ])
       : [["—", "—", "All Clear", "Normal", "No active unresolved alerts at this time."]];
 
-  renderPdfTable(pdf, {
-    startY: y,
-    head: [["Vehicle", "Shipment", "Type", "Severity", "Details"]],
-    body: alertRows,
-    theme: "grid",
-    styles: { fontSize: 8, cellPadding: 2.2, textColor: [15, 23, 42] },
-    headStyles: { fillColor: [15, 23, 42], textColor: [56, 189, 248], fontStyle: "bold" },
-    alternateRowStyles: { fillColor: [248, 250, 252] },
-    margin: { left: 14, right: 14 },
-  });
+  renderPdfTable(
+    pdf,
+    getPdfTableThemeDefaults({
+      startY: y,
+      head: [["Vehicle", "Shipment", "Type", "Severity", "Details"]],
+      body: alertRows,
+      styles: { fontSize: 7.8, cellPadding: 2.2 },
+      headStyles: { fontSize: 7.6 },
+      columnStyles: {
+        0: { cellWidth: 22, fontStyle: "bold" },
+        1: { cellWidth: 24 },
+        2: { cellWidth: 32 },
+        3: { cellWidth: 22 },
+        4: { cellWidth: 82 },
+      },
+      didParseCell: (data) => {
+        if (data.section === "body" && data.column.index === 3) {
+          const sev = String(data.cell.raw || "").toLowerCase();
+          if (sev.includes("critical") || sev.includes("high")) {
+            data.cell.styles.textColor = PDF_THEME.danger;
+            data.cell.styles.fillColor = PDF_THEME.dangerBg;
+            data.cell.styles.fontStyle = "bold";
+          } else if (sev.includes("warn")) {
+            data.cell.styles.textColor = PDF_THEME.warning;
+            data.cell.styles.fillColor = PDF_THEME.warningBg;
+            data.cell.styles.fontStyle = "bold";
+          } else if (sev.includes("normal")) {
+            data.cell.styles.textColor = PDF_THEME.success;
+          }
+        }
+      },
+    })
+  );
 
-  const totalPages = pdf.internal.getNumberOfPages();
-  for (let p = 1; p <= totalPages; p++) {
-    pdf.setPage(p);
-    pdf.setFontSize(7.5);
-    pdf.setTextColor(100, 116, 139);
-    pdf.text("CryoGuard AI — Fleet Operations Summary", 14, pageHeight - 8);
-    pdf.text(`Page ${p} of ${totalPages}`, pageWidth - 14, pageHeight - 8, { align: "right" });
-  }
+  applyPdfFooters(pdf, {
+    leftText: "CryoGuard AI — Fleet Operations Summary",
+    subLeftText: user?.companyName ? `${user.companyName} · Cold-Chain Logistics Platform` : "Cold-Chain Logistics Platform",
+    rightMeta: `Generated: ${generatedAt}`,
+  });
 
   const stamp = new Date().toISOString().slice(0, 10);
   pdf.save(`CryoGuard_Dashboard_Report_${stamp}.pdf`);
