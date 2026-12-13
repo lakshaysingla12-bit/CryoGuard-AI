@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { api, getToken, setToken, clearToken } from "../api/client";
+import { api, getToken, setToken, clearToken } from "@manager/api/client.js";
 
 const AuthContext = createContext(null);
 

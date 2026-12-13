@@ -4,37 +4,68 @@ import {
   fetchCollection,
   patchResource,
   subscribeToDataSync,
-} from "../../../../src/api/cryoApi.js";
-import { isShipmentCompletedForDriver } from "../../../../src/utils/statusConstants.js";
+} from "@shared/api/cryoApi.js";
+import { isShipmentCompletedForDriver } from "@shared/constants/statusConstants.js";
 
 const WorkerContext = createContext(null);
 
-export function WorkerProvider({ children }) {
-  const [worker, setWorker] = useState(() => {
-    try {
-      const session = JSON.parse(localStorage.getItem("cryoguard_demo_session") || "null");
-      if (String(session?.role || "").toLowerCase() === "worker") {
-        return { phone: "", ...session.user };
-      }
-    } catch {
-      // Keep local preview profile when storage is unavailable
-    }
-    return {
-      id: "DR-MCPE-001-01",
-      name: "Priya Singh",
-      email: "worker@example.com",
-      phone: "+91 98765 10000",
-      role: "Driver",
-      companyId: "MCPE-001",
-      companyName: "Mumbai Coastal Protein Exports",
-      companyManagerId: "cmgr-001",
-      companyManagerName: "Arvind Kapoor",
-      sourceName: "Mumbai Frozen Foods Processing Plant",
-      location: "Mumbai",
-      vehicleId: "TRK-01",
-      assignedShipmentId: "SHP-1021",
+export const DEFAULT_WORKER_PROFILE = {
+  id: "DR-MCPE-001-01",
+  accountId: "DR-MCPE-001-01",
+  name: "Priya Singh",
+  email: "worker@example.com",
+  phone: "+91 98765 10000",
+  role: "Driver",
+  companyId: "MCPE-001",
+  companyName: "Mumbai Coastal Protein Exports",
+  companyManagerId: "cmgr-001",
+  companyManagerName: "Arvind Kapoor",
+  sourceName: "Mumbai Frozen Foods Processing Plant",
+  location: "Mumbai",
+  vehicleId: "TRK-01",
+  assignedShipmentId: "SHP-1021",
+};
+
+export function resolveWorkerSession() {
+  let session = null;
+  try {
+    session = JSON.parse(localStorage.getItem("cryoguard_demo_session") || "null");
+  } catch {
+    session = null;
+  }
+  if (String(session?.role || "").toLowerCase() !== "worker") {
+    session = {
+      role: "worker",
+      accountId: DEFAULT_WORKER_PROFILE.id,
+      user: { ...DEFAULT_WORKER_PROFILE },
     };
-  });
+    try {
+      localStorage.setItem("cryoguard_demo_session", JSON.stringify(session));
+      localStorage.setItem("cryoguard_token", `demo-token:${DEFAULT_WORKER_PROFILE.id}:company:${DEFAULT_WORKER_PROFILE.companyId}`);
+    } catch {
+      // ignore storage errors
+    }
+  } else if (["DR-129", "DR-001", "wrk-mcpe-001-01"].includes(session.user?.id)) {
+    session = {
+      ...session,
+      accountId: DEFAULT_WORKER_PROFILE.id,
+      user: { ...session.user, id: DEFAULT_WORKER_PROFILE.id, accountId: DEFAULT_WORKER_PROFILE.id, role: "Driver" },
+    };
+    try {
+      localStorage.setItem("cryoguard_demo_session", JSON.stringify(session));
+      localStorage.setItem("cryoguard_token", `demo-token:${DEFAULT_WORKER_PROFILE.id}:company:${session.user.companyId || DEFAULT_WORKER_PROFILE.companyId}`);
+    } catch {
+      // Keep this tab working even when storage is unavailable.
+    }
+  }
+  return session;
+}
+
+export function WorkerProvider({ children }) {
+  const [worker, setWorker] = useState(() => ({
+    phone: "",
+    ...(resolveWorkerSession()?.user || DEFAULT_WORKER_PROFILE),
+  }));
 
   const [assignments, setAssignments] = useState([]);
   const [shipments, setShipments] = useState([]);

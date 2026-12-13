@@ -1,7 +1,6 @@
 /**
  * Shared JSON Server REST API Client & Cross-Portal Sync Utilities
- * All portals share db.json on JSON Server via Vite's /api proxy locally,
- * and seamlessly use the shared localStorage Fake Web API on static hosts (Vercel).
+ * Supports retry for idempotent GET requests and automatic fallback to fakeWebApi.
  */
 
 import {
@@ -20,6 +19,24 @@ try {
   }
 } catch {
   syncChannel = null;
+}
+
+function waitWithSignal(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
 }
 
 export function broadcastDataSync(entity, payload = {}) {
@@ -67,8 +84,28 @@ export function subscribeToDataSync(callback) {
   };
 }
 
-export async function apiRequest(path, { method = "GET", body, signal } = {}) {
-  return smartApiRequest(path, { method, body, signal });
+export async function apiRequest(path, { method = "GET", body, signal, retries } = {}) {
+  // Defensive: ensure path is a string
+  if (typeof path !== "string") {
+    console.error("[apiRequest] Invalid path type:", typeof path, path);
+    throw new Error(`apiRequest expects a string path, got ${typeof path}`);
+  }
+  
+  const verb = String(method || "GET").toUpperCase();
+  const maxRetries = typeof retries === "number" ? retries : verb === "GET" ? 1 : 0;
+  let attempt = 0;
+
+  while (true) {
+    try {
+      return await smartApiRequest(path, { method: verb, body, signal });
+    } catch (err) {
+      if (err?.name === "AbortError" || signal?.aborted) throw err;
+      const nonRetryable = err?.status && err.status >= 400 && err.status < 500;
+      if (attempt >= maxRetries || nonRetryable) throw err;
+      attempt += 1;
+      await waitWithSignal(200 * attempt, signal);
+    }
+  }
 }
 
 export async function resetDemoDatabase() {
@@ -89,11 +126,19 @@ export function buildQuery(params = {}) {
 }
 
 export async function fetchCollection(resource, params = {}, options = {}) {
+  if (typeof resource !== "string") {
+    console.error("[fetchCollection] Invalid resource type:", typeof resource, resource);
+    throw new Error(`fetchCollection expects a string resource, got ${typeof resource}`);
+  }
   const query = buildQuery({ ...params, _: Date.now() });
   return apiRequest(`/${resource}${query}`, options);
 }
 
 export async function patchResource(resource, id, updates, syncEntity = resource) {
+  if (typeof resource !== "string") {
+    console.error("[patchResource] Invalid resource type:", typeof resource, resource);
+    throw new Error(`patchResource expects a string resource, got ${typeof resource}`);
+  }
   const result = await apiRequest(
     `/${resource}/${encodeURIComponent(id)}`,
     { method: "PATCH", body: updates }
@@ -103,6 +148,10 @@ export async function patchResource(resource, id, updates, syncEntity = resource
 }
 
 export async function postResource(resource, payload, syncEntity = resource) {
+  if (typeof resource !== "string") {
+    console.error("[postResource] Invalid resource type:", typeof resource, resource);
+    throw new Error(`postResource expects a string resource, got ${typeof resource}`);
+  }
   const result = await apiRequest(`/${resource}`, {
     method: "POST",
     body: payload,
@@ -111,9 +160,6 @@ export async function postResource(resource, payload, syncEntity = resource) {
   return result;
 }
 
-/**
- * Shared messaging helpers reusing the db.json /messages collection.
- */
 export async function fetchConversationMessages({ workerId, facilityId, companyId } = {}) {
   const params = {};
   if (workerId) params.workerId = workerId;

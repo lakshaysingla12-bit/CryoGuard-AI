@@ -92,10 +92,6 @@ const consignmentsSlice = createSlice({
         }
       }
     },
-    addConsignment: (state, action) => {
-      state.items.unshift(action.payload);
-      state.activeId = action.payload.id;
-    },
     appendAuditNote: (state, action) => {
       const { id, noteText } = action.payload;
       const target = state.items.find((c) => c.id === id);
@@ -237,7 +233,6 @@ export const {
   quarantineConsignment,
   arriveAtGate,
   dockConsignment,
-  addConsignment,
   appendAuditNote,
 } = consignmentsSlice.actions;
 

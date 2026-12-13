@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { api } from "../api/client";
-import { subscribeToDataSync } from "../../../../src/api/cryoApi.js";
+import { api } from "@manager/api/client.js";
+import { subscribeToDataSync } from "@shared/api/cryoApi.js";
 
 const LiveContext = createContext(null);
 

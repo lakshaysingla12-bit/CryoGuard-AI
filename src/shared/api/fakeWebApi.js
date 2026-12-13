@@ -285,7 +285,6 @@ export async function ensureFakeDbSeeded() {
   if (!seedPromise) {
     seedPromise = fetchSeedData()
       .then((seed) => {
-        // Double-check in case another tab seeded while we were fetching
         const concurrent = readRawStore();
         if (concurrent) return concurrent;
         writeRawStore(seed);
@@ -299,9 +298,6 @@ export async function ensureFakeDbSeeded() {
   return seedPromise;
 }
 
-/**
- * Restores the shared localStorage database back to the original /db.json seed.
- */
 export async function resetFakeDatabase() {
   const seed = await fetchSeedData();
   writeRawStore(seed);
@@ -374,9 +370,6 @@ function enqueueMutation(task) {
   return run;
 }
 
-/**
- * Executes a REST request against the shared localStorage Fake Web API.
- */
 export async function fakeApiRequest(path, { method = "GET", body } = {}) {
   const verb = String(method || "GET").toUpperCase();
   const { resource, id, searchParams } = parseRoute(path);
@@ -482,12 +475,13 @@ export async function fakeApiRequest(path, { method = "GET", body } = {}) {
   });
 }
 
-/**
- * Smart request router:
- * - On localhost, uses json-server (/api) if running; falls back to Fake Web API if unreachable.
- * - On Vercel / production hosts, uses Fake Web API directly.
- */
 export async function smartApiRequest(path, { method = "GET", body, signal, headers } = {}) {
+  // Defensive: ensure path is a string to prevent async function resource error
+  if (typeof path !== "string") {
+    console.error("[smartApiRequest] Invalid path type:", typeof path, path);
+    throw new Error(`smartApiRequest expects a string path, got ${typeof path}`);
+  }
+  
   const useRemote = isLocalhost() && remoteApiAvailable !== false;
 
   if (useRemote) {
@@ -508,7 +502,6 @@ export async function smartApiRequest(path, { method = "GET", body, signal, head
       const contentType = response.headers.get("content-type") || "";
       const isJsonResponse = contentType.includes("application/json") || response.status === 204;
 
-      // In vite preview without json-server, /api/* can return 404 HTML
       if (response.status === 404 && !isJsonResponse) {
         remoteApiAvailable = false;
         return fakeApiRequest(path, { method, body });
@@ -522,14 +515,15 @@ export async function smartApiRequest(path, { method = "GET", body, signal, head
 
       if (!response.ok) {
         const errorText = await response.text().catch(() => "");
-        throw new Error(errorText || `API request failed (${response.status})`);
+        const err = new Error(errorText || `API request failed (${response.status})`);
+        err.status = response.status;
+        throw err;
       }
 
       if (response.status === 204) return null;
       return response.json();
     } catch (err) {
       if (err?.name === "AbortError") throw err;
-      // Network failure (json-server not running) -> switch to Fake Web API
       if (remoteApiAvailable === null || err instanceof TypeError) {
         remoteApiAvailable = false;
         return fakeApiRequest(path, { method, body });

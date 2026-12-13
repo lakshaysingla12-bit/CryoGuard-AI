@@ -1430,7 +1430,7 @@
     },
     {
       "id": "TRK-29",
-      "shipmentId": "SHP-1049",
+      "shipmentId": "",
       "category": "Frozen Foods & Meat",
       "cargo": "Cryo Seafood Export Lot #49",
       "driver": "Priya Singh",
@@ -1453,13 +1453,13 @@
       "eta": "1h 05m",
       "distanceLeft": "58 km",
       "lastPing": "Just now",
-      "status": "In Transit",
+      "status": "Idle",
       "tempStatus": "Normal",
       "speed": "55 km/h",
       "plate": "CG-38-XY-1229",
       "model": "Reefer Truck",
       "coolingHealth": 91,
-      "progress": 56,
+      "progress": 100,
       "lat": 18.7557,
       "lng": 73.4091,
       "mapPos": {
@@ -4672,7 +4672,7 @@
       "plate": "CG-21-XY-1292",
       "model": "Reefer Truck",
       "coolingHealth": 99,
-      "progress": 0,
+      "progress": 100,
       "lat": 27.0155,
       "lng": 75.547,
       "mapPos": {
@@ -4876,7 +4876,7 @@
       "plate": "CG-25-XY-1296",
       "model": "Reefer Truck",
       "coolingHealth": 97,
-      "progress": 0,
+      "progress": 100,
       "lat": 27.0155,
       "lng": 75.467,
       "mapPos": {
@@ -7370,9 +7370,9 @@
       "maxTemp": -18,
       "currentTemp": -18.9,
       "createdAt": "2026-12-07T07:45:00.000Z",
-      "status": "In Transit",
-      "displayStatus": "In Transit",
-      "progress": 56,
+      "status": "Delivered",
+      "displayStatus": "Delivered",
+      "progress": 100,
       "eta": "1h 05m",
       "priority": "Normal",
       "temperatureUnit": "°C",
@@ -7394,9 +7394,19 @@
       "destinationOrganizationId": "FAC-HYD-002",
       "destinationOrganizationName": "Hyderabad Vaccine Cold Chain Center",
       "destinationOrganizationType": "Pharmaceutical receiving facility",
-      "deliveryDate": "2026-10-21",
+      "deliveryDate": "2026-12-13",
       "sourceCompanyDescription": "Cold-chain pharmaceuticals & vaccines supplier based in Pune.",
-      "destinationDescription": "Receives pharmaceuticals & vaccines shipments."
+      "destinationDescription": "Receives pharmaceuticals & vaccines shipments.",
+      "gateArrived": true,
+      "gps": {
+        "lat": 18.5204,
+        "lng": 73.8567
+      },
+      "isDocked": true,
+      "tripStatus": "COMPLETED",
+      "deliveredAt": "2026-12-13T03:00:23.805Z",
+      "dockArrivalTime": "08:30 am",
+      "dockLocation": "Pune Terminal · Bay 01"
     },
     {
       "id": "SHP-1050",
@@ -8809,7 +8819,7 @@
       "vehicleId": "TRK-91",
       "workerId": "DR-123",
       "workerName": "Rohan Mehta",
-      "auditorId": "FAC-PUN-001",
+      "auditorId": "aud-001",
       "minTemp": -80,
       "maxTemp": -60,
       "currentTemp": -68.4,
@@ -8820,7 +8830,7 @@
       "gateArrived": true,
       "dockArrivalTime": "12:05 PM",
       "grnId": "GRN-SHP-1101",
-      "receiverDisposition": "PENDING",
+      "receiverDisposition": "ADMITTED",
       "progress": 100,
       "temperatureUnit": "°C",
       "destinationCity": "Pune",
@@ -8852,7 +8862,30 @@
           "humidity": 29
         }
       ],
-      "transitExcursionCount": 0
+      "transitExcursionCount": 0,
+      "storageLocation": "Ambient Plasma Depot (Controlled Room 20°C - 25°C)",
+      "auditNotes": "All thermal intervals verified within acceptable release tolerances.",
+      "auditedAt": "2026-12-13T03:56:08.548Z",
+      "aiDecisionSuggestion": {
+        "risk": "LOW",
+        "recommendation": "ADMIT",
+        "findings": [
+          "Temperature compliance: 3 readings within -80°C to -60°C.",
+          "Temperature fluctuation: -70.8°C to -68.4°C (2.4°C observed spread).",
+          "Cold-chain integrity: maintained in available readings.",
+          "Excursion duration: none observed in available readings.",
+          "Inspection observations: not recorded.",
+          "Shipment history: 3 temperature checkpoints available."
+        ],
+        "evidence": {
+          "telemetryCount": 3,
+          "excursionCount": 0,
+          "reportedExcursionCount": 0,
+          "min": -80,
+          "max": -60
+        }
+      },
+      "decisionOverrideReason": ""
     },
     {
       "id": "SHP-1102",
@@ -8864,17 +8897,17 @@
       "vehicleId": "TRK-92",
       "workerId": "DR-124",
       "workerName": "Sana Kulkarni",
-      "auditorId": "FAC-PUN-001",
+      "auditorId": "aud-001",
       "minTemp": 2,
       "maxTemp": 8,
       "currentTemp": 5.1,
       "createdAt": "2026-10-22T08:10:00.000Z",
-      "status": "In Transit · Awaiting Documentation",
-      "displayStatus": "In Transit · Awaiting Documentation",
-      "isDocked": false,
+      "status": "Delivered",
+      "displayStatus": "Delivered",
+      "isDocked": true,
       "grnId": "GRN-SHP-1102",
-      "receiverDisposition": "PENDING",
-      "progress": 72,
+      "receiverDisposition": "REJECTED",
+      "progress": 100,
       "eta": "45m",
       "temperatureUnit": "°C",
       "destinationCity": "Pune",
@@ -8907,7 +8940,42 @@
           "humidity": 44
         }
       ],
-      "transitExcursionCount": 0
+      "transitExcursionCount": 0,
+      "gateArrived": true,
+      "gps": {
+        "lat": 18.5204,
+        "lng": 73.8567
+      },
+      "tripStatus": "COMPLETED",
+      "deliveredAt": "2026-12-13T03:56:11.954Z",
+      "deliveryDate": "2026-12-13",
+      "dockArrivalTime": "09:26 AM",
+      "dockLocation": "Pune Terminal · Bay 01",
+      "quarantineReason": "Batch Rejected at Receiving Dock: Failed incoming quality inspection",
+      "capaCode": "CAPA-DEV-73785",
+      "quarantineBay": "Return-to-Sender Hold Dock R-01",
+      "auditNotes": "Incoming inspection failed. Batch rejected at receiving bay and returned/held.",
+      "auditedAt": "2026-12-13T03:56:14.718Z",
+      "aiDecisionSuggestion": {
+        "risk": "LOW",
+        "recommendation": "ADMIT",
+        "findings": [
+          "Temperature compliance: 3 readings within 2°C to 8°C.",
+          "Temperature fluctuation: 4.8°C to 5.1°C (0.3°C observed spread).",
+          "Cold-chain integrity: maintained in available readings.",
+          "Excursion duration: none observed in available readings.",
+          "Inspection observations: not recorded.",
+          "Shipment history: 3 temperature checkpoints available."
+        ],
+        "evidence": {
+          "telemetryCount": 3,
+          "excursionCount": 0,
+          "reportedExcursionCount": 0,
+          "min": 2,
+          "max": 8
+        }
+      },
+      "decisionOverrideReason": "Independent auditor verification: bench inspection confirms non-conformance despite passing telemetry."
     },
     {
       "id": "SHP-1103",
@@ -9085,18 +9153,18 @@
       "vehicleId": "TRK-96",
       "workerId": "DR-128",
       "workerName": "Mihir Patil",
-      "auditorId": "FAC-PUN-001",
+      "auditorId": "aud-001",
       "minTemp": 2,
       "maxTemp": 6,
       "currentTemp": 4.7,
       "createdAt": "2026-10-22T08:45:00.000Z",
-      "status": "Arrived at Facility · Awaiting Documentation",
-      "displayStatus": "Arrived at Facility · Awaiting Documentation",
-      "isDocked": false,
+      "status": "Delivered",
+      "displayStatus": "Delivered",
+      "isDocked": true,
       "gateArrived": true,
       "grnId": "GRN-SHP-1106",
-      "receiverDisposition": "PENDING",
-      "progress": 98,
+      "receiverDisposition": "QUARANTINED",
+      "progress": 100,
       "temperatureUnit": "°C",
       "destinationCity": "Pune",
       "destinationFacilityId": "FAC-PUN-001",
@@ -9128,7 +9196,41 @@
           "humidity": 46
         }
       ],
-      "transitExcursionCount": 0
+      "transitExcursionCount": 0,
+      "tripStatus": "COMPLETED",
+      "deliveredAt": "2026-12-13T03:30:27.752Z",
+      "deliveryDate": "2026-12-13",
+      "dockArrivalTime": "09:00 am",
+      "dockLocation": "Pune Terminal · Bay 01",
+      "gps": {
+        "lat": 18.5204,
+        "lng": 73.8567
+      },
+      "quarantineReason": "Physical Packaging Compromised: Damaged dry-ice packaging or broken tamper seal",
+      "capaCode": "CAPA-DEV-78122",
+      "quarantineBay": "Quarantine Isolation Vault Q-01 (Locked)",
+      "auditNotes": "Visual inspection revealed non-conformance. Batch segregated for QA investigation.",
+      "auditedAt": "2026-12-13T03:56:19.027Z",
+      "aiDecisionSuggestion": {
+        "risk": "LOW",
+        "recommendation": "ADMIT",
+        "findings": [
+          "Temperature compliance: 3 readings within 2°C to 6°C.",
+          "Temperature fluctuation: 4.3°C to 4.7°C (0.4°C observed spread).",
+          "Cold-chain integrity: maintained in available readings.",
+          "Excursion duration: none observed in available readings.",
+          "Inspection observations: not recorded.",
+          "Shipment history: 3 temperature checkpoints available."
+        ],
+        "evidence": {
+          "telemetryCount": 3,
+          "excursionCount": 0,
+          "reportedExcursionCount": 0,
+          "min": 2,
+          "max": 6
+        }
+      },
+      "decisionOverrideReason": "Independent auditor verification: bench inspection confirms non-conformance despite passing telemetry."
     }
   ],
   "alerts": [
@@ -9769,7 +9871,8 @@
       "shipmentId": "SHP-1021",
       "message": "tire punctured might lead to delay in shipment.",
       "createdAt": "2026-10-25T07:48:38.021Z",
-      "resolved": false
+      "resolved": true,
+      "status": "resolved"
     },
     {
       "id": "ALT-3090",
@@ -14016,6 +14119,132 @@
       "qualityCondition": "Good",
       "packagingCondition": "Intact",
       "auditNotes": "Receiving auditor verified temperature and cargo condition at delivery."
+    },
+    {
+      "id": "RPT-1797134168626",
+      "title": "Ultra-Cold Biologics receiving audit",
+      "shipmentId": "SHP-1101",
+      "date": "2026-12-13",
+      "auditedAt": "2026-12-13T03:56:08.548Z",
+      "auditor": "Kabir Anand",
+      "auditorId": "aud-001",
+      "status": "Passed",
+      "compliance": 100,
+      "facilityId": "FAC-PUN-001",
+      "facilityName": "Pune Frozen Foods Distribution Hub",
+      "companyId": "HPBL-002",
+      "companyName": "Hyderabad Pharma Biotech Ltd.",
+      "originCity": "Hyderabad",
+      "temperatureAtDelivery": -68.4,
+      "temperatureUnit": "°C",
+      "temperatureWithinRange": true,
+      "qualityCondition": "Good",
+      "packagingCondition": "Intact",
+      "auditNotes": "All thermal intervals verified within acceptable release tolerances.",
+      "aiDecisionSuggestion": {
+        "risk": "LOW",
+        "recommendation": "ADMIT",
+        "findings": [
+          "Temperature compliance: 3 readings within -80°C to -60°C.",
+          "Temperature fluctuation: -70.8°C to -68.4°C (2.4°C observed spread).",
+          "Cold-chain integrity: maintained in available readings.",
+          "Excursion duration: none observed in available readings.",
+          "Inspection observations: not recorded.",
+          "Shipment history: 3 temperature checkpoints available."
+        ],
+        "evidence": {
+          "telemetryCount": 3,
+          "excursionCount": 0,
+          "reportedExcursionCount": 0,
+          "min": -80,
+          "max": -60
+        }
+      },
+      "decisionOverrideReason": ""
+    },
+    {
+      "id": "RPT-1797134174761",
+      "title": "Refrigerated Biologics rejected audit",
+      "shipmentId": "SHP-1102",
+      "date": "2026-12-13",
+      "auditedAt": "2026-12-13T03:56:14.718Z",
+      "auditor": "Kabir Anand",
+      "auditorId": "aud-001",
+      "status": "Rejected",
+      "compliance": 60,
+      "facilityId": "FAC-PUN-001",
+      "facilityName": "Pune Frozen Foods Distribution Hub",
+      "companyId": "MBD-003",
+      "companyName": "Mumbai Biologics Distribution Pvt. Ltd.",
+      "originCity": "Mumbai",
+      "temperatureAtDelivery": 5.1,
+      "temperatureUnit": "°C",
+      "temperatureWithinRange": true,
+      "qualityCondition": "Rejected",
+      "packagingCondition": "Non-conformance flagged",
+      "auditNotes": "CAPA-DEV-73785: Batch Rejected at Receiving Dock: Failed incoming quality inspection. Incoming inspection failed. Batch rejected at receiving bay and returned/held.",
+      "aiDecisionSuggestion": {
+        "risk": "LOW",
+        "recommendation": "ADMIT",
+        "findings": [
+          "Temperature compliance: 3 readings within 2°C to 8°C.",
+          "Temperature fluctuation: 4.8°C to 5.1°C (0.3°C observed spread).",
+          "Cold-chain integrity: maintained in available readings.",
+          "Excursion duration: none observed in available readings.",
+          "Inspection observations: not recorded.",
+          "Shipment history: 3 temperature checkpoints available."
+        ],
+        "evidence": {
+          "telemetryCount": 3,
+          "excursionCount": 0,
+          "reportedExcursionCount": 0,
+          "min": 2,
+          "max": 8
+        }
+      },
+      "decisionOverrideReason": "Independent auditor verification: bench inspection confirms non-conformance despite passing telemetry."
+    },
+    {
+      "id": "RPT-1797134179055",
+      "title": "Dairy & Ice Cream quarantined audit",
+      "shipmentId": "SHP-1106",
+      "date": "2026-12-13",
+      "auditedAt": "2026-12-13T03:56:19.027Z",
+      "auditor": "Kabir Anand",
+      "auditorId": "aud-001",
+      "status": "Needs review",
+      "compliance": 60,
+      "facilityId": "FAC-PUN-001",
+      "facilityName": "Pune Frozen Foods Distribution Hub",
+      "companyId": "KDC-007",
+      "companyName": "Kolhapur Dairy Cooperative",
+      "originCity": "Kolhapur",
+      "temperatureAtDelivery": 4.7,
+      "temperatureUnit": "°C",
+      "temperatureWithinRange": true,
+      "qualityCondition": "Quarantined",
+      "packagingCondition": "Non-conformance flagged",
+      "auditNotes": "CAPA-DEV-78122: Physical Packaging Compromised: Damaged dry-ice packaging or broken tamper seal. Visual inspection revealed non-conformance. Batch segregated for QA investigation.",
+      "aiDecisionSuggestion": {
+        "risk": "LOW",
+        "recommendation": "ADMIT",
+        "findings": [
+          "Temperature compliance: 3 readings within 2°C to 6°C.",
+          "Temperature fluctuation: 4.3°C to 4.7°C (0.4°C observed spread).",
+          "Cold-chain integrity: maintained in available readings.",
+          "Excursion duration: none observed in available readings.",
+          "Inspection observations: not recorded.",
+          "Shipment history: 3 temperature checkpoints available."
+        ],
+        "evidence": {
+          "telemetryCount": 3,
+          "excursionCount": 0,
+          "reportedExcursionCount": 0,
+          "min": 2,
+          "max": 6
+        }
+      },
+      "decisionOverrideReason": "Independent auditor verification: bench inspection confirms non-conformance despite passing telemetry."
     }
   ],
   "assignments": [
@@ -20956,7 +21185,7 @@
       "shipmentId": "SHP-1021",
       "message": "Dock Bay B-02 is cleared for TRK-01 arrival. Keep reefer steady below -18°C.",
       "sentAt": "2026-12-07T08:05:00.000Z",
-      "read": false
+      "read": true
     },
     {
       "id": "MSG-102",
