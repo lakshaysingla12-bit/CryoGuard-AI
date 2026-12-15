@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   Snowflake,
   ArrowLeft,
@@ -10,6 +11,8 @@ import {
   Building2,
   Truck,
   ShieldCheck,
+  Menu,
+  X,
 } from "lucide-react";
 import { getInitials } from "../../utils/format.js";
 import "../../styles/designTokens.css";
@@ -44,15 +47,40 @@ export default function PortalShell({
   onSearchChange,
   children,
 }) {
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const ContextIcon =
     portalRole === "worker" ? Truck : portalRole === "auditor" ? ShieldCheck : Building2;
 
+  useEffect(() => {
+    if (!mobileNavOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setMobileNavOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileNavOpen]);
+
+  const handleNavClick = (item) => {
+    setMobileNavOpen(false);
+    onSelectNav?.(item);
+  };
+
   return (
     <div
-      className={`cg-shell${collapsed ? " cg-shell--collapsed" : ""}${dense ? " cg-shell--dense" : ""}`}
+      className={`cg-shell${collapsed ? " cg-shell--collapsed" : ""}${dense ? " cg-shell--dense" : ""}${mobileNavOpen ? " cg-shell--mobile-open" : ""}`}
       data-theme={theme}
     >
-      <aside className="cg-sidebar">
+      {mobileNavOpen && (
+        <div
+          className="cg-mobile-backdrop"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside className={`cg-sidebar${mobileNavOpen ? " cg-sidebar--mobile-open" : ""}`}>
         <div
           className="cg-brand"
           title={collapsed ? "CryoGuard AI" : undefined}
@@ -60,11 +88,17 @@ export default function PortalShell({
           <span className="cg-brand-icon" aria-hidden="true">
             <Snowflake size={20} strokeWidth={2} />
           </span>
-          {!collapsed && (
-            <span className="cg-brand-name">
-              CryoGuard <span>AI</span>
-            </span>
-          )}
+          <span className="cg-brand-name">
+            CryoGuard <span>AI</span>
+          </span>
+          <button
+            type="button"
+            className="cg-sidebar-mobile-close"
+            onClick={() => setMobileNavOpen(false)}
+            aria-label="Close navigation menu"
+          >
+            <X size={18} strokeWidth={1.85} />
+          </button>
         </div>
 
         <nav className="cg-nav" aria-label="Portal Navigation">
@@ -75,18 +109,22 @@ export default function PortalShell({
                 key={item.id || item.path || item.label}
                 type="button"
                 className={`cg-nav-item${item.active ? " cg-nav-item--active" : ""}`}
-                onClick={() => onSelectNav?.(item)}
+                onClick={() => handleNavClick(item)}
                 title={collapsed ? item.label : undefined}
                 aria-label={item.label}
                 data-tooltip={collapsed ? item.label : undefined}
               >
                 {Icon && <Icon size={19} strokeWidth={1.75} />}
-                {!collapsed && <span className="cg-nav-label">{item.label}</span>}
+                <span className="cg-nav-label">{item.label}</span>
                 {item.badge > 0 && <span className="cg-nav-badge">{item.badge}</span>}
               </button>
             );
           })}
-          {extraSidebarAction}
+          {extraSidebarAction && (
+            <div className="cg-extra-nav-wrap" onClick={() => setMobileNavOpen(false)}>
+              {extraSidebarAction}
+            </div>
+          )}
         </nav>
 
         <div className="cg-sidebar-footer">
@@ -96,32 +134,33 @@ export default function PortalShell({
             aria-label={statusText}
           >
             <span className={`cg-status-dot${statusConnected ? "" : " cg-status-dot--off"}`} />
-            {!collapsed && <span className="cg-status-label">{statusText}</span>}
+            <span className="cg-status-label">{statusText}</span>
           </div>
 
           {onProfileClick && (
             <button
               type="button"
               className="cg-sidebar-profile-btn"
-              onClick={onProfileClick}
+              onClick={() => {
+                setMobileNavOpen(false);
+                onProfileClick();
+              }}
               title={userName ? `${userName} · Profile` : "Profile"}
               aria-label="Open profile"
               data-tooltip={collapsed ? userName || "Profile" : undefined}
             >
               <span className="cg-sidebar-avatar">{getInitials(userName)}</span>
-              {!collapsed && (
-                <span className="cg-sidebar-profile-copy">
-                  <strong>{userName}</strong>
-                  {userSubtitle && <small>{userSubtitle}</small>}
-                </span>
-              )}
+              <span className="cg-sidebar-profile-copy">
+                <strong>{userName}</strong>
+                {userSubtitle && <small>{userSubtitle}</small>}
+              </span>
             </button>
           )}
 
           {onToggleCollapsed && (
             <button
               type="button"
-              className="cg-sidebar-action-btn"
+              className="cg-sidebar-action-btn cg-sidebar-collapse-btn"
               onClick={onToggleCollapsed}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -132,7 +171,7 @@ export default function PortalShell({
               ) : (
                 <ArrowLeft size={18} strokeWidth={1.75} />
               )}
-              {!collapsed && <span>Collapse</span>}
+              <span>Collapse</span>
             </button>
           )}
 
@@ -140,13 +179,16 @@ export default function PortalShell({
             <button
               type="button"
               className="cg-sidebar-action-btn cg-sidebar-logout-btn"
-              onClick={onLogout}
+              onClick={() => {
+                setMobileNavOpen(false);
+                onLogout();
+              }}
               aria-label="Log out"
               title="Log out"
               data-tooltip={collapsed ? "Log out" : undefined}
             >
               <LogOut size={18} strokeWidth={1.75} />
-              {!collapsed && <span>Log out</span>}
+              <span>Log out</span>
             </button>
           )}
         </div>
@@ -154,6 +196,17 @@ export default function PortalShell({
 
       <div className="cg-main">
         <header className="cg-topbar">
+          <button
+            type="button"
+            className="cg-icon-btn cg-mobile-menu-btn"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Open navigation menu"
+            aria-expanded={mobileNavOpen}
+            title="Menu"
+          >
+            <Menu size={18} strokeWidth={1.85} />
+          </button>
+
           {showContext && (
             <div
               className={`cg-context-pill${hideContextBelowLg ? " cg-context-pill--lg-only" : ""}`}
