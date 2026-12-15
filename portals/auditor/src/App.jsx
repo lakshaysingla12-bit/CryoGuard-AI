@@ -82,7 +82,7 @@ function AuditorApp() {
             data-tooltip={isSidebarCollapsed ? "Driver Messages" : undefined}
           >
             <MessageSquare size={19} strokeWidth={1.75} />
-            {!isSidebarCollapsed && <span className="cg-nav-label">Driver Messages</span>}
+            <span className="cg-nav-label">Driver Messages</span>
           </button>
         }
         statusConnected={!dataError}

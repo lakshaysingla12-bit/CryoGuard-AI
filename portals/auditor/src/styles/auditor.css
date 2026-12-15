@@ -345,6 +345,8 @@ body {
 .table-scroll {
   flex: 1;
   overflow-y: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .ledger-table {
@@ -3332,6 +3334,7 @@ body {
 @media (max-width: 700px) {
   .account-page__heading { margin-bottom: 22px; }
   .account-form-grid { grid-template-columns: 1fr; gap: 18px; }
+  .account-form-grid__full { grid-column: auto; }
   .account-details-card,
   .settings-card { padding: 20px; }
   .settings-card--logout { align-items: flex-start; flex-direction: column; }
@@ -3404,7 +3407,9 @@ body {
 
 .telemetry-scroll {
   max-height: none;
-  overflow: visible;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
   border-color: #1d2d42;
   border-radius: 9px;
 }
@@ -4479,4 +4484,151 @@ body,
 [data-theme="light"] .cargo-item .product-name,
 [data-theme="light"] .cargo-detail-chip .chip-value {
   color: var(--cg-text-main) !important;
+}
+
+/* ==========================================================================
+   Auditor Portal Mobile-First Responsiveness
+   ========================================================================== */
+.driver-msg-body {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 14px;
+  min-height: 360px;
+}
+
+.driver-msg-list {
+  border-right: 1px solid var(--border-subtle, #1e293b);
+  padding-right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.en-route-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .map-container {
+    height: 300px;
+  }
+
+  .ledger-section {
+    max-height: 440px;
+  }
+
+  .monitoring-map-card {
+    min-height: 320px;
+  }
+
+  .ledger-controls__search,
+  .reports-search {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .reports-header-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .reports-tabs,
+  .report-card__actions,
+  .secondary-actions-strip,
+  .audit-note-form {
+    flex-wrap: wrap;
+  }
+
+  .account-identity-card {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 680px) {
+  .driver-msg-body {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .driver-msg-list {
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle, #1e293b);
+    padding-right: 0;
+    padding-bottom: 10px;
+    max-height: 150px;
+  }
+}
+
+@media (max-width: 600px) {
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal-dialog {
+    max-height: 92vh;
+    max-height: 92dvh;
+  }
+
+  .modal-header {
+    padding: 14px 16px;
+  }
+
+  .modal-body {
+    padding: 14px 16px;
+  }
+
+  .modal-actions {
+    flex-wrap: wrap;
+  }
+
+  .modal-summary-card__row,
+  .detail-row {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .grn-sheet {
+    padding: 14px;
+  }
+
+  .grn-sheet__header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .grn-sheet__meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .grn-sheet__telemetry-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .grn-sheet__table th,
+  .grn-sheet__table td {
+    white-space: nowrap;
+  }
+
+  .grn-sheet__signatures {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .detail-metrics-grid {
+    grid-template-columns: 1fr;
+  }
 }

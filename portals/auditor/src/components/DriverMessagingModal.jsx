@@ -130,19 +130,9 @@ export default function DriverMessagingModal({
           </button>
         </div>
 
-        <div className="modal-body" style={{ display: "grid", gridTemplateColumns: "210px 1fr", gap: "14px", minHeight: "360px" }}>
+        <div className="modal-body driver-msg-body">
           {/* Driver Selector List */}
-          <div
-            style={{
-              borderRight: "1px solid var(--border-subtle, #1e293b)",
-              paddingRight: "10px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "6px",
-              maxHeight: "380px",
-              overflowY: "auto",
-            }}
-          >
+          <div className="driver-msg-list">
             <div style={{ fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted, #94a3b8)", marginBottom: "4px" }}>
               Assigned Drivers ({driverRoster.length})
             </div>
