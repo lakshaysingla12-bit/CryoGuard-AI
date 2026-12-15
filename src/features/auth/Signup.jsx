@@ -393,10 +393,7 @@ export default function Signup({
         className={`auth-card ${isLogin ? "auth-login-card" : "auth-signup-card"}`}
         style={{
           maxWidth: "560px",
-          maxHeight: isLogin ? "none" : "90vh",
-          height: isLogin ? "max-content" : "fit-content",
           flex: "none",
-          overflowY: isLogin ? "visible" : "auto",
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -478,7 +475,7 @@ export default function Signup({
             <div style={{ fontSize: "10.5px", fontWeight: 700, color: "var(--cyan)", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "6px" }}>
               Quick Demo Logins (Click to autofill)
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "6px" }}>
+            <div className="auth-demo-grid">
               <button
                 type="button"
                 onClick={() => handleQuickDemoSelect("manager")}

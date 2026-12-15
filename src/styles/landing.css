@@ -9,9 +9,15 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: 0;
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -2389,6 +2395,10 @@ body {
 @media (max-width: 768px) {
   .lp-nav {
     padding: 0 20px;
+    z-index: 1100;
+    background: rgba(3, 8, 20, 0.94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
   .lp-nav-toggle {
     display: flex;
@@ -2399,12 +2409,14 @@ body {
     left: 0;
     right: 0;
     bottom: 0;
+    height: calc(100vh - 72px);
+    height: calc(100dvh - 72px);
     padding: 30px 25px;
     flex-direction: column;
     align-items: stretch;
     gap: 5px;
-    background: rgba(3, 8, 20, 0.95);
-    backdrop-filter: blur(25px);
+    background: #030814;
+    overflow-y: auto;
     transform: translateX(100%);
     transition: transform 0.3s ease;
   }
@@ -4348,6 +4360,12 @@ BUTTON SHIMMER
   font-size: 12.5px;
 }
 
+.auth-overlay .auth-field select {
+  padding-right: 36px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 .auth-overlay .auth-options {
   margin: 2px 0;
 }
@@ -4917,5 +4935,192 @@ header.lp-nav {
 .auth-overlay,
 .auth-overlay * {
   animation: none !important;
+}
+
+/* ==========================================================
+   COMPREHENSIVE MOBILE-FIRST LANDING & AUTH RESPONSIVENESS
+   (Preserves desktop/laptop layouts untouched)
+   ========================================================== */
+.auth-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.auth-overlay .auth-card {
+  margin: auto;
+  overflow-x: clip !important;
+}
+
+.auth-bg-glow-one,
+.auth-bg-glow-two {
+  max-width: 100%;
+}
+
+@media (max-width: 640px), (max-height: 820px) {
+  .auth-overlay {
+    align-items: flex-start;
+    padding: 16px 12px;
+  }
+
+  .auth-overlay .auth-login-card,
+  .auth-overlay .auth-signup-card {
+    max-height: calc(100dvh - 32px) !important;
+    overflow-y: auto !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .lp-nav {
+    padding: 12px 16px;
+  }
+
+  .lp-hero {
+    padding: 96px 16px 52px;
+  }
+
+  .lp-hero-copy h1 {
+    font-size: clamp(32px, 9.2vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -1px;
+  }
+
+  .lp-hero-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .lp-hero-actions .lp-btn {
+    flex: 1 1 auto;
+  }
+
+  .lp-hero-visual {
+    min-height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding-bottom: 8px;
+  }
+
+  .lp-orbit-one,
+  .lp-orbit-two {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vw - 24px);
+  }
+
+  .lp-floating-card,
+  .lp-ai-floating,
+  .lp-temperature-floating,
+  .lp-fleet-floating {
+    position: static;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    transform: none;
+    animation: none;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .lp-why {
+    padding: 56px 16px;
+    gap: 32px;
+  }
+
+  .lp-why-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .lp-why-card {
+    width: 100%;
+    max-width: 100%;
+    padding: 20px;
+  }
+
+  .lp-small-glass,
+  .lp-small-one,
+  .lp-small-two {
+    position: static;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+    box-sizing: border-box;
+    animation: none;
+  }
+
+  .lp-why-copy h2,
+  .lp-contact h2,
+  .cg-testimonials-header h2,
+  .lp-final-cta h2,
+  .lp-cta-title {
+    font-size: clamp(26px, 7.6vw, 38px);
+    line-height: 1.15;
+  }
+
+  .lp-section,
+  .lp-how,
+  .lp-faq {
+    padding: 56px 16px;
+  }
+
+  .cg-testimonials {
+    padding: 56px 16px;
+  }
+
+  .cg-testimonial-main {
+    padding: 28px 18px 80px;
+  }
+
+  .cg-testimonial-main blockquote {
+    font-size: clamp(17px, 4.8vw, 22px);
+  }
+
+  .lp-feature-modal-overlay,
+  .lp-step-modal-overlay {
+    padding: 12px;
+  }
+
+  .lp-feature-modal,
+  .lp-step-modal {
+    padding: 24px 18px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    border-radius: 18px;
+  }
+
+  .lp-feature-modal h2,
+  .lp-step-modal h3 {
+    font-size: 21px;
+    padding-right: 28px;
+  }
+
+  .auth-overlay .auth-card {
+    padding: 16px 14px 20px;
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .lp-contact-link {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .auth-options {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .auth-demo-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
