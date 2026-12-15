@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   MapContainer,
   TileLayer,
@@ -182,30 +182,50 @@ function createPortalPinIcon(
   });
 }
 
-function MapLifecycleManager({ bounds, onMapReady }) {
+function MapLifecycleManager({
+  bounds,
+  onMapReady,
+  programmaticMoveRef,
+  onUserMapClick,
+  onUserMapMoveOrZoom,
+}) {
   const map = useMap();
+
+  const runProgrammatic = useCallback(
+    (fn) => {
+      if (programmaticMoveRef) programmaticMoveRef.current = true;
+      try {
+        fn();
+      } finally {
+        if (programmaticMoveRef) programmaticMoveRef.current = false;
+      }
+    },
+    [programmaticMoveRef]
+  );
 
   useEffect(() => {
     if (onMapReady) onMapReady(map);
-    map.invalidateSize();
-    const t1 = setTimeout(() => map.invalidateSize(), 150);
+    runProgrammatic(() => map.invalidateSize());
+    const t1 = setTimeout(() => runProgrammatic(() => map.invalidateSize()), 150);
     const t2 = setTimeout(() => {
-      map.invalidateSize();
-      if (bounds && Array.isArray(bounds) && bounds.length >= 2) {
-        try {
-          const valid = bounds.filter(
-            (b) => Array.isArray(b) && Number.isFinite(b[0]) && Number.isFinite(b[1])
-          );
-          if (valid.length >= 2) {
-            map.fitBounds(valid, { padding: [75, 85], maxZoom: 9, animate: false });
+      runProgrammatic(() => {
+        map.invalidateSize();
+        if (bounds && Array.isArray(bounds) && bounds.length >= 2) {
+          try {
+            const valid = bounds.filter(
+              (b) => Array.isArray(b) && Number.isFinite(b[0]) && Number.isFinite(b[1])
+            );
+            if (valid.length >= 2) {
+              map.fitBounds(valid, { padding: [75, 85], maxZoom: 9, animate: false });
+            }
+          } catch {
+            // ignore
           }
-        } catch {
-          // ignore
         }
-      }
+      });
     }, 350);
 
-    const onResize = () => map.invalidateSize();
+    const onResize = () => runProgrammatic(() => map.invalidateSize());
     window.addEventListener("resize", onResize);
 
     return () => {
@@ -213,7 +233,7 @@ function MapLifecycleManager({ bounds, onMapReady }) {
       clearTimeout(t2);
       window.removeEventListener("resize", onResize);
     };
-  }, [map]);
+  }, [map, runProgrammatic]);
 
   useEffect(() => {
     if (!bounds || !Array.isArray(bounds) || bounds.length < 2) return;
@@ -222,13 +242,44 @@ function MapLifecycleManager({ bounds, onMapReady }) {
         (b) => Array.isArray(b) && Number.isFinite(b[0]) && Number.isFinite(b[1])
       );
       if (valid.length >= 2) {
-        map.invalidateSize();
-        map.fitBounds(valid, { padding: [75, 85], maxZoom: 9, animate: false });
+        runProgrammatic(() => {
+          map.invalidateSize();
+          map.fitBounds(valid, { padding: [75, 85], maxZoom: 9, animate: false });
+        });
       }
     } catch {
       // ignore
     }
-  }, [map, bounds]);
+  }, [map, bounds, runProgrammatic]);
+
+  useEffect(() => {
+    const handleClick = (e) => {
+      const target = e?.originalEvent?.target;
+      if (target?.closest?.(".leaflet-interactive, .leaflet-popup")) {
+        return;
+      }
+      onUserMapClick?.();
+    };
+    const handleDragStart = () => {
+      onUserMapMoveOrZoom?.();
+    };
+    const handleMoveOrZoomStart = () => {
+      if (programmaticMoveRef?.current) return;
+      onUserMapMoveOrZoom?.();
+    };
+
+    map.on("click", handleClick);
+    map.on("dragstart", handleDragStart);
+    map.on("movestart", handleMoveOrZoomStart);
+    map.on("zoomstart", handleMoveOrZoomStart);
+
+    return () => {
+      map.off("click", handleClick);
+      map.off("dragstart", handleDragStart);
+      map.off("movestart", handleMoveOrZoomStart);
+      map.off("zoomstart", handleMoveOrZoomStart);
+    };
+  }, [map, programmaticMoveRef, onUserMapClick, onUserMapMoveOrZoom]);
 
   return null;
 }
@@ -359,6 +410,16 @@ function UnifiedTripMapInner({
   const [basemap, setBasemap] = useState(() => (effectiveTheme === "dark" ? "dark" : "light"));
   const [selectedRouteId, setSelectedRouteId] = useState("express");
   const [mapInstance, setMapInstance] = useState(null);
+  const [controlsVisible, setControlsVisible] = useState(false);
+  const programmaticMoveRef = useRef(false);
+
+  const handleUserMapClick = useCallback(() => {
+    setControlsVisible((prev) => !prev);
+  }, []);
+
+  const handleUserMapMoveOrZoom = useCallback(() => {
+    setControlsVisible(false);
+  }, []);
 
   useEffect(() => {
     setBasemap((prev) => (prev === "satellite" ? prev : effectiveTheme === "dark" ? "dark" : "light"));
@@ -615,9 +676,24 @@ function UnifiedTripMapInner({
         .cryoguard-unified-map .leaflet-popup-close-button {
           color: ${textMuted} !important;
         }
+        @media (max-width: 640px) {
+          .cryoguard-unified-map .cg-map-hud {
+            left: 8px !important;
+            right: 8px !important;
+            bottom: 8px !important;
+            padding: 8px 10px !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px 10px !important;
+          }
+          .cryoguard-unified-map .cg-map-hud__item {
+            padding-right: 0 !important;
+            border-right: none !important;
+          }
+        }
       `}</style>
 
       <div
+        aria-hidden={!controlsVisible}
         style={{
           position: "absolute",
           top: "12px",
@@ -629,6 +705,9 @@ function UnifiedTripMapInner({
           gap: "6px",
           maxWidth: "calc(100% - 76px)",
           pointerEvents: "none",
+          opacity: controlsVisible ? 1 : 0,
+          visibility: controlsVisible ? "visible" : "hidden",
+          transition: "opacity 0.18s ease, visibility 0.18s ease",
         }}
       >
         <div
@@ -645,7 +724,7 @@ function UnifiedTripMapInner({
             fontSize: "11px",
             color: textMain,
             boxShadow: "0 3px 12px rgba(18, 34, 62, 0.08)",
-            pointerEvents: "auto",
+            pointerEvents: controlsVisible ? "auto" : "none",
           }}
         >
           {isIsolated && selectedTrip ? (
@@ -750,7 +829,7 @@ function UnifiedTripMapInner({
               borderRadius: "10px",
               padding: "4px",
               boxShadow: "0 3px 12px rgba(18, 34, 62, 0.08)",
-              pointerEvents: "auto",
+              pointerEvents: controlsVisible ? "auto" : "none",
             }}
           >
             {routeAlternatives.map((opt) => {
@@ -879,6 +958,8 @@ function UnifiedTripMapInner({
 
       {infoMetrics && (
         <div
+          className="cg-map-hud"
+          aria-hidden={!controlsVisible}
           style={{
             position: "absolute",
             left: "12px",
@@ -896,10 +977,13 @@ function UnifiedTripMapInner({
             display: "grid",
             gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
             gap: "10px",
-            pointerEvents: "auto",
+            pointerEvents: controlsVisible ? "auto" : "none",
+            opacity: controlsVisible ? 1 : 0,
+            visibility: controlsVisible ? "visible" : "hidden",
+            transition: "opacity 0.18s ease, visibility 0.18s ease",
           }}
         >
-          <div style={{ minWidth: 0, paddingRight: "8px", borderRight: `1px solid ${surfaceBorder}` }}>
+          <div className="cg-map-hud__item" style={{ minWidth: 0, paddingRight: "8px", borderRight: `1px solid ${surfaceBorder}` }}>
             <div
               style={{
                 display: "flex",
@@ -929,7 +1013,7 @@ function UnifiedTripMapInner({
             </div>
           </div>
 
-          <div style={{ minWidth: 0, paddingRight: "8px", borderRight: `1px solid ${surfaceBorder}` }}>
+          <div className="cg-map-hud__item" style={{ minWidth: 0, paddingRight: "8px", borderRight: `1px solid ${surfaceBorder}` }}>
             <div
               style={{
                 display: "flex",
@@ -958,7 +1042,7 @@ function UnifiedTripMapInner({
             </div>
           </div>
 
-          <div style={{ minWidth: 0, paddingRight: "8px", borderRight: `1px solid ${surfaceBorder}` }}>
+          <div className="cg-map-hud__item" style={{ minWidth: 0, paddingRight: "8px", borderRight: `1px solid ${surfaceBorder}` }}>
             <div
               style={{
                 display: "flex",
@@ -987,7 +1071,7 @@ function UnifiedTripMapInner({
             </div>
           </div>
 
-          <div style={{ minWidth: 0 }}>
+          <div className="cg-map-hud__item" style={{ minWidth: 0 }}>
             <div
               style={{
                 display: "flex",
@@ -1041,6 +1125,9 @@ function UnifiedTripMapInner({
         <MapLifecycleManager
           bounds={routeBounds}
           onMapReady={setMapInstance}
+          programmaticMoveRef={programmaticMoveRef}
+          onUserMapClick={handleUserMapClick}
+          onUserMapMoveOrZoom={handleUserMapMoveOrZoom}
         />
 
         {spacedTripsToRender.map((t) => {
