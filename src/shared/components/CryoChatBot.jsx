@@ -536,6 +536,25 @@ export default function CryoChatBot({ liveContext = {}, theme: themeProp }) {
           background: ${palette.userBubbleBg} !important;
           border-color: ${palette.accentStrong} !important;
         }
+
+        @media (max-width: 520px) {
+          .cg-chat-fab {
+            bottom: 14px !important;
+            right: 14px !important;
+            padding: 9px 14px !important;
+            font-size: 12.5px !important;
+          }
+
+          .cg-chat-drawer {
+            left: 12px !important;
+            right: 12px !important;
+            bottom: 64px !important;
+            width: auto !important;
+            max-width: none !important;
+            height: min(440px, calc(100dvh - 82px)) !important;
+            max-height: calc(100dvh - 82px) !important;
+          }
+        }
       `}</style>
 
       {isOpen && (
@@ -548,7 +567,7 @@ export default function CryoChatBot({ liveContext = {}, theme: themeProp }) {
             position: "fixed",
             bottom: "82px",
             right: "24px",
-            zIndex: 9999,
+            zIndex: 1020,
             width: "350px",
             maxWidth: "calc(100vw - 32px)",
             height: "460px",
@@ -842,13 +861,14 @@ export default function CryoChatBot({ liveContext = {}, theme: themeProp }) {
 
       <button
         type="button"
+        className="cg-chat-fab"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label="Toggle CryoGuard AI Assistant"
         style={{
           position: "fixed",
           bottom: "24px",
           right: "24px",
-          zIndex: 9999,
+          zIndex: 1020,
           display: "inline-flex",
           alignItems: "center",
           gap: "8px",
