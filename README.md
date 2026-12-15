@@ -1,229 +1,159 @@
-# CryoGuard AI — Predictive Cold-Chain Intelligence & Multi-Tier Integrity Platform
+<div align="center">
 
-[![Platform](https://img.shields.io/badge/Platform-React_19_|_Vite_8-38BDF8?style=for-the-badge&logo=react)](https://react.dev/)
-[![Routing](https://img.shields.io/badge/Maps-Leaflet_|_Highway_Corridors-00F0FF?style=for-the-badge&logo=leaflet)](https://leafletjs.com/)
-[![GxP Compliance](https://img.shields.io/badge/GxP-SHA--256_Audit_Trail-10B981?style=for-the-badge)](https://en.wikipedia.org/wiki/Good_practice)
-[![PID](https://img.shields.io/badge/Project_ID-PID:_006-F59E0B?style=for-the-badge)]()
+# CryoGuard AI
 
-> **CryoGuard AI** is an enterprise-grade, end-to-end cold-chain logistics telemetry and quality assurance platform. It unifies **Fleet Logistics Managers**, **In-Cab Highway Drivers**, and **Hospital / Facility Receiving Auditors** into a synchronized real-time network, replacing retrospective USB temperature loggers with predictive alerts and tamper-proof GxP compliance.
+**Predictive Cold-Chain Intelligence, Live Fleet Telemetry & GxP Receiving Integrity**
 
----
+[![React](https://img.shields.io/badge/React-19-38BDF8?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8_MPA-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![Leaflet](https://img.shields.io/badge/Maps-Leaflet_Corridors-00B4D8?style=for-the-badge&logo=leaflet&logoColor=white)](https://leafletjs.com/)
+[![Vitest](https://img.shields.io/badge/Tests-Vitest_5-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
+[![GxP](https://img.shields.io/badge/Compliance-GxP_21_CFR_Part_11-10B981?style=for-the-badge)](#gxp-compliance--reporting)
 
-## 📌 Table of Contents
-- [Executive Overview](#-executive-overview)
-- [The Problem We Solve](#-the-problem-we-solve)
-- [System Architecture](#-system-architecture)
-- [Core Portals & Responsibilities](#-core-portals--responsibilities)
-  - [1. Fleet Manager Command Portal (Akshita)](#1-fleet-manager-command-portal-akshita)
-  - [2. Receiving Auditor & Quality Gate Portal (Lakshay)](#2-receiving-auditor--quality-gate-portal-lakshay)
-  - [3. Ground Worker / In-Cab Cockpit (Yashika)](#3-ground-worker--in-cab-cockpit-yashika)
-  - [4. Central Platform Gateway & Landing Hub](#4-central-platform-gateway--landing-hub)
-- [Highway Geometry & Collision-Free Radar](#-highway-geometry--collision-free-radar)
-- [GxP Compliance, Security & Audit Trail](#-gxp-compliance-security--audit-trail)
-- [Tech Stack](#-tech-stack)
-- [Quickstart & Local Installation](#-quickstart--local-installation)
-- [Pre-Configured Demo Credentials](#-pre-configured-demo-credentials)
-- [Project Metadata & Team Breakdown](#-project-metadata--team-breakdown)
+*Protect every temperature-sensitive shipment before it's too late.*
+
+[Overview](#overview) · [Key Features](#key-features) · [Portals](#role-based-portals) · [Architecture](#system-architecture) · [Quickstart](#quickstart) · [Demo Accounts](#demo-credentials)
+
+</div>
 
 ---
 
-## 🌍 Executive Overview
+## Overview
 
-In temperature-sensitive supply chains (pharmaceuticals, mRNA vaccines, biological samples, and perishable food), cooling failures on long-haul highway routes cause catastrophic losses. Traditional monitoring relies on passive USB temperature loggers that are only analyzed **after** delivery at the destination dock—when compromised cargo is already ruined beyond rescue.
+In pharmaceutical, vaccine, biologics, and cold-food logistics, passive USB temperature loggers only reveal spoilage **after** cargo arrives at the receiving dock. **CryoGuard AI** shifts cold-chain operations from retrospective loss reporting to **active thermal defense**:
 
-**CryoGuard AI** transforms cold-chain logistics from an **"autopsy of spoiled shipments"** into an **active, predictive defense system**:
-- **Continuous IoT Multi-Sensor Telemetry**: Streams temperature, humidity, road vibration, and speed in real time.
-- **Predictive Breach Forecasting**: Machine-learning heuristics detect micro-trends (e.g. door seal leaks, compressor strain) up to 45 minutes before thermal tolerance thresholds are exceeded.
-- **Realistic Road Routing**: Replaces straight-line approximations with true highway road curves (e.g., NH48 Mumbai–Pune expressway) and anti-collision vehicle spacing.
-- **Paperless GxP Quality Gates**: Dockside inspectors can review complete journey curves, execute 1-click **Accept** or **Quarantine** workflows, record CAPA deviations, and export tamper-evident SHA-256 Goods Receipt Notes (GRN).
-
----
-
-## ⚠️ The Problem We Solve
-
-| Critical Challenge | Industry Reality | CryoGuard AI Solution |
-| :--- | :--- | :--- |
-| **Global Wastage** | **$35+ Billion** in pharmaceuticals and perishables spoil annually during transit. | 24/7 automated alerts notify drivers and dispatch teams before temperature deviations spoil cargo. |
-| **Vaccine Degradation** | Up to **50% of sensitive vaccines** (WHO estimate) spoil due to broken cold chains. | Real-time monitoring across standard and ultra-cold ranges (`-80°C` to `+8°C`) with instant excursion warnings. |
-| **"Autopsy" Logging** | USB loggers only disclose temperature spikes after cargo is unloaded at the dock. | Live telemetry streaming and predictive AI risk alerts projected directly in cab and dispatch. |
-| **Audit & Paperwork Gaps**| Paper clipboards smudge, get lost, or suffer retrospective falsification. | Digital cryptographic SHA-256 audit trails and 1-click official GRN and Ledger PDF exports. |
+- **Forecast thermal breaches before spoilage** using sliding-window temperature drift analysis.
+- **Unify every stakeholder**—Fleet Managers, In-Cab Drivers, and Receiving Quality Auditors—on a synchronized multi-portal web platform.
+- **Keep maps clean and distraction-free** with click-to-reveal route/basemap options that automatically tuck away when zooming or panning.
+- **Export audit-ready GxP records** (Goods Receipt Notes, Master Intake Ledgers, Fleet Summaries, and Driver Records) as formatted PDFs and CSVs.
 
 ---
 
-## 🏗️ System Architecture
+## Key Features
 
-CryoGuard AI operates as a unified multi-portal system sharing a centralized telemetry engine and role-isolated security layer:
+### Predictive Thermal Defense & AI Copilot
+- **AI Thermal Breach Predictor (`predictThermalBreach`)**: Computes real-time thermal drift slopes (`°C/tick`) across recent telemetry checkpoints, classifies risk (`SAFE`, `WARNING`, `CRITICAL`), estimates minutes to threshold breach, and recommends operator actions.
+- **CryoGuard AI Assistant (`CryoChatBot`)**: Floating, theme-synchronized AI drawer available on the Landing Hub and inside every portal (`Manager`, `Worker`, `Auditor`), pre-loaded with live portal telemetry, active alerts, and starter prompts.
+- **Automated Receiving Decision Support**: Evaluates excursion counts, temperature spread, and inspection notes to recommend `ADMIT`, `REJECT`, or `MANUAL REVIEW` at dockside intake.
 
+### Interactive Highway Maps (`UnifiedTripMap`)
+- **Uncluttered Map-First View**: Basemap controls (`Map`, `Sat`, `Night`), fleet isolation pills, alternative route selectors (`Express Corridor`, `Low-Congestion Bypass`), and the bottom telemetry HUD stay hidden while viewing the map, appear on map click, and automatically hide when panning or zooming.
+- **Realistic Road Corridors & Anti-Collision Spacing**: Renders curved highway polylines (including NH48 Mumbai–Pune and regional corridors) and orthogonally offsets overlapping vehicle markers so every truck remains individually selectable.
+- **Single-Route Isolation & Telemetry Popups**: Click any truck to isolate its origin-to-destination corridor, traversed vs. remaining path, and live cargo temperature status.
+
+### Responsive Multi-Portal Experience
+- **Mobile-First Portal Shell**: Collapsible desktop sidebar that seamlessly transitions into an off-canvas mobile drawer on smaller viewports (`<= 900px`), paired with responsive tables, modals, pagination, and toast notifications.
+- **Adaptive Light & Dark Themes**: Persisted per-portal theme switching across UI surfaces, charts, PDF reports, Leaflet basemaps, and the AI assistant drawer.
+- **Direct Cross-Role Messaging**: Real-time Manager/Auditor-to-Driver messaging via the Worker Inbox Drawer and Auditor Driver Messaging Modal.
+
+### Zero-Friction Local & Static Persistence
+- **Dual-Mode REST Layer**: Connects to `json-server` (`db.json` on port `3001`) during local development and transparently falls back to an in-browser REST adapter (`fakeWebApi.js` backed by `localStorage` and seeded from `public/db.json`) for static/Vercel deployments.
+- **Cross-Tab Live Sync**: Synchronizes mutations instantaneously across open browser tabs via `BroadcastChannel`, `storage` events, and periodic polling, with 1-click **Reset Demo Data** in Settings.
+
+### GxP Compliance & Reporting
+- **Dockside Quality Gate**: Auditors track inbound vehicles from highway transit through gate arrival and bay docking, executing 1-click **Admit**, **Quarantine** (with CAPA deviation codes and bay assignment), or **Reject** workflows.
+- **1-Click PDF & CSV Exports**: Generates styled A4/Landscape PDFs (`jsPDF` + `jspdf-autotable`) for **Goods Receipt Notes (GRN)**, **Master Intake Ledgers**, **Fleet Dashboard Summaries**, **Shipment Compliance Reports**, and **Driver Shipment Summaries**.
+
+---
+
+## Role-Based Portals
+
+| Portal | Route | Target User | Core Capabilities |
+| :--- | :--- | :--- | :--- |
+| **Landing & Auth Hub** | `/` | Visitors & New Orgs | Interactive `TRK-1042` risk simulation, feature/workflow walkthroughs, Indian city autocomplete signup, 1-click demo login, AI platform guide |
+| **Fleet Manager Portal** | `/portals/manager/` | Logistics & Fleet Managers | Live fleet map, multi-sensor monitoring, shipment dispatch & creation, inventory management, driver supervision & task assignment, alert resolution, AI risk overview, compliance reports |
+| **Ground Worker Cockpit** | `/portals/worker/` | In-Cab Drivers | High-contrast driver cockpit, live route guidance, reefer setpoint adjustment, task checklist completion, issue/alert reporting, shipment history & PDF download, right-docked Inbox drawer |
+| **Receiving Auditor Gate** | `/portals/auditor/` | Hospital & Cold-Store QA | Inbound transport radar, 9-checkpoint thermal history curves, gate arrival & bay docking actions, Admit/Quarantine/Reject gate with CAPA codes, Intake Ledger, GRN PDF archive, driver messaging |
+
+---
+
+## System Architecture
+
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│                     CryoGuard AI Multi-Page App (Vite 8)                │
+│     Landing (/)  ·  Manager (/portals/manager/)  ·  Worker  ·  Auditor  │
+├─────────────────────────────────────────────────────────────────────────┤
+│  Shared UI & Intelligence Layer (src/shared/)                           │
+│  • PortalShell (Desktop Sidebar + Mobile Off-Canvas Drawer)             │
+│  • UnifiedTripMap (Leaflet + Road Polylines + Click-to-Show Controls)   │
+│  • AiPredictionCard & predictThermalBreach (Sliding-Window Forecasting) │
+│  • CryoChatBot (Context-Aware AI Drawer) · pdfReportService (jsPDF)     │
+├─────────────────────────────────────────────────────────────────────────┤
+│  Data & Sync Layer (cryoApi.js + fakeWebApi.js)                         │
+│  • Local Dev: Vite /api proxy ──► json-server (db.json :3001)           │
+│  • Static/Vercel: In-browser REST adapter (localStorage + public/db.json)│
+│  • Sync: BroadcastChannel + CustomEvent + 5s polling                    │
+└─────────────────────────────────────────────────────────────────────────┘
 ```
-                                 ┌────────────────────────────────────────────────────────┐
-                                 │                CryoGuard AI Front Door                 │
-                                 │       (Role-Based Security & Real-Time Gateway)       │
-                                 └───────────┬────────────────┬───────────────────────────┘
-                                             │                │
-                    ┌────────────────────────┼────────────────┴────────────────────────┐
-                    │                        │                                         │
-                    ▼                        ▼                                         ▼
-       ┌────────────────────────┐┌────────────────────────┐      ┌─────────────────────────────┐
-       │  Fleet Manager Portal  ││  Ground Worker Cockpit │      │  Receiving Auditor Portal   │
-       │     (Lead: Akshita)    ││     (Lead: Yashika)    │      │      (Lead: Lakshay)        │
-       ├────────────────────────┤├────────────────────────┤      ├─────────────────────────────┤
-       │ • Live Fleet Map       ││ • In-Cab Dark Cockpit  │      │ • Inbound Transport Radar   │
-       │ • Route Corridor Zoom  ││ • Real Road Guidance   │      │ • Temperature History Curve │
-       │ • Diagnostics & Alerts ││ • Assigned Cargo List  │      │ • Accept / Quarantine Gate  │
-       │ • Dispatch Supervision ││ • Digital Checklists   │      │ • Cryptographic SHA-256 Log │
-       │ • Capacity Balancing   ││ • Two-Way Chat Channel │      │ • 1-Click Official GRN PDF  │
-       └────────────┬───────────┘└───────────┬────────────┘      └──────────────┬──────────────┘
-                    │                        │                                  │
-                    └────────────────────────┼──────────────────────────────────┘
-                                             │
-                                             ▼
-                      ┌──────────────────────────────────────────────┐
-                      │    Unified Telemetry & Data Engine           │
-                      │  • Curvature Road Polyline Interpolator      │
-                      │  • Smart Vehicle Anti-Collision Spacing      │
-                      │  • Multi-Sensor Stream (Temp/Hum/Vibe/Speed) │
-                      │  • SQLite / json-server Live Persistence     │
-                      └──────────────────────────────────────────────┘
-```
+
+### Tech Stack
+- **Frontend:** React `19`, React Router `7`, Redux Toolkit `2`, Bootstrap `5` utilities, Lucide React & FontAwesome icons
+- **Visualization & Maps:** Leaflet `1.9` + React-Leaflet `5`, Recharts `3`
+- **Documents:** `jsPDF` `4` + `jspdf-autotable` `5`
+- **Dev & Mock API:** Vite `8` (`appType: 'mpa'`), `json-server` `0.17`, `concurrently`
+- **Quality & Testing:** Vitest `5`, `@testing-library/react`, `@testing-library/jest-dom`, `oxlint`
 
 ---
 
-## 🚀 Core Portals & Responsibilities
-
-### 1. Fleet Manager Command Portal *(Akshita)*
-- **High-Resolution Highway Fleet Radar**: Real-time Leaflet map displaying active transport trucks along realistic road corridors. Trucks in the same transit corridor utilize dynamic offset spacing to prevent visual collision.
-- **Single-Truck Route Isolation**: Clicking any truck immediately focuses the camera onto its exact origin-to-destination corridor, suppressing unrelated traffic and expanding vehicle telemetry.
-- **Multi-Sensor Environmental Diagnostics**:
-  - **Temperature**: Live cargo chamber monitoring with color-coded tags (*Green Normal, Yellow Warning, Red Critical*).
-  - **Humidity**: Detects door seal leakages and ambient moisture spikes.
-  - **Road Vibration**: Identifies rough road conditions and potential mechanical reefer distress.
-  - **Speed & Telematics**: Tracks vehicle speed against scheduled arrival timelines.
-- **Dispatch Ledger & Consignment Management**: Comprehensive records of dispatched batches, vehicle availability, and fleet capacity across regional logistics depots.
-
-### 2. Receiving Auditor & Quality Gate Portal *(Lakshay)*
-- **Inbound Transport Radar**: Real-time awareness of approaching consignments hours prior to physical dock arrival, separating vehicles in transit from docked shipments.
-- **Thermal Timeline Drilldown**: One-click historical graph of hourly temperatures across every journey checkpoint (05:00, 06:00, 07:00, 08:00) with in-specification compliance tags.
-- **1-Click Dockside Decision Workflow**:
-  - **Accept & Admit**: Clears verified consignments for transfer to internal warehouse cold rooms.
-  - **Quarantine**: Immediately flags compromised batches, initiates CAPA deviation code entry, and assigns quarantine bay locations.
-- **Cryptographic SHA-256 Audit Records**: Every inspection and status change generates a unique cryptographic hash fingerprint, ensuring tamper-evident chain of custody.
-- **1-Click Official GxP PDF Generation**: Generates publication-quality Goods Receipt Notes (GRN) and Master Ledger Reports with company stamps, audit hashes, and authorized signatures.
-
-### 3. Ground Worker / In-Cab Cockpit *(Yashika)*
-- **Driver-Focused Dark Cockpit**: Built specifically for in-cab tablet and mobile use, featuring high-contrast typography, large numerical readouts, and zero clutter.
-- **Gamified Performance Rating (92% Score)**: Incentivizes disciplined handling based on on-time departure, pre-trip checklist completion, and cold-chain compliance.
-- **Turn-by-Turn Road Guidance**: Visualizes departure hubs, hospital intake bays, live progress percentages, remaining distance (km), and dynamic estimated arrival time.
-- **Vehicle-Specific Cargo Directory**: Drivers exclusively see their assigned shipments (e.g. `SHP-1021`, `SHP-1033`, `SHP-1045`), target temperature setpoints (`-22°C` to `-18°C`), and consignment lot numbers.
-- **Digital SOP Execution & Dispatch Chat**: Step-by-step pre-trip cooling verifications, container door seal checks, and integrated messaging with dispatch managers.
-
-### 4. Central Platform Gateway & Landing Hub
-- **Live AI Prediction Simulation**: Visitors immediately experience an interactive simulation of active shipment `TRK-1042`, displaying current temperature (`7.2°C`), safe tolerance boundaries, and predictive breach forecasts (~45 min early warning).
-- **1-Click Role Testing**: Allows evaluators and stakeholders to seamlessly toggle between Manager Arvind, Driver Priya, and Auditor Kabir without manual credential entry.
-- **Tenant Isolation**: Strict role-based authentication segregates logistics providers (`MCPE-001`) from destination hospital facilities (`FAC-PUN-001`).
-
----
-
-## 🛣️ Highway Geometry & Collision-Free Radar
-
-Unlike traditional tracking tools that render straight lines ("as the crow flies") between cities, CryoGuard AI implements high-fidelity geographic route polylines:
-1. **Realistic Curvature Paths**: Pre-calculated and dynamically interpolated waypoint sequences that follow actual highway infrastructure (e.g. the winding mountain ghats of NH48 between Mumbai and Pune, Pune–Hyderabad, Delhi–Nagpur).
-2. **Anti-Collision Marker Displacement**: When multiple reefer trucks travel along identical highway corridors, an orthogonal displacement offset algorithm separates marker icons by `~0.015°` latitude/longitude, guaranteeing that every vehicle remains individually clickable.
-3. **Coordinated Multi-Portal State**: Route isolation selected by a manager or auditor updates the map camera, polyline highlight, and telemetry panels synchronously.
-
----
-
-## 🛡️ GxP Compliance, Security & Audit Trail
-
-CryoGuard AI incorporates regulatory design principles tailored for life sciences and clinical logistics:
-- **Tamper-Evident SHA-256 Hashing**: Each ledger record and sensor snapshot is fingerprinted using cryptographic hashing. Any modification to temperature logs invalidates the checksum.
-- **21 CFR Part 11 / EU Annex 11 Alignment**: Strict digital signature workflows for quarantine overrides, audit trail logging, and CAPA incident classification.
-- **Role-Based Access Control (RBAC)**: Distinct permission tiers separating administrative fleet supervision, cab execution, and clinical quarantine approval.
-
----
-
-## 💻 Tech Stack
-
-### Frontend Architecture
-- **Framework**: [React 19](https://react.dev/) + [Vite 8](https://vite.dev/) (Multi-Page Portal Architecture)
-- **State Management**: [Redux Toolkit](https://redux-toolkit.js.org/) + React Context API
-- **Maps & Geospatial**: [Leaflet](https://leafletjs.com/) + [React-Leaflet](https://react-leaflet.js.org/) + [MapLibre GL](https://maplibre.org/)
-- **UI & Styling**: Pure Modular CSS with dark/light theme tokens, Bootstrap 5 UI utilities, Lucide React & FontAwesome Icons
-- **Document Generation**: [jsPDF](https://github.com/parallax/jsPDF) + `jspdf-autotable`
-
-### Backend & Telemetry
-- **API & Mock Server**: [json-server](https://github.com/typicode/json-server) watching `db.json` with RESTful route mapping
-- **Orchestration**: `concurrently` for synchronized frontend and backend development execution
-- **Security**: Client-side SHA-256 cryptographic hashing and role-isolated session storage
-
----
-
-## ⚡ Quickstart & Local Installation
+## Quickstart
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) (v18.0.0 or higher recommended)
-- `npm` (v9.0.0 or higher)
+- **Node.js** `18+` and **npm** `9+`
 
-### Installation Steps
+### Local Development
+```bash
+git clone https://github.com/lakshaysingla12-bit/CryoGuard-AI.git
+cd CryoGuard-AI
+git checkout demo
+npm install
+npm run dev
+```
 
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/lakshaysingla12-bit/CryoGuard-AI.git
-   cd CryoGuard-AI
-   ```
+Once running:
+- **Landing Hub:** `http://localhost:5173/`
+- **Manager Portal:** `http://localhost:5173/portals/manager/`
+- **Worker Cockpit:** `http://localhost:5173/portals/worker/`
+- **Auditor Portal:** `http://localhost:5173/portals/auditor/`
+- **Mock REST API:** `http://localhost:3001/`
 
-2. **Checkout the Demo Branch**:
-   ```bash
-   git checkout demo
-   ```
+### Available Scripts
 
-3. **Install Dependencies**:
-   ```bash
-   npm install
-   ```
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Starts Vite dev server (`:5173`) and `json-server` (`:3001`) concurrently |
+| `npm run build` | Builds all 4 MPA entry points (`landing`, `manager`, `worker`, `auditor`) into `dist/` |
+| `npm run preview` | Previews the production `dist/` build locally |
+| `npm run lint` | Runs `oxlint` across the codebase |
+| `npm run test` | Runs Vitest in watch mode |
+| `npm run test:run` | Runs the Vitest suite once (`Signup.test.jsx`, `sharedUtils.test.js`) |
 
-4. **Launch the Development Platform**:
-   ```bash
-   npm run dev
-   ```
-
-5. **Access the Portals**:
-   - **Platform Landing Hub**: [http://localhost:5173/](http://localhost:5173/)
-   - **Fleet Manager Command (Akshita)**: [http://localhost:5173/portals/manager/](http://localhost:5173/portals/manager/)
-   - **Ground Worker Cockpit (Yashika)**: [http://localhost:5173/portals/worker/](http://localhost:5173/portals/worker/)
-   - **Receiving Auditor Gate (Lakshay)**: [http://localhost:5173/portals/auditor/](http://localhost:5173/portals/auditor/)
-   - **Telemetry API**: [http://localhost:3001/](http://localhost:3001/)
+> **Optional AI Assistant Key:** To enable live Gemini responses inside `CryoChatBot.jsx` during local testing, configure `VITE_GEMINI_API_KEY` in `.env` (never commit secrets).
 
 ---
 
-## 🔑 Pre-Configured Demo Credentials
+## Demo Credentials
 
-All pre-configured accounts use the password: **`password123`** *(Quick-fill shortcuts are also accessible on the login modal)*.
+All pre-configured demo accounts use password **`password123`** (1-click autofill buttons are also available in the **Sign In** modal):
 
-| Role | Portal Focus | Email / ID | Password | Representative | Facility / Fleet | Assigned Route / Scope |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Fleet Manager** | **Manager Portal** *(Akshita)* | `mcpe@gmail.com`<br>*(or `cmgr-001`)* | `password123` | **Arvind Kapoor** | Mumbai Coastal Protein Exports (`MCPE-001`) | Mumbai Regional Hub; full fleet oversight & corridor tracking |
-| **Ground Worker** | **Worker Portal** *(Yashika)* | `worker@example.com`<br>*(or `wrk-001`)* | `password123` | **Priya Singh** | Reefer Vehicle `TRK-01` | Mumbai → Pune Corridor (NH48); in-cab navigation & tasks |
-| **Receiving Auditor** | **Auditor Portal** *(Lakshay)* | `pffd@gmail.com`<br>*(or `aud-001`)* | `password123` | **Kabir Anand** | Pune Frozen Foods Distribution Hub (`FAC-PUN-001`) | Receiving Bay Dock; inbound radar, ledger inspection & GRN |
-| **Clinical Auditor** | **Auditor Portal** *(Lakshay)* | `auditor2@example.com`<br>*(or `HSP-AIM-002`)* | `password123` | **Dr. R. Sharma** | AIIMS Super-Specialty Medical Center | Pharmaceutical & Vaccine cold-chain verification |
-
----
-
-## 👥 Project Metadata & Team Breakdown
-
-- **Project Title**: CryoGuard AI — Predictive Cold-Chain Logistics & Quality Assurance Platform
-- **Project ID**: `PID: 006`
-- **Domain**: IoT Logistics, Real-Time Sensor Telematics & Healthcare GxP Compliance
-- **Presentation Deck**: Available in `C:\Projects\CryoGuard-Presentation\CryoGuard_AI_Presentation.pptx`
-
-### Team Members & Portal Responsibilities
-| Team Member | Roll No. / Student ID | Portal Responsibility |
-| :--- | :--- | :--- |
-| **Akshita Kaushik** | `2510990763` | **Manager Portal** (Fleet Operations, Highway Radar & Dispatch) |
-| **Lakshay Singla** | `2510990792` | **Auditor Portal** (Receiving Dock, GxP Ledger & Quality Gate) |
-| **Yashika Gupta** | `2510990781` | **Worker Portal** (In-Cab Driver Cockpit, Navigation & Tasks) |
+| Role | Portal | Identifier / Email | Password | Representative | Scope / Organization |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Fleet Manager** | Manager | `mcpe@gmail.com` *(or `MCPE-001`)* | `password123` | Arvind Kapoor | Mumbai Coastal Protein Exports (`MCPE-001`) |
+| **Ground Driver** | Worker | `9876510000` *(or `DR-MCPE-001-01`)* | `password123` | Priya Singh | Reefer Unit `TRK-01` · NH48 Corridor |
+| **Receiving Auditor** | Auditor | `pffd@gmail.com` *(or `aud-001`)* | `password123` | Kabir Anand | Pune Frozen Foods Distribution Hub (`FAC-PUN-001`) |
 
 ---
 
-<p align="center">
+## Team & Project Metadata
+
+- **Project:** CryoGuard AI (`PID: 006`)
+- **Contributors:**
+  - **Akshita Kaushik** (`2510990763`) — Manager Portal (Fleet Operations, Radar & Dispatch)
+  - **Lakshay Singla** (`2510990792`) — Auditor Portal (Receiving Dock, Intake Ledger & GxP Gate)
+  - **Yashika Gupta** (`2510990781`) — Worker Portal (In-Cab Driver Cockpit, Navigation & Tasks)
+
+---
+
+<div align="center">
   <b>CryoGuard AI</b> — <i>Protecting every cold-chain shipment before it's too late.</i>
-</p>
+</div>
