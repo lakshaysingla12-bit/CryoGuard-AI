@@ -171,7 +171,7 @@ function Monitoring() {
 
           <section className="monitoring-grid" style={{ gridTemplateColumns: "1fr" }}>
             <div className="monitoring-map-panel">
-              <div className="panel-title-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "nowrap" }}>
+              <div className="panel-title-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
                 <div style={{ minWidth: 0 }}>
                   <h2>
                     <MapPin size={18} /> Live Route Guidance — {vehicle.id}

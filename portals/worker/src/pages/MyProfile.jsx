@@ -84,7 +84,7 @@ export default function MyProfile() {
 
       <div
         className="cg-card-box"
-        style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "1rem" }}
+        style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1rem", marginBottom: "1rem" }}
       >
         <div
           className="cg-user-avatar"

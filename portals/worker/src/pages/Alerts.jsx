@@ -143,7 +143,7 @@ function WorkerAlerts() {
         </div>
 
         <div className="col-sm-12 col-xl-4">
-          <div className="card-box d-flex align-items-center justify-content-between gap-2">
+          <div className="card-box d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
               <div className="fw-semibold">Found an issue?</div>
               <small className="text-secondary">

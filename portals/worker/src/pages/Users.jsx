@@ -151,7 +151,7 @@ function ShipmentHistory() {
             placeholder="Search completed shipment ID, origin, destination, cargo..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            style={{ flex: 1, minWidth: "220px" }}
+            style={{ flex: 1, minWidth: "min(220px, 100%)" }}
           />
           <select
             value={dispositionFilter}
