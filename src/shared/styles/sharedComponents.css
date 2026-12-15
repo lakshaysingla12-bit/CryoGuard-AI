@@ -1199,3 +1199,73 @@
   color: var(--cg-text-muted);
   font-size: 13px;
 }
+
+/* ==========================================================================
+   Mobile Responsive Refinements (Shared Components)
+   ========================================================================== */
+@media (max-width: 640px) {
+  .cg-toast-stack {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    bottom: auto;
+    width: auto;
+    max-width: none;
+  }
+
+  .cg-modal-backdrop {
+    padding: 12px;
+  }
+
+  .cg-modal,
+  .cg-modal-card {
+    max-height: 92vh;
+    max-height: 92dvh;
+    max-width: 100%;
+  }
+
+  .cg-modal-card {
+    padding: 14px;
+  }
+
+  .cg-modal__header {
+    padding: 12px 14px;
+  }
+
+  .cg-modal__body {
+    padding: 14px;
+  }
+
+  .cg-pagination {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .cg-pagination__controls {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .cg-pagination__page-size {
+    margin-left: 0;
+    justify-content: space-between;
+  }
+
+  .cg-table-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cg-tab-bar {
+    max-width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+
+  .cg-tab-bar::-webkit-scrollbar {
+    display: none;
+  }
+}
