@@ -216,7 +216,7 @@ export default function Users() {
 
   return (
     <div className="profiles-page">
-      <div className="d-flex align-items-center justify-content-between mb-4">
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div>
           <h1 className="h3 mb-1">Drivers &amp; Team</h1>
           <p className="text-secondary mb-0">

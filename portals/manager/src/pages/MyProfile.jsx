@@ -137,7 +137,7 @@ export default function MyProfile() {
         </p>
       </div>
 
-      <div className="card-box mb-3 d-flex align-items-center gap-3">
+      <div className="card-box mb-3 d-flex flex-wrap align-items-center gap-3">
         <div
           className="avatar profile-avatar-large"
           style={{ background: form.color || "#24475b" }}

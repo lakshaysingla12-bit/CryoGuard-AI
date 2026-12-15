@@ -424,8 +424,12 @@ html[data-theme="light"] .btn-info:hover { background: var(--cg-primary-hover); 
 .shipment-detail-content p { margin: 0 0 .45rem; }
 .shipment-detail-content strong { color: var(--bs-body-color); font-weight: 600; }
 
-@media (max-width: 767.98px) {
+@media (max-width: 1024px) {
   .supervision-table { min-width: 840px; }
+  .supervision-table-scroll { overflow-x: auto; }
+}
+
+@media (max-width: 767.98px) {
   .manage-workers-button { min-height: 42px; }
 }
 
@@ -972,6 +976,35 @@ a {
 .shipment-status-chart :focus-visible {
   outline: 2px solid var(--cg-primary);
   outline-offset: 3px;
+}
+
+@media (max-width: 991.98px) {
+  .vehicle-list {
+    max-height: 320px;
+  }
+}
+
+@media (max-width: 600px) {
+  .alert-row {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .dashboard-shipment-controls {
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .dashboard-shipment-filter {
+    flex: 1 1 140px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .manager-filter-search.w-auto {
+    width: 100% !important;
+  }
 }
 
 

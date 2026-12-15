@@ -68,7 +68,7 @@ function Inventory() {
           </div>
           <input
             type="search"
-            className="form-control form-control-sm w-auto"
+            className="form-control form-control-sm w-auto manager-filter-search"
             placeholder="Search item or SKU..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -183,11 +183,11 @@ function AddItemModal({ units, onClose, onSaved }) {
       <form onSubmit={handleSubmit}>
         <ErrorMessage message={error} />
         <div className="row g-3 mb-3">
-          <div className="col-5">
+          <div className="col-12 col-sm-5">
             <label className="form-label">SKU</label>
             <input className="form-control" name="sku" value={form.sku} onChange={handleChange} placeholder="VAC-002" required />
           </div>
-          <div className="col-7">
+          <div className="col-12 col-sm-7">
             <label className="form-label">Item name</label>
             <input className="form-control" name="name" value={form.name} onChange={handleChange} required />
           </div>
@@ -197,11 +197,11 @@ function AddItemModal({ units, onClose, onSaved }) {
           {units.map((unit) => <option key={unit.id} value={unit.id}>{unit.name}</option>)}
         </select>
         <div className="row g-3 mb-4">
-          <div className="col-6">
+          <div className="col-12 col-sm-6">
             <label className="form-label">Quantity</label>
             <input type="number" min="0" className="form-control" name="qty" value={form.qty} onChange={handleChange} />
           </div>
-          <div className="col-6">
+          <div className="col-12 col-sm-6">
             <label className="form-label">Restock when below</label>
             <input type="number" min="0" className="form-control" name="minStock" value={form.minStock} onChange={handleChange} />
           </div>

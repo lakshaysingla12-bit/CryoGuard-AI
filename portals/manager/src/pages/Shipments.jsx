@@ -94,7 +94,7 @@ function Shipments() {
           />
 
           <input
-            className="form-control form-control-sm w-auto"
+            className="form-control form-control-sm w-auto manager-filter-search"
             placeholder="Filter by id, cargo, city..."
             value={search}
             onChange={(e) => {
@@ -315,8 +315,8 @@ function NewShipmentForm({ hasIdleVehicle, onClose, onCreated }) {
             ))}
           </select>
 
-          <div className="row mb-3">
-            <div className="col">
+          <div className="row g-3 mb-3">
+            <div className="col-12 col-sm-6">
               <label className="form-label">Cargo source company</label>
               {user?.companyId ? (
                 <input
@@ -333,7 +333,7 @@ function NewShipmentForm({ hasIdleVehicle, onClose, onCreated }) {
                 </select>
               )}
             </div>
-            <div className="col">
+            <div className="col-12 col-sm-6">
               <label className="form-label">Destination company / facility</label>
               <SearchableDestinationSelect
                 facilities={options.data.facilities || []}
@@ -360,12 +360,12 @@ function NewShipmentForm({ hasIdleVehicle, onClose, onCreated }) {
             ))}
           </select>
 
-          <div className="row mb-3">
-            <div className="col">
+          <div className="row g-3 mb-3">
+            <div className="col-12 col-sm-6">
               <label className="form-label">Min temp (°C)</label>
               <input type="number" className="form-control" name="minTemp" value={form.minTemp} onChange={handleChange} />
             </div>
-            <div className="col">
+            <div className="col-12 col-sm-6">
               <label className="form-label">Max temp (°C)</label>
               <input type="number" className="form-control" name="maxTemp" value={form.maxTemp} onChange={handleChange} />
             </div>

@@ -264,7 +264,7 @@ function Dashboard() {
       <div className="row g-3">
         <div className="col-lg-8">
           <div className="card-box h-100">
-            <div className="d-flex justify-content-between align-items-center mb-3">
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <h5 className="card-title-text mb-0">
                 {shipmentStatusFilter === "In Transit" ? "Shipments On The Road" : "Shipments"}
               </h5>
