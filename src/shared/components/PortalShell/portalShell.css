@@ -446,15 +446,16 @@
 .cg-main {
   flex: 1;
   min-width: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding: 16px 24px 32px;
   display: flex;
   flex-direction: column;
 }
 
 .cg-topbar {
-  position: relative;
-  z-index: 20;
+  position: sticky;
+  top: 0;
+  z-index: 40;
   display: flex;
   justify-content: space-between;
   align-items: center;

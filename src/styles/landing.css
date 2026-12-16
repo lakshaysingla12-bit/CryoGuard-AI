@@ -2092,7 +2092,7 @@ html {
 }
 
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Better glass interaction */
@@ -2220,9 +2220,7 @@ body {
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   z-index: 100;
-  opacity: 0;
-  animation: navAppear 0.5s ease forwards;
-  animation-delay: 2.5s; /* Apne intro animation ki timing ke hisaab se adjust karein (e.g. 2s ya 3s) */
+  opacity: 1;
 }
 
 @keyframes navAppear {
@@ -4656,6 +4654,13 @@ header.lp-nav {
   -webkit-backdrop-filter: blur(20px) !important;
   border-bottom: 1px solid rgba(148, 190, 220, 0.14) !important;
   box-sizing: border-box !important;
+}
+@media (max-width: 768px) {
+  header.lp-nav {
+    background: rgba(3, 8, 20, 0.94) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
 .lp-step {
   cursor: pointer;

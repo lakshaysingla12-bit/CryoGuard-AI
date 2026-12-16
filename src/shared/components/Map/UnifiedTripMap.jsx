@@ -630,6 +630,8 @@ function UnifiedTripMapInner({
         borderRadius: "12px",
         overflow: "hidden",
         position: "relative",
+        isolation: "isolate",
+        zIndex: 1,
         boxShadow: isDarkUi
           ? "0 2px 10px rgba(0, 0, 0, 0.35)"
           : "0 1px 4px rgba(56, 66, 61, 0.06)",
