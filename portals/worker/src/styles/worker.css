@@ -203,28 +203,31 @@ body {
   outline-offset: -2px;
 }
 
-/* Let the location and temperature use separate grid columns */
+/* Let location + temperature sit cleanly in column 1 and View details in column 2 */
 
 .temperature-info h3 {
-  grid-column: 1;
+  min-width: 0;
   font-size: 14px;
   font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .temperature-info strong {
-  grid-column: 2;
-  justify-self: center;
+  flex-shrink: 0;
   white-space: nowrap;
   font-size: 14px;
   color: #35a765;
 }
 
 .temperature-line {
-  grid-column: 3;
+  grid-column: 2;
   justify-self: end;
+  flex-shrink: 0;
   min-width: max-content;
   text-align: right;
+  letter-spacing: normal;
 }
 
 .temperature-line span {
@@ -305,13 +308,20 @@ body {
 /* Mobile layout */
 @media (max-width: 420px) {
   .temperature-row {
-    grid-template-columns: minmax(0, 1fr) 55px 105px;
-    gap: 4px;
-    padding: 18px 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 14px 0;
+  }
+
+  .temperature-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
   }
 
   .temperature-info h3 {
     font-size: 12px;
+    white-space: normal;
   }
 
   .temperature-info strong {
@@ -1112,9 +1122,9 @@ body {
 
 .temperature-row {
   display: grid;
-  grid-template-columns: 1.2fr 0.5fr 1fr;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 12px 0;
   border-top: 1px solid #f1f5f9;
 }
@@ -1134,7 +1144,7 @@ body {
 
 .temperature-line {
   color: #55b86a;
-  letter-spacing: 2px;
+  letter-spacing: normal;
   font-size: 13px;
 }
 
@@ -1636,6 +1646,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
 }
 
 .temperature-info h3 {
@@ -4925,12 +4938,14 @@ body[data-theme="dark"] {
   }
 
   .temperature-row {
-    flex-wrap: wrap;
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
   }
 
   .temperature-info {
     min-width: 0;
+    flex-wrap: wrap;
+    gap: 4px 10px;
   }
 
   .monitoring-stats {
